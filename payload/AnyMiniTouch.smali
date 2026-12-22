@@ -976,9 +976,25 @@
 
     invoke-virtual {p2}, Landroid/view/MotionEvent;->getX()F
 
+    move-result v0
+
+    iput v0, p1, LAnyGlass;->pressX:F
+
+    iget-object p1, p0, LAnyMiniTouch;->g:LAnyGlass;
+
+    invoke-virtual {p2}, Landroid/view/MotionEvent;->getX()F
+
+    move-result v0
+
+    invoke-virtual {p2}, Landroid/view/MotionEvent;->getY()F
+
     move-result p2
 
-    iput p2, p1, LAnyGlass;->pressX:F
+    invoke-virtual {p1, v0, p2}, LAnyGlass;->onPlay(FF)Z
+
+    move-result p1
+
+    if-nez p1, :cond_19b
 
     iget-object p1, p0, LAnyMiniTouch;->g:LAnyGlass;
 
@@ -990,6 +1006,7 @@
 
     invoke-virtual {p1, v1, p2, v0, v2}, LAnySpring;->go(FFFF)V
 
+    :cond_19b
     iget-object p1, p0, LAnyMiniTouch;->g:LAnyGlass;
 
     invoke-virtual {p1}, LAnyGlass;->kick()V

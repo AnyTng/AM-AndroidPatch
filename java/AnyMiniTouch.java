@@ -47,7 +47,7 @@ final class AnyMiniTouch implements View.OnTouchListener {
                 downY = e.getRawY();
                 swiping = false;
                 g.pressX = e.getX();
-                g.press.go(1f, 24f, 0.7f, 0f);
+                if (!g.onPlay(e.getX(), e.getY())) g.press.go(1f, 24f, 0.7f, 0f);
                 g.kick();
                 return false;
             case MotionEvent.ACTION_MOVE: {

@@ -23,6 +23,7 @@ import android.view.Choreographer;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
+import android.view.TouchDelegate;
 import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -152,6 +153,8 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
     private View buttons;
     private View play;
     private View next;
+    /** Where a touch counts as one on the play button, in pixels of the mini player. Empty while its own area does. */
+    private final Rect playZone = new Rect();
     TextView title;
     TextView artist;
     private int appPeek = -1;
@@ -533,6 +536,7 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
         View c = look(sheet, "mini_player_content");
         if (c == null) return;
         content = c;
+        playZone.setEmpty();
         art = look(c, "video_surface_container");
         words = look(c, "miniplayer_text_container");
         buttons = look(c, "buttons_container");
@@ -674,7 +678,8 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
         float gone = has ? miniX.x : 0f;
         float by = has ? next.getRight() - play.getRight() : 0f;
         play.setTranslationX(by * gone);
-        next.setTranslationX(by * gone * 0.4f);
+        // Android gives touches to a button that can't be seen or used, and this one lies over the play button.
+        next.setTranslationX(gone < 0.5f ? by * gone * 0.4f : content.getWidth());
         next.setAlpha(Math.max(0f, 1f - 2.2f * gone));
         next.setRenderEffect(gone > 0f && gone < 0.5f ? AnyMaterial.blur(gone * 10 * dp) : null);
         next.setEnabled(gone < 0.5f);
@@ -683,6 +688,7 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
             words.measure(View.MeasureSpec.makeMeasureSpec(r - words.getLeft(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(words.getHeight(), View.MeasureSpec.EXACTLY));
             words.layout(words.getLeft(), words.getTop(), r, words.getBottom());
         }
+        widenPlay(Math.round(buttons.getLeft() + play.getLeft() + by * gone - 8 * dp));
         float x = text.x;
         words.setTranslationX(x);
         if (x == 0f) {
@@ -690,6 +696,21 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
         } else {
             words.setClipBounds(new Rect((int) Math.max(0f, -x), 0, (int) (words.getWidth() - Math.max(0f, x)), words.getHeight()));
         }
+    }
+
+    /** Between the circles the play button is all there is at that end, and a near miss would open the player. */
+    private void widenPlay(int left) {
+        boolean wide = small && miniX.idle();
+        int right = wide ? content.getWidth() : 0;
+        int low = wide ? content.getHeight() : 0;
+        if (!wide) left = 0;
+        if (playZone.left == left && playZone.right == right && playZone.bottom == low) return;
+        playZone.set(left, 0, right, low);
+        content.setTouchDelegate(wide ? new TouchDelegate(playZone, play) : null);
+    }
+
+    boolean onPlay(float x, float y) {
+        return playZone.contains((int) x, (int) y);
     }
 
     float wordsLeft() {

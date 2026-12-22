@@ -155,6 +155,8 @@
 
 .field private play:Landroid/view/View;
 
+.field private final playZone:Landroid/graphics/Rect;
+
 .field private final pre:LAnySpring;
 
 .field final press:LAnySpring;
@@ -417,6 +419,12 @@
     iput-object v0, p0, LAnyGlass;->dark:LAnySpring;
 
     iput v1, p0, LAnyGlass;->landing:I
+
+    new-instance v0, Landroid/graphics/Rect;
+
+    invoke-direct {v0}, Landroid/graphics/Rect;-><init>()V
+
+    iput-object v0, p0, LAnyGlass;->playZone:Landroid/graphics/Rect;
 
     iput v1, p0, LAnyGlass;->appPeek:I
 
@@ -2052,6 +2060,10 @@
     :cond_16
     iput-object v0, p0, LAnyGlass;->content:Landroid/view/View;
 
+    iget-object v1, p0, LAnyGlass;->playZone:Landroid/graphics/Rect;
+
+    invoke-virtual {v1}, Landroid/graphics/Rect;->setEmpty()V
+
     const-string v1, "video_surface_container"
 
     invoke-static {v0, v1}, LAnyGlass;->look(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
@@ -3328,21 +3340,21 @@
 .end method
 
 .method private placeButtons()V
-    .registers 11
+    .registers 10
 
     iget-object v0, p0, LAnyGlass;->next:Landroid/view/View;
 
-    if-eqz v0, :cond_12a
+    if-eqz v0, :cond_14e
 
     iget-object v0, p0, LAnyGlass;->play:Landroid/view/View;
 
-    if-eqz v0, :cond_12a
+    if-eqz v0, :cond_14e
 
     iget-object v0, p0, LAnyGlass;->words:Landroid/view/View;
 
     if-nez v0, :cond_e
 
-    goto/16 :goto_12a
+    goto/16 :goto_14e
 
     :cond_e
     iget-object v0, p0, LAnyGlass;->artist:Landroid/widget/TextView;
@@ -3442,75 +3454,87 @@
 
     iget-object v5, p0, LAnyGlass;->next:Landroid/view/View;
 
-    const v6, 0x3ecccccd    # 0.4f
+    const/high16 v6, 0x3f000000    # 0.5f
 
-    mul-float/2addr v6, v0
+    cmpg-float v6, v4, v6
 
-    invoke-virtual {v5, v6}, Landroid/view/View;->setTranslationX(F)V
+    if-gez v6, :cond_68
+
+    const v7, 0x3ecccccd    # 0.4f
+
+    mul-float/2addr v7, v0
+
+    goto :goto_6f
+
+    :cond_68
+    iget-object v7, p0, LAnyGlass;->content:Landroid/view/View;
+
+    invoke-virtual {v7}, Landroid/view/View;->getWidth()I
+
+    move-result v7
+
+    int-to-float v7, v7
+
+    :goto_6f
+    invoke-virtual {v5, v7}, Landroid/view/View;->setTranslationX(F)V
 
     iget-object v5, p0, LAnyGlass;->next:Landroid/view/View;
 
-    const v6, 0x400ccccd    # 2.2f
+    const v7, 0x400ccccd    # 2.2f
 
-    mul-float/2addr v6, v4
+    mul-float/2addr v7, v4
 
-    const/high16 v7, 0x3f800000    # 1.0f
+    const/high16 v8, 0x3f800000    # 1.0f
 
-    sub-float/2addr v7, v6
+    sub-float/2addr v8, v7
 
-    invoke-static {v3, v7}, Ljava/lang/Math;->max(FF)F
+    invoke-static {v3, v8}, Ljava/lang/Math;->max(FF)F
 
-    move-result v6
+    move-result v7
 
-    invoke-virtual {v5, v6}, Landroid/view/View;->setAlpha(F)V
+    invoke-virtual {v5, v7}, Landroid/view/View;->setAlpha(F)V
 
     iget-object v5, p0, LAnyGlass;->next:Landroid/view/View;
 
-    cmpl-float v6, v4, v3
-
-    const/high16 v7, 0x3f000000    # 0.5f
+    cmpl-float v7, v4, v3
 
     const/4 v8, 0x0
 
-    if-lez v6, :cond_8c
+    if-lez v7, :cond_96
 
-    cmpg-float v6, v4, v7
+    if-gez v6, :cond_96
 
-    if-gez v6, :cond_8c
+    const/high16 v7, 0x41200000    # 10.0f
 
-    const/high16 v6, 0x41200000    # 10.0f
+    mul-float/2addr v4, v7
 
-    mul-float/2addr v6, v4
+    iget v7, p0, LAnyGlass;->dp:F
 
-    iget v9, p0, LAnyGlass;->dp:F
+    mul-float/2addr v4, v7
 
-    mul-float/2addr v6, v9
+    invoke-static {v4}, LAnyMaterial;->blur(F)Landroid/graphics/RenderEffect;
 
-    invoke-static {v6}, LAnyMaterial;->blur(F)Landroid/graphics/RenderEffect;
+    move-result-object v4
 
-    move-result-object v6
+    goto :goto_97
 
-    goto :goto_8d
+    :cond_96
+    move-object v4, v8
 
-    :cond_8c
-    move-object v6, v8
+    :goto_97
+    invoke-virtual {v5, v4}, Landroid/view/View;->setRenderEffect(Landroid/graphics/RenderEffect;)V
 
-    :goto_8d
-    invoke-virtual {v5, v6}, Landroid/view/View;->setRenderEffect(Landroid/graphics/RenderEffect;)V
+    iget-object v4, p0, LAnyGlass;->next:Landroid/view/View;
 
-    iget-object v5, p0, LAnyGlass;->next:Landroid/view/View;
+    if-gez v6, :cond_9f
 
-    cmpg-float v4, v4, v7
+    goto :goto_a0
 
-    if-gez v4, :cond_97
-
-    goto :goto_98
-
-    :cond_97
+    :cond_9f
     move v1, v2
 
-    :goto_98
-    invoke-virtual {v5, v1}, Landroid/view/View;->setEnabled(Z)V
+    :goto_a0
+    invoke-virtual {v4, v1}, Landroid/view/View;->setEnabled(Z)V
 
     iget-object v1, p0, LAnyGlass;->buttons:Landroid/view/View;
 
@@ -3530,7 +3554,100 @@
 
     add-float/2addr v1, v0
 
-    const/high16 v0, 0x40800000    # 4.0f
+    const/high16 v4, 0x40800000    # 4.0f
+
+    iget v5, p0, LAnyGlass;->dp:F
+
+    mul-float/2addr v5, v4
+
+    sub-float/2addr v1, v5
+
+    invoke-static {v1}, Ljava/lang/Math;->round(F)I
+
+    move-result v1
+
+    iget-object v4, p0, LAnyGlass;->words:Landroid/view/View;
+
+    invoke-virtual {v4}, Landroid/view/View;->getRight()I
+
+    move-result v4
+
+    if-eq v4, v1, :cond_fc
+
+    iget-object v4, p0, LAnyGlass;->words:Landroid/view/View;
+
+    invoke-virtual {v4}, Landroid/view/View;->getLeft()I
+
+    move-result v4
+
+    if-le v1, v4, :cond_fc
+
+    iget-object v4, p0, LAnyGlass;->words:Landroid/view/View;
+
+    invoke-virtual {v4}, Landroid/view/View;->getLeft()I
+
+    move-result v5
+
+    sub-int v5, v1, v5
+
+    const/high16 v6, 0x40000000    # 2.0f
+
+    invoke-static {v5, v6}, Landroid/view/View$MeasureSpec;->makeMeasureSpec(II)I
+
+    move-result v5
+
+    iget-object v7, p0, LAnyGlass;->words:Landroid/view/View;
+
+    invoke-virtual {v7}, Landroid/view/View;->getHeight()I
+
+    move-result v7
+
+    invoke-static {v7, v6}, Landroid/view/View$MeasureSpec;->makeMeasureSpec(II)I
+
+    move-result v6
+
+    invoke-virtual {v4, v5, v6}, Landroid/view/View;->measure(II)V
+
+    iget-object v4, p0, LAnyGlass;->words:Landroid/view/View;
+
+    invoke-virtual {v4}, Landroid/view/View;->getLeft()I
+
+    move-result v5
+
+    iget-object v6, p0, LAnyGlass;->words:Landroid/view/View;
+
+    invoke-virtual {v6}, Landroid/view/View;->getTop()I
+
+    move-result v6
+
+    iget-object v7, p0, LAnyGlass;->words:Landroid/view/View;
+
+    invoke-virtual {v7}, Landroid/view/View;->getBottom()I
+
+    move-result v7
+
+    invoke-virtual {v4, v5, v6, v1, v7}, Landroid/view/View;->layout(IIII)V
+
+    :cond_fc
+    iget-object v1, p0, LAnyGlass;->buttons:Landroid/view/View;
+
+    invoke-virtual {v1}, Landroid/view/View;->getLeft()I
+
+    move-result v1
+
+    iget-object v4, p0, LAnyGlass;->play:Landroid/view/View;
+
+    invoke-virtual {v4}, Landroid/view/View;->getLeft()I
+
+    move-result v4
+
+    add-int/2addr v1, v4
+
+    int-to-float v1, v1
+
+    add-float/2addr v1, v0
+
+    const/high16 v0, 0x41000000    # 8.0f
 
     iget v4, p0, LAnyGlass;->dp:F
 
@@ -3542,69 +3659,8 @@
 
     move-result v0
 
-    iget-object v1, p0, LAnyGlass;->words:Landroid/view/View;
+    invoke-direct {p0, v0}, LAnyGlass;->widenPlay(I)V
 
-    invoke-virtual {v1}, Landroid/view/View;->getRight()I
-
-    move-result v1
-
-    if-eq v1, v0, :cond_f4
-
-    iget-object v1, p0, LAnyGlass;->words:Landroid/view/View;
-
-    invoke-virtual {v1}, Landroid/view/View;->getLeft()I
-
-    move-result v1
-
-    if-le v0, v1, :cond_f4
-
-    iget-object v1, p0, LAnyGlass;->words:Landroid/view/View;
-
-    invoke-virtual {v1}, Landroid/view/View;->getLeft()I
-
-    move-result v4
-
-    sub-int v4, v0, v4
-
-    const/high16 v5, 0x40000000    # 2.0f
-
-    invoke-static {v4, v5}, Landroid/view/View$MeasureSpec;->makeMeasureSpec(II)I
-
-    move-result v4
-
-    iget-object v6, p0, LAnyGlass;->words:Landroid/view/View;
-
-    invoke-virtual {v6}, Landroid/view/View;->getHeight()I
-
-    move-result v6
-
-    invoke-static {v6, v5}, Landroid/view/View$MeasureSpec;->makeMeasureSpec(II)I
-
-    move-result v5
-
-    invoke-virtual {v1, v4, v5}, Landroid/view/View;->measure(II)V
-
-    iget-object v1, p0, LAnyGlass;->words:Landroid/view/View;
-
-    invoke-virtual {v1}, Landroid/view/View;->getLeft()I
-
-    move-result v4
-
-    iget-object v5, p0, LAnyGlass;->words:Landroid/view/View;
-
-    invoke-virtual {v5}, Landroid/view/View;->getTop()I
-
-    move-result v5
-
-    iget-object v6, p0, LAnyGlass;->words:Landroid/view/View;
-
-    invoke-virtual {v6}, Landroid/view/View;->getBottom()I
-
-    move-result v6
-
-    invoke-virtual {v1, v4, v5, v0, v6}, Landroid/view/View;->layout(IIII)V
-
-    :cond_f4
     iget-object v0, p0, LAnyGlass;->text:LAnySpring;
 
     iget v0, v0, LAnySpring;->x:F
@@ -3615,15 +3671,15 @@
 
     cmpl-float v1, v0, v3
 
-    if-nez v1, :cond_107
+    if-nez v1, :cond_12b
 
     iget-object v0, p0, LAnyGlass;->words:Landroid/view/View;
 
     invoke-virtual {v0, v8}, Landroid/view/View;->setClipBounds(Landroid/graphics/Rect;)V
 
-    goto :goto_12a
+    goto :goto_14e
 
-    :cond_107
+    :cond_12b
     iget-object v1, p0, LAnyGlass;->words:Landroid/view/View;
 
     new-instance v4, Landroid/graphics/Rect;
@@ -3662,8 +3718,8 @@
 
     invoke-virtual {v1, v4}, Landroid/view/View;->setClipBounds(Landroid/graphics/Rect;)V
 
-    :cond_12a
-    :goto_12a
+    :cond_14e
+    :goto_14e
     return-void
 .end method
 
@@ -5481,6 +5537,112 @@
     return-void
 .end method
 
+.method private widenPlay(I)V
+    .registers 7
+
+    iget-boolean v0, p0, LAnyGlass;->small:Z
+
+    const/4 v1, 0x0
+
+    if-eqz v0, :cond_f
+
+    iget-object v0, p0, LAnyGlass;->miniX:LAnySpring;
+
+    invoke-virtual {v0}, LAnySpring;->idle()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_f
+
+    const/4 v0, 0x1
+
+    goto :goto_10
+
+    :cond_f
+    move v0, v1
+
+    :goto_10
+    if-eqz v0, :cond_19
+
+    iget-object v2, p0, LAnyGlass;->content:Landroid/view/View;
+
+    invoke-virtual {v2}, Landroid/view/View;->getWidth()I
+
+    move-result v2
+
+    goto :goto_1a
+
+    :cond_19
+    move v2, v1
+
+    :goto_1a
+    if-eqz v0, :cond_23
+
+    iget-object v3, p0, LAnyGlass;->content:Landroid/view/View;
+
+    invoke-virtual {v3}, Landroid/view/View;->getHeight()I
+
+    move-result v3
+
+    goto :goto_24
+
+    :cond_23
+    move v3, v1
+
+    :goto_24
+    if-nez v0, :cond_27
+
+    move p1, v1
+
+    :cond_27
+    iget-object v4, p0, LAnyGlass;->playZone:Landroid/graphics/Rect;
+
+    iget v4, v4, Landroid/graphics/Rect;->left:I
+
+    if-ne v4, p1, :cond_3a
+
+    iget-object v4, p0, LAnyGlass;->playZone:Landroid/graphics/Rect;
+
+    iget v4, v4, Landroid/graphics/Rect;->right:I
+
+    if-ne v4, v2, :cond_3a
+
+    iget-object v4, p0, LAnyGlass;->playZone:Landroid/graphics/Rect;
+
+    iget v4, v4, Landroid/graphics/Rect;->bottom:I
+
+    if-ne v4, v3, :cond_3a
+
+    return-void
+
+    :cond_3a
+    iget-object v4, p0, LAnyGlass;->playZone:Landroid/graphics/Rect;
+
+    invoke-virtual {v4, p1, v1, v2, v3}, Landroid/graphics/Rect;->set(IIII)V
+
+    iget-object p1, p0, LAnyGlass;->content:Landroid/view/View;
+
+    if-eqz v0, :cond_4d
+
+    new-instance v0, Landroid/view/TouchDelegate;
+
+    iget-object v1, p0, LAnyGlass;->playZone:Landroid/graphics/Rect;
+
+    iget-object v2, p0, LAnyGlass;->play:Landroid/view/View;
+
+    invoke-direct {v0, v1, v2}, Landroid/view/TouchDelegate;-><init>(Landroid/graphics/Rect;Landroid/view/View;)V
+
+    goto :goto_4e
+
+    :cond_4d
+    const/4 v0, 0x0
+
+    :goto_4e
+    invoke-virtual {p1, v0}, Landroid/view/View;->setTouchDelegate(Landroid/view/TouchDelegate;)V
+
+    return-void
+.end method
+
 
 # virtual methods
 .method beforeTouch(Landroid/view/MotionEvent;)V
@@ -6180,6 +6342,22 @@
     :cond_63
     :goto_63
     return-object v1
+.end method
+
+.method onPlay(FF)Z
+    .registers 4
+
+    iget-object v0, p0, LAnyGlass;->playZone:Landroid/graphics/Rect;
+
+    float-to-int p1, p1
+
+    float-to-int p2, p2
+
+    invoke-virtual {v0, p1, p2}, Landroid/graphics/Rect;->contains(II)Z
+
+    move-result p1
+
+    return p1
 .end method
 
 .method public onPreDraw()Z
