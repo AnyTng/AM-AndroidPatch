@@ -35,6 +35,16 @@
 
 .field private static final TAG:Ljava/lang/String; = "AnyGlass"
 
+.field private static alive:Ljava/lang/ref/WeakReference;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/lang/ref/WeakReference<",
+            "LAnyGlass;",
+            ">;"
+        }
+    .end annotation
+.end field
+
 
 # instance fields
 .field private appPeek:I
@@ -149,7 +159,7 @@
 
 .field private ownPeek:I
 
-.field private final page:Leightbitlab/com/blurview/BlurTarget;
+.field final page:Leightbitlab/com/blurview/BlurTarget;
 
 .field private panel:Landroid/view/View;
 
@@ -219,6 +229,8 @@
 
 .field title:Landroid/widget/TextView;
 
+.field private top:Ljava/lang/Object;
+
 .field private touch:LAnyMiniTouch;
 
 .field private travelled:F
@@ -231,6 +243,20 @@
 
 
 # direct methods
+.method static constructor <clinit>()V
+    .registers 2
+
+    new-instance v0, Ljava/lang/ref/WeakReference;
+
+    const/4 v1, 0x0
+
+    invoke-direct {v0, v1}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
+
+    sput-object v0, LAnyGlass;->alive:Ljava/lang/ref/WeakReference;
+
+    return-void
+.end method
+
 .method private constructor <init>(Ljava/lang/Object;Landroid/view/ViewGroup;)V
     .registers 9
 
@@ -2679,7 +2705,7 @@
 .end method
 
 .method private install()V
-    .registers 6
+    .registers 7
 
     iget-object v0, p0, LAnyGlass;->root:Landroid/view/ViewGroup;
 
@@ -2705,13 +2731,21 @@
 
     iget-object v2, p0, LAnyGlass;->mini:LAnyGlass$Mini;
 
-    add-int/lit8 v0, v0, 0x1
+    add-int/lit8 v3, v0, 0x1
 
-    new-instance v3, Landroid/view/ViewGroup$LayoutParams;
+    new-instance v5, Landroid/view/ViewGroup$LayoutParams;
 
-    invoke-direct {v3, v4, v4}, Landroid/view/ViewGroup$LayoutParams;-><init>(II)V
+    invoke-direct {v5, v4, v4}, Landroid/view/ViewGroup$LayoutParams;-><init>(II)V
 
-    invoke-virtual {v1, v2, v0, v3}, Landroid/view/ViewGroup;->addView(Landroid/view/View;ILandroid/view/ViewGroup$LayoutParams;)V
+    invoke-virtual {v1, v2, v3, v5}, Landroid/view/ViewGroup;->addView(Landroid/view/View;ILandroid/view/ViewGroup$LayoutParams;)V
+
+    iget-object v1, p0, LAnyGlass;->root:Landroid/view/ViewGroup;
+
+    invoke-static {p0, v1, v0}, LAnyBar;->make(LAnyGlass;Landroid/view/ViewGroup;I)Ljava/lang/Object;
+
+    move-result-object v0
+
+    iput-object v0, p0, LAnyGlass;->top:Ljava/lang/Object;
 
     iget-object v0, p0, LAnyGlass;->root:Landroid/view/ViewGroup;
 
@@ -2765,13 +2799,13 @@
 
     move-result v0
 
-    if-eqz v0, :cond_66
+    if-eqz v0, :cond_6e
 
     iget-object v0, p0, LAnyGlass;->root:Landroid/view/ViewGroup;
 
     invoke-virtual {p0, v0}, LAnyGlass;->onViewAttachedToWindow(Landroid/view/View;)V
 
-    :cond_66
+    :cond_6e
     return-void
 .end method
 
@@ -3057,6 +3091,36 @@
     invoke-virtual {p0}, LAnyGlass;->kick()V
 
     return-void
+.end method
+
+.method static live()LAnyGlass;
+    .registers 2
+
+    sget-object v0, LAnyGlass;->alive:Ljava/lang/ref/WeakReference;
+
+    invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, LAnyGlass;
+
+    if-eqz v0, :cond_13
+
+    iget-object v1, v0, LAnyGlass;->root:Landroid/view/ViewGroup;
+
+    invoke-virtual {v1}, Landroid/view/ViewGroup;->isAttachedToWindow()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_13
+
+    goto :goto_14
+
+    :cond_13
+    const/4 v0, 0x0
+
+    :goto_14
+    return-object v0
 .end method
 
 .method private static look(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
@@ -5805,6 +5869,28 @@
     return-void
 .end method
 
+.method covered()Z
+    .registers 3
+
+    iget v0, p0, LAnyGlass;->open:F
+
+    const/high16 v1, 0x3f800000    # 1.0f
+
+    cmpl-float v0, v0, v1
+
+    if-ltz v0, :cond_a
+
+    const/4 v0, 0x1
+
+    goto :goto_b
+
+    :cond_a
+    const/4 v0, 0x0
+
+    :goto_b
+    return v0
+.end method
+
 .method public doFrame(J)V
     .registers 12
 
@@ -6193,6 +6279,14 @@
 
     or-int/2addr p1, p2
 
+    iget-object p2, p0, LAnyGlass;->top:Ljava/lang/Object;
+
+    invoke-static {p2, v1}, LAnyBar;->step(Ljava/lang/Object;F)Z
+
+    move-result p2
+
+    or-int/2addr p1, p2
+
     iget-object p2, p0, LAnyGlass;->material:LAnyMaterial;
 
     iget-object v0, p0, LAnyGlass;->dark:LAnySpring;
@@ -6209,11 +6303,11 @@
 
     invoke-virtual {p0}, LAnyGlass;->redraw()V
 
-    if-nez p1, :cond_18c
+    if-nez p1, :cond_193
 
     iget p1, p0, LAnyGlass;->landing:I
 
-    if-gez p1, :cond_18c
+    if-gez p1, :cond_193
 
     iget-object p1, p0, LAnyGlass;->touch:LAnyMiniTouch;
 
@@ -6221,26 +6315,26 @@
 
     move-result p1
 
-    if-eqz p1, :cond_185
-
-    goto :goto_18c
-
-    :cond_185
-    invoke-direct {p0}, LAnyGlass;->keepPeek()V
-
-    invoke-virtual {p0}, LAnyGlass;->place()V
+    if-eqz p1, :cond_18c
 
     goto :goto_193
 
     :cond_18c
-    :goto_18c
+    invoke-direct {p0}, LAnyGlass;->keepPeek()V
+
+    invoke-virtual {p0}, LAnyGlass;->place()V
+
+    goto :goto_19a
+
+    :cond_193
+    :goto_193
     iput-boolean v2, p0, LAnyGlass;->running:Z
 
     iget-object p1, p0, LAnyGlass;->choreographer:Landroid/view/Choreographer;
 
     invoke-virtual {p1, p0}, Landroid/view/Choreographer;->postFrameCallback(Landroid/view/Choreographer$FrameCallback;)V
 
-    :goto_193
+    :goto_19a
     return-void
 .end method
 
@@ -6441,12 +6535,16 @@
 
     :try_start_0
     invoke-direct {p0}, LAnyGlass;->sync()V
-    :try_end_3
-    .catchall {:try_start_0 .. :try_end_3} :catchall_4
 
-    goto :goto_c
+    iget-object v0, p0, LAnyGlass;->top:Ljava/lang/Object;
 
-    :catchall_4
+    invoke-static {v0}, LAnyBar;->sync(Ljava/lang/Object;)V
+    :try_end_8
+    .catchall {:try_start_0 .. :try_end_8} :catchall_9
+
+    goto :goto_11
+
+    :catchall_9
     move-exception v0
 
     const-string v1, "AnyGlass"
@@ -6455,7 +6553,7 @@
 
     invoke-static {v1, v2, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    :goto_c
+    :goto_11
     const/4 v0, 0x1
 
     return v0
@@ -6472,6 +6570,12 @@
 
     invoke-virtual {p1, p0}, Landroid/view/ViewTreeObserver;->addOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
+    new-instance p1, Ljava/lang/ref/WeakReference;
+
+    invoke-direct {p1, p0}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
+
+    sput-object p1, LAnyGlass;->alive:Ljava/lang/ref/WeakReference;
+
     iget-object p1, p0, LAnyGlass;->follow:LAnyFollow;
 
     invoke-virtual {p1}, LAnyFollow;->start()V
@@ -6486,11 +6590,11 @@
 
     move-result-object p1
 
-    if-nez p1, :cond_1b
+    if-nez p1, :cond_22
 
     return-void
 
-    :cond_1b
+    :cond_22
     invoke-virtual {p1}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
 
     move-result-object v0
@@ -6509,7 +6613,7 @@
 
     const/high16 v3, -0x1000000
 
-    if-eqz v2, :cond_36
+    if-eqz v2, :cond_3d
 
     check-cast v0, Landroid/graphics/drawable/ColorDrawable;
 
@@ -6519,7 +6623,7 @@
 
     or-int/2addr v3, v0
 
-    :cond_36
+    :cond_3d
     iput v3, v1, LAnyMaterial;->backdrop:I
 
     invoke-virtual {p1}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
@@ -6532,16 +6636,16 @@
 
     instance-of v1, v0, LAnyTouchSpy;
 
-    if-eqz v1, :cond_49
+    if-eqz v1, :cond_50
 
     check-cast v0, LAnyTouchSpy;
 
     iput-object p0, v0, LAnyTouchSpy;->glass:LAnyGlass;
 
-    goto :goto_53
+    goto :goto_5a
 
-    :cond_49
-    if-eqz v0, :cond_53
+    :cond_50
+    if-eqz v0, :cond_5a
 
     new-instance v1, LAnyTouchSpy;
 
@@ -6549,8 +6653,8 @@
 
     invoke-virtual {p1, v1}, Landroid/view/Window;->setCallback(Landroid/view/Window$Callback;)V
 
-    :cond_53
-    :goto_53
+    :cond_5a
+    :goto_5a
     return-void
 .end method
 

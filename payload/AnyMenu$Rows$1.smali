@@ -3,26 +3,17 @@
 .source "AnyMenu.java"
 
 # interfaces
-.implements Ljava/util/Comparator;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = LAnyMenu$Rows;->sort()V
+    value = LAnyMenu$Rows;->again()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
     accessFlags = 0x0
     name = null
-.end annotation
-
-.annotation system Ldalvik/annotation/Signature;
-    value = {
-        "Ljava/lang/Object;",
-        "Ljava/util/Comparator<",
-        "Landroid/view/View;",
-        ">;"
-    }
 .end annotation
 
 
@@ -51,42 +42,21 @@
 
 
 # virtual methods
-.method public compare(Landroid/view/View;Landroid/view/View;)I
-    .registers 3
+.method public run()V
+    .registers 2
 
-    invoke-virtual {p1}, Landroid/view/View;->getTop()I
+    iget-object v0, p0, LAnyMenu$Rows$1;->this$1:LAnyMenu$Rows;
 
-    move-result p1
+    # getter for: LAnyMenu$Rows;->list:Landroid/view/ViewGroup;
+    invoke-static {v0}, LAnyMenu$Rows;->access$1900(LAnyMenu$Rows;)Landroid/view/ViewGroup;
 
-    invoke-virtual {p2}, Landroid/view/View;->getTop()I
+    move-result-object v0
 
-    move-result p2
+    invoke-virtual {v0}, Landroid/view/ViewGroup;->requestLayout()V
 
-    sub-int/2addr p1, p2
+    iget-object v0, p0, LAnyMenu$Rows$1;->this$1:LAnyMenu$Rows;
 
-    return p1
-.end method
+    invoke-virtual {v0}, LAnyMenu$Rows;->requestLayout()V
 
-.method public bridge synthetic compare(Ljava/lang/Object;Ljava/lang/Object;)I
-    .registers 3
-    .annotation system Ldalvik/annotation/MethodParameters;
-        accessFlags = {
-            0x1000,
-            0x1000
-        }
-        names = {
-            null,
-            null
-        }
-    .end annotation
-
-    check-cast p1, Landroid/view/View;
-
-    check-cast p2, Landroid/view/View;
-
-    invoke-virtual {p0, p1, p2}, LAnyMenu$Rows$1;->compare(Landroid/view/View;Landroid/view/View;)I
-
-    move-result p1
-
-    return p1
+    return-void
 .end method

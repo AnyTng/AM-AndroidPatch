@@ -20,6 +20,9 @@ BLUR = "Leightbitlab/com/blurview/BlurTarget;"
 CAPABILITIES = "Lcom/apple/android/music/util/AudioDeviceCapabilities;"
 ACTIONS = "Lcom/apple/android/music/common/actionsheet/ActionSheetDialogFragment;"
 ACTION_BAR = "Landroidx/appcompat/widget/"
+ACTIVITY = "Landroid/app/Activity;"
+CANVAS = "Landroid/graphics/Canvas;"
+STRING = "Ljava/lang/String;"
 CODEC = "Lcom/google/android/exoplayer2/mediacodec/MediaCodecInfo;"
 
 ARRAY_LIST = "Ljava/util/ArrayList;"
@@ -34,6 +37,8 @@ RESOURCES = {
     "lyrics": {"id": ("lyrics_main_content", "fragment_container_view_tag")},
     "menus": {"id": ("action_sheet_list", "action_sheet_bottom_items", "action_sheet_bottom", "list_left_icon",
                      "list_title", "artwork_area")},
+    "buttons": {"id": ("action_settings", "action_account_settings"),
+                "string": ("more_options", "navigate_up", "settings", "account_settings")},
 }
 
 
@@ -97,6 +102,80 @@ class Names:
         self.overflow = one("the button of the menu at the top", (
             c for c in self.app.classes.values() if c.name.startswith(ACTION_BAR)
             and any(self._opens(c, m) for m in c.methods if m.sign == "performClick()Z" and not m.abstract)))
+        self.member(LIST, "setItemAnimator", one("the list's animations", self.need(LIST).named("setItemAnimator")))
+
+    def buttons(self):
+        """The round buttons at the top of a page. One object builds them all, and the drop-downs below them."""
+        app = self.app
+        # An option of the bar: its name, its icon, its colour, and what a tap does.
+        options = [(c, m) for c in app.classes.values() if "$" in c.name for m in c.methods
+                   if m.name == "<init>" and len(m.args) == 5 and m.args[:2] == (STRING, "I")
+                   and all(app.get(a) for a in m.args[2:]) and app.get(c.name.split("$")[0] + ";")]
+        bars = {c.name.split("$")[0] + ";": m for c, m in options}
+        self.code.load(bars)
+        test = lambda b: any(op(l) == "check-cast" and target(l) == BLUR for l in b)
+        found = [(m, o) for n, o in bars.items() for m in self.need(n).methods
+                 if not m.abstract and len(m.args) == 8 and test(self.body(m))]
+        self.button, option = one("the round button", found)
+        bar = self.need(self.button.owner)
+        modifier, _, tap, _, content = self.button.args[:5]
+        self.cls("Function0", tap)
+        self.cls("Modifier", modifier)
+        if option.args[4] != tap:
+            raise NotFound("what a tap on an option does")
+        change = self.cls("Function1", option.args[3])
+
+        self.dropdown = one("the drop-down below a button", (
+            m for m in bar.methods if len(m.args) == 7 and m.args[0] == modifier and m.args[3] == content
+            and app.get(m.args[1]).named("setValue")))
+        self.cls("State", self.dropdown.args[1])
+
+        body = self.body(self.button)
+        behind = one("drawing behind a button", {
+            target(l) for l in body if op(l) == "invoke-static"
+            and target(l).endswith("(%s%s)%s" % (modifier, change.name, modifier))})
+        self._drawing(self.need(behind.split("->")[0]), behind, change)
+        to = self.member("Navigation", "to", one("the way to a page", (
+            m for c in app.classes.values() for m in c.methods
+            if m.static and m.args == ("Landroid/content/Context;", "I", "Landroid/os/Bundle;", "I") and m.returns == "V")))
+        self.cls("Navigation", to.owner)
+
+    def _drawing(self, ways, behind, change):
+        """Compose's drawBehind and drawWithContent look alike. What tells them apart is what their nodes do."""
+        self.cls("Modifiers", ways.name)
+        kinds = {}
+        for m in ways.methods:
+            if not m.static or not behind.endswith(m.sign[m.sign.index("("):]):
+                continue
+            made = [target(l) for l in self.body(m) if op(l) == "new-instance"]
+            for n in made:
+                for k in self.need(n).methods:
+                    if k.abstract or k.args or k.returns in "VZI":
+                        continue
+                    for node in [target(l) for l in self.body(k) if op(l) == "new-instance"]:
+                        for d in self.need(node).methods:
+                            if len(d.args) == 1 and d.returns == "V" and self.app.get(d.args[0]) and not d.abstract:
+                                calls = [target(l) for l in self.body(d) if op(l).startswith("invoke")]
+                                if calls[:1] == ["%s->invoke(Ljava/lang/Object;)Ljava/lang/Object;" % change.name] and len(calls) < 3:
+                                    kinds.setdefault(len(calls), []).append((m, d, calls))
+        first, scope, calls = one("drawing behind", kinds.get(2, ()))
+        self.member("Modifiers", "drawBehind", first)
+        self.member("Modifiers", "drawWithContent", one("drawing over", kinds.get(1, ()))[0])
+        scope = self.cls("DrawScope", scope.args[0])
+        self.member("DrawScope", "drawContent", self._method(scope, calls[1]))
+
+        native = one("the canvas of Compose", (
+            c for c in self.app.classes.values() if len(c.interfaces) == 1 and len(c.of(CANVAS, False)) == 1
+            and len(c.of("Landroid/graphics/Rect;", False)) == 2 and self.app.get(c.interfaces[0])))
+        self.cls("AndroidCanvas", native.name)
+        self.member("AndroidCanvas", "canvas", native.of(CANVAS, False)[0])
+        canvas = self.cls("ComposeCanvas", native.interfaces[0])
+        context = one("where Compose draws", (
+            (m, k) for m in scope.methods if not m.args and self.app.get(m.returns)
+            for k in self.need(m.returns).taking(returns=canvas.name, static=False)))
+        self.member("DrawScope", "getDrawContext", context[0])
+        self.cls("DrawContext", context[0].returns)
+        self.member("DrawContext", "getCanvas", context[1])
 
     def _opens(self, button, click):
         """The button's click asks the one who made it to show the menu."""

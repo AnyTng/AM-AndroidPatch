@@ -49,6 +49,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.appcompat.widget.ActionMenuView;
+import androidx.recyclerview.widget.RecyclerView;
 import com.apple.android.music.common.actionsheet.ActionSheetDialogFragment;
 import com.apple.android.music.common.views.TintableImageView;
 import com.apple.android.music.model.CollectionItemView;
@@ -128,9 +129,47 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     private static long downAt;
     private static boolean down;
     private static AnyMenu open;
+    /** The glass button under the last touch, or null. */
+    private static Anchor under;
+
+    /** A button at the top of a page, with the glass around it. Everything is in pixels of the main window. */
+    abstract static class Anchor {
+        float x;
+        float y;
+        float middle;
+        float width;
+
+        /** How much bigger a finger has made it, and how much light it has left there. */
+        abstract float swell();
+        abstract float glow();
+        abstract float dark();
+
+        /** Draws the icons with the middle of the glass at [x, y]. */
+        abstract void draw(Canvas c, float x, float y, float spread);
+
+        /** The menu has the glass now, or gives it back. */
+        abstract void hide(boolean on);
+    }
+
+    /** An option of a menu that the app doesn't bring as a sheet. */
+    static final class Choice {
+        final String words;
+        final int icon;
+        final Runnable go;
+        /** A line above it. */
+        boolean line;
+
+        Choice(String words, int icon, Runnable go) {
+            this.words = words;
+            this.icon = icon;
+            this.go = go;
+        }
+    }
 
     private final View root;
     private final View button;
+    private final Anchor anchor;
+    private final float flash;
     private ActionSheetDialogFragment sheet;
     private final Picture icon;
     private final float iconAlpha;
@@ -169,6 +208,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             downY = e.getY();
             downAt = SystemClock.uptimeMillis();
             down = true;
+            under = null;
             calm(from);
         } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
             down = false;
@@ -180,11 +220,15 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         return true;
     }
 
+    static void anchor(Anchor a) {
+        under = a;
+    }
+
     /** The dialog for the app's sheet, or null to leave the sheet as it is. */
     public static Dialog sheet(ActionSheetDialogFragment f) {
         try {
             if (f.getClass() != ActionSheetDialogFragment.class || !able()) return null;
-            AnyMenu m = new AnyMenu(f.getContext(), f.getTheme(), window.get(), null);
+            AnyMenu m = new AnyMenu(f.getContext(), f.getTheme(), window.get(), null, under);
             m.sheet = f;
             return m;
         } catch (Throwable e) {
@@ -198,7 +242,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         try {
             ViewParent bar = button.getParent();
             if (!(bar instanceof ActionMenuView) || !able()) return false;
-            Menu menu = ((ActionMenuView) bar).getMenu();
+            final Menu menu = ((ActionMenuView) bar).getMenu();
             List<MenuItem> items = new ArrayList<>();
             for (int i = 0; i < menu.size(); i++) {
                 MenuItem m = menu.getItem(i);
@@ -209,14 +253,32 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
                 items.add(m);
             }
             if (items.isEmpty()) return false;
-            AnyMenu d = new AnyMenu(button.getContext(), 0, button.getRootView(), button);
-            d.fill(menu, items);
+            List<Choice> all = new ArrayList<>();
+            for (final MenuItem m : items) {
+                if (!m.isEnabled()) continue;
+                all.add(new Choice(m.isCheckable() && m.isChecked() ? "\u2713  " + m.getTitle() : "" + m.getTitle(), 0, new Runnable() {
+                    @Override public void run() {
+                        menu.performIdentifierAction(m.getItemId(), 0);
+                    }
+                }));
+            }
+            AnyMenu d = new AnyMenu(button.getContext(), 0, button.getRootView(), button, null);
+            d.fill(all);
             d.show();
             return true;
         } catch (Throwable e) {
             Log.w(TAG, "Android's menu stays", e);
             return false;
         }
+    }
+
+    /** Opens a menu with these options out of [from], or out of the button under the last touch. */
+    static void choose(View in, List<Choice> all, Anchor from) {
+        View r = in.getRootView();
+        if (window.get() == null) window = new WeakReference<>(r);
+        AnyMenu d = new AnyMenu(AnyGlass.activity(in.getContext()), 0, r, null, under != null ? under : from);
+        d.fill(all);
+        d.show();
     }
 
     private static boolean able() {
@@ -226,10 +288,11 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             && w.getResources().getConfiguration().smallestScreenWidthDp < 600;
     }
 
-    private AnyMenu(Context c, int theme, View root, View tapped) {
+    private AnyMenu(Context c, int theme, View root, View tapped, Anchor from) {
         super(c, theme == 0 ? android.R.style.Theme_Translucent_NoTitleBar : theme);
         Resources r = c.getResources();
         this.root = root;
+        anchor = from;
         dp = r.getDisplayMetrics().density;
         night = (r.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         drop = new AnyDrop(dp);
@@ -237,13 +300,14 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         material.dark = night ? 1f : 0f;
         material.backdrop = night ? Color.BLACK : Color.WHITE;
 
-        View b = tapped != null ? tapped : under(root, downX, downY);
+        flash = from == null ? 0f : from.glow();
+        View b = from != null ? null : tapped != null ? tapped : under(root, downX, downY);
         float most = LARGEST_BUTTON * dp;
         if (b != null && (b.getWidth() > most || b.getHeight() > most || b.getWidth() == 0)) b = null;
         button = b;
         if (b == null) {
-            iconX = downX;
-            iconY = downY;
+            iconX = from != null ? from.x : downX;
+            iconY = from != null ? from.y : downY;
             icon = null;
             iconAlpha = 1f;
         } else {
@@ -262,7 +326,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             icon.endRecording();
         }
         // iOS has glass buttons at the top of a page and plain ones everywhere else, and each opens in its own way.
-        drop.plain = !(tapped != null || inBar(b));
+        drop.plain = from == null && !(tapped != null || inBar(b));
+        drop.glazed = from != null;
         stage = new Stage(c);
         held = down && tapped == null;
         open = this;
@@ -331,27 +396,45 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         super.setContentView(stage);
     }
 
-    private void fill(final Menu menu, List<MenuItem> items) {
+    private void fill(List<Choice> all) {
         LinearLayout list = new LinearLayout(getContext());
         list.setOrientation(LinearLayout.VERTICAL);
-        for (final MenuItem m : items) {
+        boolean icons = false;
+        for (Choice o : all) icons |= o.icon != 0;
+        for (final Choice o : all) {
+            LinearLayout row = new LinearLayout(getContext());
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setMinimumHeight((int) (ROW * dp));
+            row.setPadding((int) (20 * dp), 0, (int) (20 * dp), 0);
+            if (icons) {
+                ImageView i = new ImageView(getContext());
+                i.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                if (o.icon != 0) i.setImageDrawable(getContext().getDrawable(o.icon));
+                i.setColorFilter(ink());
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams((int) (26 * dp), (int) (26 * dp));
+                p.setMarginEnd((int) (13 * dp));
+                row.addView(i, p);
+            }
             TextView t = new TextView(getContext());
-            t.setText(m.isCheckable() && m.isChecked() ? "\u2713  " + m.getTitle() : m.getTitle());
+            t.setText(o.words);
             t.setTextColor(ink());
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
-            t.setGravity(Gravity.CENTER_VERTICAL);
-            t.setMinHeight((int) (ROW * dp));
-            t.setPadding((int) (20 * dp), (int) (11 * dp), (int) (20 * dp), (int) (11 * dp));
-            t.setEnabled(m.isEnabled());
-            t.setAlpha(m.isEnabled() ? 1f : 0.4f);
+            t.setIncludeFontPadding(false);
+            t.setPadding(0, (int) (11 * dp), 0, (int) (11 * dp));
             font(t);
-            t.setOnClickListener(new View.OnClickListener() {
+            row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            row.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     dismiss();
-                    menu.performIdentifierAction(m.getItemId(), 0);
+                    o.go.run();
                 }
             });
-            list.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (o.line) {
+                stage.rows.line(row);
+                p.topMargin = (int) (19 * dp);
+            }
+            list.addView(row, p);
         }
         stage.rows.simple = true;
         stage.rows.fill(list, null);
@@ -408,6 +491,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         closing = true;
         if (open == this) open = null;
         if (button != null) button.setAlpha(iconAlpha);
+        if (anchor != null) anchor.hide(false);
         if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnPreDrawListener(watch);
         try {
             super.dismiss();
@@ -420,6 +504,10 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
     private void start() {
         started = true;
+        if (anchor != null) {
+            drop.swell = anchor.swell();
+            anchor.hide(true);
+        }
         picturePage();
         root.getViewTreeObserver().addOnPreDrawListener(watch);
         if (button != null) button.setAlpha(0f);
@@ -453,7 +541,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         boolean on = drop.step(dt);
         on |= stage.step(dt);
         stage.invalidate();
-        if (closing && (!on || drop.t > (drop.plain ? 0.42f : 0.6f))) {
+        if (closing && (!on || drop.t > (drop.plain ? 0.42f : drop.glazed ? 0.75f : 0.6f))) {
             finish();
         } else if (on) {
             running = true;
@@ -525,7 +613,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         private final RenderNode bent = new RenderNode("menu rows bent");
         private final RenderNode ghost = new RenderNode("menu icon");
         private final AnyMaterial.Light light = new AnyMaterial.Light();
-        private final AnyMaterial.Light dim = new AnyMaterial.Light();
+        private final AnyMaterial.Light flare = new AnyMaterial.Light();
+        private final RuntimeShader iconBend = new RuntimeShader(AnyShaders.ROWS);
         private final Outline outline = new Outline();
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF a = new RectF();
@@ -603,6 +692,11 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             float bx = iconX - offX, by = iconY - offY, half = AnyDrop.BUTTON / 2f * dp, edge = EDGE * dp;
             Insets in = bars();
             float x = bx > (r - l) / 2f ? bx + half - w : bx - half;
+            if (anchor != null) {
+                drop.gx = anchor.middle - offX;
+                drop.gw = anchor.width;
+                x = bx > (r - l) / 2f ? drop.gx + drop.gw / 2f - w : drop.gx - drop.gw / 2f;
+            }
             x = Math.max(edge, Math.min(r - l - edge - w, x));
             float top = in.top + edge / 2f, low = bottom - t - in.bottom - edge;
             // Down from the button if there is room, else up from it, else wherever it fits.
@@ -645,8 +739,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             }
             float cx = drop.x.x + pullX.x, cy = drop.y.x + pullY.x;
             a.set(cx - w / 2f, cy - h / 2f, cx + w / 2f, cy + h / 2f);
-            float s = drop.buttonSize() / 2f;
-            b.set(drop.buttonX() - s, drop.buttonY() - s, drop.buttonX() + s, drop.buttonY() + s);
+            float s = drop.buttonSize() / 2f, wide = drop.buttonWidth() / 2f;
+            b.set(drop.buttonX() - wide, drop.buttonY() - s, drop.buttonX() + wide, drop.buttonY() + s);
         }
 
         private boolean still() {
@@ -658,7 +752,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             if (!started || gone || !c.isHardwareAccelerated()) return;
             shape();
             float melt = drop.melt(), corner = drop.corner(), shows = drop.glass();
-            boolean still = still(), two = melt > 0.3f * dp;
+            boolean still = still(), two = melt > 0.3f * dp || drop.glazed && closing;
+            if (two) melt = Math.max(melt, 0.5f * dp);
             tmp.set(a);
             if (two) tmp.union(b);
             tmp.inset(-SHADOW * dp, -SHADOW * dp);
@@ -670,10 +765,19 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             b.offset(-left, -top);
             light.at(x - left, y - top);
             light.spot = glow.x * (night ? 0.30f : 0.06f);
+            light.all = 0f;
             light.reach = 150f;
-            pane.thick(drop.pageBlur(), drop.tone());
+            float bright = flash * drop.flash();
+            AnyMaterial.Light one = light, other = light;
+            if (bright > 0.004f) {
+                // The light that a finger has left in the button goes into the menu with it and fades there.
+                float in = Math.min(b.width() / 2f, 22f * dp);
+                AnyBar.shine(flare.at(Math.max(b.left + in, Math.min(b.right - in, drop.bx - left)), b.centerY()), bright, material.dark);
+                one = other = flare;
+            }
+            pane.thick(drop.pageBlur(), drop.tone(), drop.thick());
             pane.record(w, h, left + offX, top + offY, null, null, 0f);
-            pane.set(a, corner, two ? b : null, melt, null, 0f, light, light, shows);
+            pane.set(a, corner, two ? b : null, melt, null, 0f, one, other, shows);
 
             float seen = drop.rowsShown() * shows;
             boolean bends = !still && seen > 0f;
@@ -713,8 +817,30 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
                 bent.setClipToOutline(!bends);
                 c.drawRenderNode(bent);
             }
+            if (anchor != null) drawIcons(c, w, h, left, top, corner, two ? melt : 0f);
             c.restore();
             drawIcon(c);
+        }
+
+        /** The icons of the button's glass are part of it: its edge bends them, and they leave and come back with it. */
+        private void drawIcons(Canvas c, int w, int h, int left, int top, float corner, float melt) {
+            float seen = drop.iconShown();
+            if (seen <= 0f || drop.buttonSize() < 1f) return;
+            ghost.setPosition(0, 0, w, h);
+            RecordingCanvas r = ghost.beginRecording();
+            anchor.draw(r, drop.buttonX() - left, drop.buttonY() - top, drop.spread());
+            ghost.endRecording();
+            RectF s = melt > 0f ? a : b;
+            iconBend.setFloatUniform("ra", s.left, s.top, s.right, s.bottom);
+            iconBend.setFloatUniform("rb", b.left, b.top, b.right, b.bottom);
+            iconBend.setFloatUniform("rad", melt > 0f ? corner : 9999f);
+            iconBend.setFloatUniform("k", melt);
+            iconBend.setFloatUniform("power", 1f - AnyDrop.smooth(0.14f, 0.24f, closing ? drop.t : 0f));
+            iconBend.setFloatUniform("vis", seen);
+            RenderEffect e = RenderEffect.createRuntimeShaderEffect(iconBend, "content");
+            float blur = drop.iconBlur();
+            ghost.setRenderEffect(blur > 0.25f ? RenderEffect.createChainEffect(e, AnyMaterial.blur(blur * dp)) : e);
+            c.drawRenderNode(ghost);
         }
 
         private void writeRows() {
@@ -918,6 +1044,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         /** The colour the app paints an option that is on. */
         private final Map<View, Integer> paints = new HashMap<>();
         private final List<View> own = new ArrayList<>();
+        private final List<View> below = new ArrayList<>();
         private final List<Item> items = new ArrayList<>();
         private final List<Integer> lines = new ArrayList<>();
         private View header;
@@ -937,6 +1064,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             list.setOverScrollMode(OVER_SCROLL_NEVER);
             list.setNestedScrollingEnabled(false);
             list.setPadding(0, 0, 0, 0);
+            // Its animations would move the rows back to where the app has them.
+            if (list instanceof RecyclerView) ((RecyclerView) list).setItemAnimator(null);
             addView(list, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
             // The two options the app keeps at the bottom of its sheet join the others.
             while (buttons != null && buttons.getChildCount() > 0) {
@@ -955,6 +1084,11 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             return Math.round(v * dp);
         }
 
+        /** Puts a line above a row of our own. */
+        void line(View row) {
+            below.add(row);
+        }
+
         /** No background, so no ripple either. */
         private void bare(View v) {
             v.setBackground(null);
@@ -963,6 +1097,18 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
         @Override public void onChildViewAdded(View parent, View row) {
             bare(row);
+            again();
+        }
+
+        /** The app fills a row anew once it knows more, and may take another view for it. */
+        private void again() {
+            if (!started || closing) return;
+            stage.post(new Runnable() {
+                @Override public void run() {
+                    list.requestLayout();
+                    requestLayout();
+                }
+            });
         }
 
         @Override public void onChildViewRemoved(View parent, View row) {
@@ -1092,7 +1238,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             Object item = a == null ? null : a.getSerializable("item");
             int kind = item instanceof CollectionItemView ? ((CollectionItemView) item).getContentType() : 0;
             // At the top of an album's or a playlist's own page this would lead to where you are.
-            if (kind != 1 && inBar(button)) return;
+            if (kind != 1 && (anchor != null || inBar(button))) return;
             String words = string(kind == 1 || kind == 3 ? "player_go_to_album" : kind == 4 ? "player_go_to_playlist" : "");
             if (words == null) words = said(0);
             if (words.isEmpty()) return;
@@ -1280,24 +1426,36 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             list.layout(0, 0, r - l, list.getMeasuredHeight());
             for (Item i : items) {
                 if (i.v.getParent() != list) i.v.layout(0, 0, r - l, i.v.getMeasuredHeight());
-                // An icon on top is as wide as a row, with everything in its middle.
-                i.v.setTranslationX(i.left + (i.width - (r - l)) / 2f);
-                i.v.setTranslationY(i.y - i.v.getTop());
             }
+            hold();
             if (header != null) header.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        }
+
+        private void hold() {
+            for (Item i : items) {
+                // An icon on top is as wide as a row, with everything in its middle.
+                float x = i.left + (i.width - getWidth()) / 2f, y = i.y - i.v.getTop();
+                if (i.v.getTranslationX() != x) i.v.setTranslationX(x);
+                if (i.v.getTranslationY() != y) i.v.setTranslationY(y);
+            }
         }
 
         // ---- Drawing
 
         /** Only the options are drawn, not what the app's list puts around them. */
         @Override protected void dispatchDraw(Canvas c) {
+            float thin = Math.max(1f, Math.round(0.5f * dp));
             if (simple) {
                 super.dispatchDraw(c);
+                for (View v : below) {
+                    float y = list.getTop() + v.getTop() - px(9.5f);
+                    c.drawRect(px(22), y, getWidth() - px(22), y + thin, line);
+                }
                 return;
             }
+            hold();
             long now = getDrawingTime();
-            for (Item i : items) drawChild(c, i.v, now);
-            float thin = Math.max(1f, Math.round(0.5f * dp));
+            for (Item i : items) if (i.v.getParent() != null) drawChild(c, i.v, now);
             for (int y : lines) c.drawRect(px(22), y, getWidth() - px(22), y + thin, line);
         }
 

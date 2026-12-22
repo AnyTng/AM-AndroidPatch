@@ -9,7 +9,9 @@
 # annotations
 .annotation system Ldalvik/annotation/MemberClasses;
     value = {
+        LAnyMenu$Anchor;,
         LAnyMenu$Stage;,
+        LAnyMenu$Choice;,
         LAnyMenu$Rows;,
         LAnyMenu$Item;
     }
@@ -55,6 +57,8 @@
 
 .field private static open:LAnyMenu;
 
+.field private static under:LAnyMenu$Anchor;
+
 .field private static window:Ljava/lang/ref/WeakReference;
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -67,6 +71,8 @@
 
 
 # instance fields
+.field private final anchor:LAnyMenu$Anchor;
+
 .field private final button:Landroid/view/View;
 
 .field private final choreographer:Landroid/view/Choreographer;
@@ -76,6 +82,8 @@
 .field private final dp:F
 
 .field private final drop:LAnyDrop;
+
+.field private final flash:F
 
 .field private gone:Z
 
@@ -601,8 +609,8 @@
     return-void
 .end method
 
-.method private constructor <init>(Landroid/content/Context;ILandroid/view/View;Landroid/view/View;)V
-    .registers 12
+.method private constructor <init>(Landroid/content/Context;ILandroid/view/View;Landroid/view/View;LAnyMenu$Anchor;)V
+    .registers 14
 
     if-nez p2, :cond_5
 
@@ -637,6 +645,8 @@
 
     iput-object p3, p0, LAnyMenu;->root:Landroid/view/View;
 
+    iput-object p5, p0, LAnyMenu;->anchor:LAnyMenu$Anchor;
+
     invoke-virtual {v0}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
 
     move-result-object v1
@@ -659,16 +669,16 @@
 
     const/4 v4, 0x0
 
-    if-ne v0, v2, :cond_3c
+    if-ne v0, v2, :cond_3e
 
     move v0, v3
 
-    goto :goto_3d
+    goto :goto_3f
 
-    :cond_3c
+    :cond_3e
     move v0, v4
 
-    :goto_3d
+    :goto_3f
     iput-boolean v0, p0, LAnyMenu;->night:Z
 
     new-instance v2, LAnyDrop;
@@ -685,53 +695,74 @@
 
     const/high16 p2, 0x3f800000    # 1.0f
 
-    if-eqz v0, :cond_53
-
-    move v6, p2
-
-    goto :goto_54
-
-    :cond_53
     const/4 v6, 0x0
 
-    :goto_54
-    iput v6, v5, LAnyMaterial;->dark:F
+    if-eqz v0, :cond_56
 
-    if-eqz v0, :cond_5b
+    move v7, p2
+
+    goto :goto_57
+
+    :cond_56
+    move v7, v6
+
+    :goto_57
+    iput v7, v5, LAnyMaterial;->dark:F
+
+    if-eqz v0, :cond_5e
 
     const/high16 v0, -0x1000000
 
-    goto :goto_5c
+    goto :goto_5f
 
-    :cond_5b
+    :cond_5e
     const/4 v0, -0x1
 
-    :goto_5c
+    :goto_5f
     iput v0, v5, LAnyMaterial;->backdrop:I
 
-    if-eqz p4, :cond_62
+    if-nez p5, :cond_64
 
-    move-object p3, p4
+    goto :goto_68
 
-    goto :goto_6a
+    :cond_64
+    invoke-virtual {p5}, LAnyMenu$Anchor;->glow()F
 
-    :cond_62
-    sget v0, LAnyMenu;->downX:F
+    move-result v6
 
-    sget v5, LAnyMenu;->downY:F
-
-    invoke-static {p3, v0, v5}, LAnyMenu;->under(Landroid/view/View;FF)Landroid/view/View;
-
-    move-result-object p3
-
-    :goto_6a
-    const/high16 v0, 0x42900000    # 72.0f
-
-    mul-float/2addr v1, v0
+    :goto_68
+    iput v6, p0, LAnyMenu;->flash:F
 
     const/4 v0, 0x0
 
-    if-eqz p3, :cond_89
+    if-eqz p5, :cond_6f
+
+    move-object p3, v0
+
+    goto :goto_7b
+
+    :cond_6f
+    if-eqz p4, :cond_73
+
+    move-object p3, p4
+
+    goto :goto_7b
+
+    :cond_73
+    sget v5, LAnyMenu;->downX:F
+
+    sget v6, LAnyMenu;->downY:F
+
+    invoke-static {p3, v5, v6}, LAnyMenu;->under(Landroid/view/View;FF)Landroid/view/View;
+
+    move-result-object p3
+
+    :goto_7b
+    const/high16 v5, 0x42900000    # 72.0f
+
+    mul-float/2addr v1, v5
+
+    if-eqz p3, :cond_99
 
     invoke-virtual {p3}, Landroid/view/View;->getWidth()I
 
@@ -741,7 +772,7 @@
 
     cmpl-float v5, v5, v1
 
-    if-gtz v5, :cond_88
+    if-gtz v5, :cond_98
 
     invoke-virtual {p3}, Landroid/view/View;->getHeight()I
 
@@ -751,37 +782,53 @@
 
     cmpl-float v1, v5, v1
 
-    if-gtz v1, :cond_88
+    if-gtz v1, :cond_98
 
     invoke-virtual {p3}, Landroid/view/View;->getWidth()I
 
     move-result v1
 
-    if-nez v1, :cond_89
+    if-nez v1, :cond_99
 
-    :cond_88
+    :cond_98
     move-object p3, v0
 
-    :cond_89
+    :cond_99
     iput-object p3, p0, LAnyMenu;->button:Landroid/view/View;
 
-    if-nez p3, :cond_9a
+    if-nez p3, :cond_b4
 
+    if-eqz p5, :cond_a2
+
+    iget v1, p5, LAnyMenu$Anchor;->x:F
+
+    goto :goto_a4
+
+    :cond_a2
     sget v1, LAnyMenu;->downX:F
 
+    :goto_a4
     iput v1, p0, LAnyMenu;->iconX:F
 
+    if-eqz p5, :cond_ab
+
+    iget v1, p5, LAnyMenu$Anchor;->y:F
+
+    goto :goto_ad
+
+    :cond_ab
     sget v1, LAnyMenu;->downY:F
 
+    :goto_ad
     iput v1, p0, LAnyMenu;->iconY:F
 
     iput-object v0, p0, LAnyMenu;->icon:Landroid/graphics/Picture;
 
     iput p2, p0, LAnyMenu;->iconAlpha:F
 
-    goto :goto_111
+    goto :goto_12b
 
-    :cond_9a
+    :cond_b4
     const/4 p2, 0x2
 
     new-array p2, p2, [I
@@ -914,24 +961,38 @@
 
     invoke-virtual {v0}, Landroid/graphics/Picture;->endRecording()V
 
-    :goto_111
-    if-nez p4, :cond_11b
+    :goto_12b
+    if-nez p5, :cond_137
+
+    if-nez p4, :cond_137
 
     invoke-static {p3}, LAnyMenu;->inBar(Landroid/view/View;)Z
 
     move-result p2
 
-    if-nez p2, :cond_11b
+    if-nez p2, :cond_137
 
     move p2, v3
 
-    goto :goto_11c
+    goto :goto_138
 
-    :cond_11b
+    :cond_137
     move p2, v4
 
-    :goto_11c
+    :goto_138
     iput-boolean p2, v2, LAnyDrop;->plain:Z
+
+    if-eqz p5, :cond_13e
+
+    move p2, v3
+
+    goto :goto_13f
+
+    :cond_13e
+    move p2, v4
+
+    :goto_13f
+    iput-boolean p2, v2, LAnyDrop;->glazed:Z
 
     new-instance p2, LAnyMenu$Stage;
 
@@ -941,16 +1002,16 @@
 
     sget-boolean p1, LAnyMenu;->down:Z
 
-    if-eqz p1, :cond_12c
+    if-eqz p1, :cond_14f
 
-    if-nez p4, :cond_12c
+    if-nez p4, :cond_14f
 
-    goto :goto_12d
+    goto :goto_150
 
-    :cond_12c
+    :cond_14f
     move v3, v4
 
-    :goto_12d
+    :goto_150
     iput-boolean v3, p0, LAnyMenu;->held:Z
 
     sput-object p0, LAnyMenu;->open:LAnyMenu;
@@ -1044,7 +1105,15 @@
     return-object p0
 .end method
 
-.method static synthetic access$1000(LAnyMenu;)Z
+.method static synthetic access$1000(LAnyMenu;)V
+    .registers 1
+
+    invoke-direct {p0}, LAnyMenu;->start()V
+
+    return-void
+.end method
+
+.method static synthetic access$1100(LAnyMenu;)Z
     .registers 1
 
     iget-boolean p0, p0, LAnyMenu;->closing:Z
@@ -1052,7 +1121,7 @@
     return p0
 .end method
 
-.method static synthetic access$1100(LAnyMenu;)V
+.method static synthetic access$1200(LAnyMenu;)V
     .registers 1
 
     invoke-direct {p0}, LAnyMenu;->kick()V
@@ -1060,7 +1129,7 @@
     return-void
 .end method
 
-.method static synthetic access$1200(LAnyMenu;)Z
+.method static synthetic access$1300(LAnyMenu;)Z
     .registers 1
 
     iget-boolean p0, p0, LAnyMenu;->gone:Z
@@ -1068,7 +1137,15 @@
     return p0
 .end method
 
-.method static synthetic access$1300(LAnyMenu;)F
+.method static synthetic access$1400(LAnyMenu;)F
+    .registers 1
+
+    iget p0, p0, LAnyMenu;->flash:F
+
+    return p0
+.end method
+
+.method static synthetic access$1500(LAnyMenu;)F
     .registers 1
 
     iget p0, p0, LAnyMenu;->iconAlpha:F
@@ -1076,7 +1153,7 @@
     return p0
 .end method
 
-.method static synthetic access$1400(LAnyMenu;)Landroid/graphics/Picture;
+.method static synthetic access$1600(LAnyMenu;)Landroid/graphics/Picture;
     .registers 1
 
     iget-object p0, p0, LAnyMenu;->icon:Landroid/graphics/Picture;
@@ -1084,7 +1161,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$1500(LAnyMenu;)Landroid/view/View;
+.method static synthetic access$1700(LAnyMenu;)Landroid/view/View;
     .registers 1
 
     iget-object p0, p0, LAnyMenu;->button:Landroid/view/View;
@@ -1092,7 +1169,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$1600(Landroid/view/View;)Landroid/view/View;
+.method static synthetic access$1800(Landroid/view/View;)Landroid/view/View;
     .registers 1
 
     invoke-static {p0}, LAnyMenu;->tappable(Landroid/view/View;)Landroid/view/View;
@@ -1100,30 +1177,6 @@
     move-result-object p0
 
     return-object p0
-.end method
-
-.method static synthetic access$1700(LAnyMenu;)Lcom/apple/android/music/common/actionsheet/ActionSheetDialogFragment;
-    .registers 1
-
-    iget-object p0, p0, LAnyMenu;->sheet:Lcom/apple/android/music/common/actionsheet/ActionSheetDialogFragment;
-
-    return-object p0
-.end method
-
-.method static synthetic access$1800()[[Ljava/lang/String;
-    .registers 1
-
-    sget-object v0, LAnyMenu;->TOP:[[Ljava/lang/String;
-
-    return-object v0
-.end method
-
-.method static synthetic access$1900()[[Ljava/lang/String;
-    .registers 1
-
-    sget-object v0, LAnyMenu;->GROUPS:[[Ljava/lang/String;
-
-    return-object v0
 .end method
 
 .method static synthetic access$200(LAnyMenu;)Z
@@ -1134,7 +1187,31 @@
     return p0
 .end method
 
-.method static synthetic access$2000(LAnyMenu;Ljava/lang/String;)I
+.method static synthetic access$2000(LAnyMenu;)Lcom/apple/android/music/common/actionsheet/ActionSheetDialogFragment;
+    .registers 1
+
+    iget-object p0, p0, LAnyMenu;->sheet:Lcom/apple/android/music/common/actionsheet/ActionSheetDialogFragment;
+
+    return-object p0
+.end method
+
+.method static synthetic access$2100()[[Ljava/lang/String;
+    .registers 1
+
+    sget-object v0, LAnyMenu;->TOP:[[Ljava/lang/String;
+
+    return-object v0
+.end method
+
+.method static synthetic access$2200()[[Ljava/lang/String;
+    .registers 1
+
+    sget-object v0, LAnyMenu;->GROUPS:[[Ljava/lang/String;
+
+    return-object v0
+.end method
+
+.method static synthetic access$2300(LAnyMenu;Ljava/lang/String;)I
     .registers 2
 
     invoke-direct {p0, p1}, LAnyMenu;->id(Ljava/lang/String;)I
@@ -1144,7 +1221,7 @@
     return p0
 .end method
 
-.method static synthetic access$2200(Landroid/view/View;)Z
+.method static synthetic access$2500(Landroid/view/View;)Z
     .registers 1
 
     invoke-static {p0}, LAnyMenu;->inBar(Landroid/view/View;)Z
@@ -1154,7 +1231,7 @@
     return p0
 .end method
 
-.method static synthetic access$2400(LAnyMenu;)I
+.method static synthetic access$2700(LAnyMenu;)I
     .registers 1
 
     invoke-direct {p0}, LAnyMenu;->ink()I
@@ -1164,7 +1241,7 @@
     return p0
 .end method
 
-.method static synthetic access$2500(LAnyMenu;Landroid/widget/TextView;)V
+.method static synthetic access$2800(LAnyMenu;Landroid/widget/TextView;)V
     .registers 2
 
     invoke-direct {p0, p1}, LAnyMenu;->font(Landroid/widget/TextView;)V
@@ -1172,18 +1249,10 @@
     return-void
 .end method
 
-.method static synthetic access$2600()[Ljava/lang/String;
+.method static synthetic access$2900()[Ljava/lang/String;
     .registers 1
 
     sget-object v0, LAnyMenu;->RED:[Ljava/lang/String;
-
-    return-object v0
-.end method
-
-.method static synthetic access$2700()[[Ljava/lang/String;
-    .registers 1
-
-    sget-object v0, LAnyMenu;->SHORT:[[Ljava/lang/String;
 
     return-object v0
 .end method
@@ -1194,6 +1263,14 @@
     iget p0, p0, LAnyMenu;->dp:F
 
     return p0
+.end method
+
+.method static synthetic access$3000()[[Ljava/lang/String;
+    .registers 1
+
+    sget-object v0, LAnyMenu;->SHORT:[[Ljava/lang/String;
+
+    return-object v0
 .end method
 
 .method static synthetic access$400(LAnyMenu;)Landroid/view/View;
@@ -1220,7 +1297,15 @@
     return p0
 .end method
 
-.method static synthetic access$700(LAnyMenu;)LAnyDrop;
+.method static synthetic access$700(LAnyMenu;)LAnyMenu$Anchor;
+    .registers 1
+
+    iget-object p0, p0, LAnyMenu;->anchor:LAnyMenu$Anchor;
+
+    return-object p0
+.end method
+
+.method static synthetic access$800(LAnyMenu;)LAnyDrop;
     .registers 1
 
     iget-object p0, p0, LAnyMenu;->drop:LAnyDrop;
@@ -1228,7 +1313,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$800(LAnyMenu;)Z
+.method static synthetic access$900(LAnyMenu;)Z
     .registers 1
 
     iget-boolean p0, p0, LAnyMenu;->started:Z
@@ -1236,10 +1321,10 @@
     return p0
 .end method
 
-.method static synthetic access$900(LAnyMenu;)V
+.method static anchor(LAnyMenu$Anchor;)V
     .registers 1
 
-    invoke-direct {p0}, LAnyMenu;->start()V
+    sput-object p0, LAnyMenu;->under:LAnyMenu$Anchor;
 
     return-void
 .end method
@@ -1255,7 +1340,7 @@
 
     const/4 v2, 0x1
 
-    if-nez v0, :cond_27
+    if-nez v0, :cond_2a
 
     new-instance v3, Ljava/lang/ref/WeakReference;
 
@@ -1283,41 +1368,45 @@
 
     sput-boolean v2, LAnyMenu;->down:Z
 
+    const/4 v3, 0x0
+
+    sput-object v3, LAnyMenu;->under:LAnyMenu$Anchor;
+
     invoke-static {p1}, LAnyMenu;->calm(Landroid/view/View;)V
 
-    goto :goto_2e
+    goto :goto_31
 
-    :cond_27
-    if-eq v0, v2, :cond_2c
+    :cond_2a
+    if-eq v0, v2, :cond_2f
 
     const/4 p1, 0x3
 
-    if-ne v0, p1, :cond_2e
+    if-ne v0, p1, :cond_31
 
-    :cond_2c
+    :cond_2f
     sput-boolean v1, LAnyMenu;->down:Z
 
-    :cond_2e
-    :goto_2e
+    :cond_31
+    :goto_31
     sget-object p1, LAnyMenu;->open:LAnyMenu;
 
-    if-eqz p1, :cond_5d
+    if-eqz p1, :cond_60
 
     iget-boolean v3, p1, LAnyMenu;->held:Z
 
-    if-eqz v3, :cond_5d
+    if-eqz v3, :cond_60
 
     iget-boolean v3, p1, LAnyMenu;->started:Z
 
-    if-eqz v3, :cond_5d
+    if-eqz v3, :cond_60
 
     iget-boolean v3, p1, LAnyMenu;->closing:Z
 
-    if-eqz v3, :cond_3f
+    if-eqz v3, :cond_42
 
-    goto :goto_5d
+    goto :goto_60
 
-    :cond_3f
+    :cond_42
     iget-object v3, p1, LAnyMenu;->stage:LAnyMenu$Stage;
 
     invoke-virtual {p0}, Landroid/view/MotionEvent;->getX()F
@@ -1344,15 +1433,15 @@
 
     sget-boolean p0, LAnyMenu;->down:Z
 
-    if-nez p0, :cond_5c
+    if-nez p0, :cond_5f
 
     iput-boolean v1, p1, LAnyMenu;->held:Z
 
-    :cond_5c
+    :cond_5f
     return v2
 
-    :cond_5d
-    :goto_5d
+    :cond_60
+    :goto_60
     return v1
 .end method
 
@@ -1470,14 +1559,83 @@
     return-void
 .end method
 
-.method private fill(Landroid/view/Menu;Ljava/util/List;)V
-    .registers 12
+.method static choose(Landroid/view/View;Ljava/util/List;LAnyMenu$Anchor;)V
+    .registers 10
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
-            "Landroid/view/Menu;",
+            "Landroid/view/View;",
             "Ljava/util/List<",
-            "Landroid/view/MenuItem;",
+            "LAnyMenu$Choice;",
+            ">;",
+            "LAnyMenu$Anchor;",
+            ")V"
+        }
+    .end annotation
+
+    invoke-virtual {p0}, Landroid/view/View;->getRootView()Landroid/view/View;
+
+    move-result-object v3
+
+    sget-object v0, LAnyMenu;->window:Ljava/lang/ref/WeakReference;
+
+    invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
+
+    move-result-object v0
+
+    if-nez v0, :cond_13
+
+    new-instance v0, Ljava/lang/ref/WeakReference;
+
+    invoke-direct {v0, v3}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
+
+    sput-object v0, LAnyMenu;->window:Ljava/lang/ref/WeakReference;
+
+    :cond_13
+    new-instance v6, LAnyMenu;
+
+    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
+
+    move-result-object p0
+
+    invoke-static {p0}, LAnyGlass;->activity(Landroid/content/Context;)Landroid/app/Activity;
+
+    move-result-object v1
+
+    sget-object p0, LAnyMenu;->under:LAnyMenu$Anchor;
+
+    if-eqz p0, :cond_23
+
+    move-object v5, p0
+
+    goto :goto_24
+
+    :cond_23
+    move-object v5, p2
+
+    :goto_24
+    const/4 v2, 0x0
+
+    const/4 v4, 0x0
+
+    move-object v0, v6
+
+    invoke-direct/range {v0 .. v5}, LAnyMenu;-><init>(Landroid/content/Context;ILandroid/view/View;Landroid/view/View;LAnyMenu$Anchor;)V
+
+    invoke-direct {v6, p1}, LAnyMenu;->fill(Ljava/util/List;)V
+
+    invoke-virtual {v6}, LAnyMenu;->show()V
+
+    return-void
+.end method
+
+.method private fill(Ljava/util/List;)V
+    .registers 13
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/List<",
+            "LAnyMenu$Choice;",
             ">;)V"
         }
     .end annotation
@@ -1494,164 +1652,253 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    invoke-interface {p2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    move-result-object p2
-
-    :goto_11
-    invoke-interface {p2}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v2
-
-    if-eqz v2, :cond_a8
-
-    invoke-interface {p2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v2
 
-    check-cast v2, Landroid/view/MenuItem;
+    const/4 v3, 0x0
 
-    new-instance v3, Landroid/widget/TextView;
+    move v4, v3
 
-    invoke-virtual {p0}, LAnyMenu;->getContext()Landroid/content/Context;
+    :goto_13
+    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
 
-    move-result-object v4
+    move-result v5
 
-    invoke-direct {v3, v4}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+    if-eqz v5, :cond_28
 
-    invoke-interface {v2}, Landroid/view/MenuItem;->isCheckable()Z
-
-    move-result v4
-
-    if-eqz v4, :cond_46
-
-    invoke-interface {v2}, Landroid/view/MenuItem;->isChecked()Z
-
-    move-result v4
-
-    if-eqz v4, :cond_46
-
-    new-instance v4, Ljava/lang/StringBuilder;
-
-    const-string v5, "\u2713  "
-
-    invoke-direct {v4, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    invoke-interface {v2}, Landroid/view/MenuItem;->getTitle()Ljava/lang/CharSequence;
+    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v5
 
-    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    check-cast v5, LAnyMenu$Choice;
 
-    move-result-object v4
+    iget v5, v5, LAnyMenu$Choice;->icon:I
 
-    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    if-eqz v5, :cond_25
 
-    move-result-object v4
+    move v5, v1
 
-    goto :goto_4a
+    goto :goto_26
 
-    :cond_46
-    invoke-interface {v2}, Landroid/view/MenuItem;->getTitle()Ljava/lang/CharSequence;
+    :cond_25
+    move v5, v3
 
-    move-result-object v4
+    :goto_26
+    or-int/2addr v4, v5
 
-    :goto_4a
-    invoke-virtual {v3, v4}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+    goto :goto_13
 
-    invoke-direct {p0}, LAnyMenu;->ink()I
+    :cond_28
+    invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
-    move-result v4
+    move-result-object p1
 
-    invoke-virtual {v3, v4}, Landroid/widget/TextView;->setTextColor(I)V
+    :goto_2c
+    invoke-interface {p1}, Ljava/util/Iterator;->hasNext()Z
 
-    const/4 v4, 0x2
+    move-result v2
 
-    const/high16 v5, 0x41880000    # 17.0f
+    if-eqz v2, :cond_fb
 
-    invoke-virtual {v3, v4, v5}, Landroid/widget/TextView;->setTextSize(IF)V
+    invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
-    const/16 v4, 0x10
+    move-result-object v2
 
-    invoke-virtual {v3, v4}, Landroid/widget/TextView;->setGravity(I)V
+    check-cast v2, LAnyMenu$Choice;
 
-    const/high16 v4, 0x42300000    # 44.0f
+    new-instance v5, Landroid/widget/LinearLayout;
 
-    iget v5, p0, LAnyMenu;->dp:F
+    invoke-virtual {p0}, LAnyMenu;->getContext()Landroid/content/Context;
 
-    mul-float/2addr v5, v4
+    move-result-object v6
 
-    float-to-int v4, v5
+    invoke-direct {v5, v6}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    invoke-virtual {v3, v4}, Landroid/widget/TextView;->setMinHeight(I)V
+    const/16 v6, 0x10
 
-    iget v4, p0, LAnyMenu;->dp:F
+    invoke-virtual {v5, v6}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    const/high16 v5, 0x41a00000    # 20.0f
+    const/high16 v6, 0x42300000    # 44.0f
 
-    mul-float v6, v4, v5
+    iget v7, p0, LAnyMenu;->dp:F
 
-    float-to-int v6, v6
+    mul-float/2addr v7, v6
 
-    const/high16 v7, 0x41300000    # 11.0f
+    float-to-int v6, v7
 
-    mul-float v8, v4, v7
+    invoke-virtual {v5, v6}, Landroid/widget/LinearLayout;->setMinimumHeight(I)V
+
+    iget v6, p0, LAnyMenu;->dp:F
+
+    const/high16 v7, 0x41a00000    # 20.0f
+
+    mul-float v8, v6, v7
 
     float-to-int v8, v8
 
-    mul-float/2addr v5, v4
+    mul-float/2addr v6, v7
 
-    float-to-int v5, v5
+    float-to-int v6, v6
 
-    mul-float/2addr v4, v7
+    invoke-virtual {v5, v8, v3, v6, v3}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    float-to-int v4, v4
+    if-eqz v4, :cond_9d
 
-    invoke-virtual {v3, v6, v8, v5, v4}, Landroid/widget/TextView;->setPadding(IIII)V
+    new-instance v6, Landroid/widget/ImageView;
 
-    invoke-interface {v2}, Landroid/view/MenuItem;->isEnabled()Z
+    invoke-virtual {p0}, LAnyMenu;->getContext()Landroid/content/Context;
 
-    move-result v4
+    move-result-object v7
 
-    invoke-virtual {v3, v4}, Landroid/widget/TextView;->setEnabled(Z)V
+    invoke-direct {v6, v7}, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
 
-    invoke-interface {v2}, Landroid/view/MenuItem;->isEnabled()Z
+    sget-object v7, Landroid/widget/ImageView$ScaleType;->CENTER_INSIDE:Landroid/widget/ImageView$ScaleType;
 
-    move-result v4
+    invoke-virtual {v6, v7}, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
 
-    if-eqz v4, :cond_8b
+    iget v7, v2, LAnyMenu$Choice;->icon:I
 
-    const/high16 v4, 0x3f800000    # 1.0f
+    if-eqz v7, :cond_7c
 
-    goto :goto_8e
+    invoke-virtual {p0}, LAnyMenu;->getContext()Landroid/content/Context;
 
-    :cond_8b
-    const v4, 0x3ecccccd    # 0.4f
+    move-result-object v7
 
-    :goto_8e
-    invoke-virtual {v3, v4}, Landroid/widget/TextView;->setAlpha(F)V
+    iget v8, v2, LAnyMenu$Choice;->icon:I
 
-    invoke-direct {p0, v3}, LAnyMenu;->font(Landroid/widget/TextView;)V
+    invoke-virtual {v7, v8}, Landroid/content/Context;->getDrawable(I)Landroid/graphics/drawable/Drawable;
 
-    new-instance v4, LAnyMenu$2;
+    move-result-object v7
 
-    invoke-direct {v4, p0, p1, v2}, LAnyMenu$2;-><init>(LAnyMenu;Landroid/view/Menu;Landroid/view/MenuItem;)V
+    invoke-virtual {v6, v7}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
 
-    invoke-virtual {v3, v4}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    :cond_7c
+    invoke-direct {p0}, LAnyMenu;->ink()I
 
-    new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
+    move-result v7
 
-    const/4 v4, -0x1
+    invoke-virtual {v6, v7}, Landroid/widget/ImageView;->setColorFilter(I)V
 
-    const/4 v5, -0x2
+    new-instance v7, Landroid/widget/LinearLayout$LayoutParams;
 
-    invoke-direct {v2, v4, v5}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+    iget v8, p0, LAnyMenu;->dp:F
 
-    invoke-virtual {v0, v3, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    const/high16 v9, 0x41d00000    # 26.0f
 
-    goto/16 :goto_11
+    mul-float v10, v8, v9
 
-    :cond_a8
+    float-to-int v10, v10
+
+    mul-float/2addr v8, v9
+
+    float-to-int v8, v8
+
+    invoke-direct {v7, v10, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    const/high16 v8, 0x41500000    # 13.0f
+
+    iget v9, p0, LAnyMenu;->dp:F
+
+    mul-float/2addr v9, v8
+
+    float-to-int v8, v9
+
+    invoke-virtual {v7, v8}, Landroid/widget/LinearLayout$LayoutParams;->setMarginEnd(I)V
+
+    invoke-virtual {v5, v6, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    :cond_9d
+    new-instance v6, Landroid/widget/TextView;
+
+    invoke-virtual {p0}, LAnyMenu;->getContext()Landroid/content/Context;
+
+    move-result-object v7
+
+    invoke-direct {v6, v7}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+
+    iget-object v7, v2, LAnyMenu$Choice;->words:Ljava/lang/String;
+
+    invoke-virtual {v6, v7}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-direct {p0}, LAnyMenu;->ink()I
+
+    move-result v7
+
+    invoke-virtual {v6, v7}, Landroid/widget/TextView;->setTextColor(I)V
+
+    const/4 v7, 0x2
+
+    const/high16 v8, 0x41880000    # 17.0f
+
+    invoke-virtual {v6, v7, v8}, Landroid/widget/TextView;->setTextSize(IF)V
+
+    invoke-virtual {v6, v3}, Landroid/widget/TextView;->setIncludeFontPadding(Z)V
+
+    iget v7, p0, LAnyMenu;->dp:F
+
+    const/high16 v8, 0x41300000    # 11.0f
+
+    mul-float v9, v7, v8
+
+    float-to-int v9, v9
+
+    mul-float/2addr v7, v8
+
+    float-to-int v7, v7
+
+    invoke-virtual {v6, v3, v9, v3, v7}, Landroid/widget/TextView;->setPadding(IIII)V
+
+    invoke-direct {p0, v6}, LAnyMenu;->font(Landroid/widget/TextView;)V
+
+    new-instance v7, Landroid/widget/LinearLayout$LayoutParams;
+
+    const/high16 v8, 0x3f800000    # 1.0f
+
+    const/4 v9, -0x2
+
+    invoke-direct {v7, v3, v9, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
+
+    invoke-virtual {v5, v6, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    new-instance v6, LAnyMenu$3;
+
+    invoke-direct {v6, p0, v2}, LAnyMenu$3;-><init>(LAnyMenu;LAnyMenu$Choice;)V
+
+    invoke-virtual {v5, v6}, Landroid/widget/LinearLayout;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    new-instance v6, Landroid/widget/LinearLayout$LayoutParams;
+
+    const/4 v7, -0x1
+
+    invoke-direct {v6, v7, v9}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    iget-boolean v2, v2, LAnyMenu$Choice;->line:Z
+
+    if-eqz v2, :cond_f6
+
+    iget-object v2, p0, LAnyMenu;->stage:LAnyMenu$Stage;
+
+    iget-object v2, v2, LAnyMenu$Stage;->rows:LAnyMenu$Rows;
+
+    invoke-virtual {v2, v5}, LAnyMenu$Rows;->line(Landroid/view/View;)V
+
+    const/high16 v2, 0x41980000    # 19.0f
+
+    iget v7, p0, LAnyMenu;->dp:F
+
+    mul-float/2addr v7, v2
+
+    float-to-int v2, v7
+
+    iput v2, v6, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
+
+    :cond_f6
+    invoke-virtual {v0, v5, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    goto/16 :goto_2c
+
+    :cond_fb
     iget-object p1, p0, LAnyMenu;->stage:LAnyMenu$Stage;
 
     iget-object p1, p1, LAnyMenu$Stage;->rows:LAnyMenu$Rows;
@@ -1662,9 +1909,9 @@
 
     iget-object p1, p1, LAnyMenu$Stage;->rows:LAnyMenu$Rows;
 
-    const/4 p2, 0x0
+    const/4 v1, 0x0
 
-    invoke-virtual {p1, v0, p2}, LAnyMenu$Rows;->fill(Landroid/view/ViewGroup;Landroid/view/ViewGroup;)V
+    invoke-virtual {p1, v0, v1}, LAnyMenu$Rows;->fill(Landroid/view/ViewGroup;Landroid/view/ViewGroup;)V
 
     iget-object p1, p0, LAnyMenu;->stage:LAnyMenu$Stage;
 
@@ -1707,6 +1954,15 @@
     invoke-virtual {v0, v1}, Landroid/view/View;->setAlpha(F)V
 
     :cond_1a
+    iget-object v0, p0, LAnyMenu;->anchor:LAnyMenu$Anchor;
+
+    if-eqz v0, :cond_22
+
+    const/4 v1, 0x0
+
+    invoke-virtual {v0, v1}, LAnyMenu$Anchor;->hide(Z)V
+
+    :cond_22
     iget-object v0, p0, LAnyMenu;->root:Landroid/view/View;
 
     invoke-virtual {v0}, Landroid/view/View;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
@@ -1717,7 +1973,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_31
+    if-eqz v0, :cond_39
 
     iget-object v0, p0, LAnyMenu;->root:Landroid/view/View;
 
@@ -1729,15 +1985,15 @@
 
     invoke-virtual {v0, v1}, Landroid/view/ViewTreeObserver;->removeOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
-    :cond_31
-    :try_start_31
+    :cond_39
+    :try_start_39
     invoke-super {p0}, Landroid/app/Dialog;->dismiss()V
-    :try_end_34
-    .catch Ljava/lang/IllegalArgumentException; {:try_start_31 .. :try_end_34} :catch_35
+    :try_end_3c
+    .catch Ljava/lang/IllegalArgumentException; {:try_start_39 .. :try_end_3c} :catch_3d
 
-    goto :goto_3d
+    goto :goto_45
 
-    :catch_35
+    :catch_3d
     move-exception v0
 
     const-string v1, "AnyMenu"
@@ -1746,7 +2002,7 @@
 
     invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    :goto_3d
+    :goto_45
     return-void
 .end method
 
@@ -2059,7 +2315,7 @@
 .end method
 
 .method public static overflow(Landroid/view/View;)Z
-    .registers 9
+    .registers 10
 
     const/4 v0, 0x0
 
@@ -2070,17 +2326,17 @@
 
     instance-of v2, v1, Landroidx/appcompat/widget/ActionMenuView;
 
-    if-eqz v2, :cond_74
+    if-eqz v2, :cond_db
 
     invoke-static {}, LAnyMenu;->able()Z
 
     move-result v2
 
-    if-nez v2, :cond_10
+    if-nez v2, :cond_11
 
-    goto :goto_74
+    goto/16 :goto_db
 
-    :cond_10
+    :cond_11
     move-object v2, v1
 
     check-cast v2, Landroidx/appcompat/widget/ActionMenuView;
@@ -2095,12 +2351,12 @@
 
     move v4, v0
 
-    :goto_1d
+    :goto_1e
     invoke-interface {v2}, Landroid/view/Menu;->size()I
 
     move-result v5
 
-    if-ge v4, v5, :cond_58
+    if-ge v4, v5, :cond_59
 
     invoke-interface {v2, v4}, Landroid/view/Menu;->getItem(I)Landroid/view/MenuItem;
 
@@ -2110,22 +2366,22 @@
 
     move-result v6
 
-    if-nez v6, :cond_2e
+    if-nez v6, :cond_2f
 
-    goto :goto_54
+    goto :goto_55
 
-    :cond_2e
+    :cond_2f
     invoke-interface {v5}, Landroid/view/MenuItem;->getItemId()I
 
     move-result v6
 
-    if-nez v6, :cond_36
+    if-nez v6, :cond_37
 
     const/4 v6, 0x0
 
-    goto :goto_41
+    goto :goto_42
 
-    :cond_36
+    :cond_37
     move-object v6, v1
 
     check-cast v6, Landroid/view/View;
@@ -2138,75 +2394,185 @@
 
     move-result-object v6
 
-    :goto_41
-    if-eqz v6, :cond_44
+    :goto_42
+    if-eqz v6, :cond_45
 
-    goto :goto_54
+    goto :goto_55
 
-    :cond_44
+    :cond_45
     invoke-interface {v5}, Landroid/view/MenuItem;->hasSubMenu()Z
 
     move-result v6
 
-    if-nez v6, :cond_57
+    if-nez v6, :cond_58
 
     invoke-interface {v5}, Landroid/view/MenuItem;->getActionView()Landroid/view/View;
 
     move-result-object v6
 
-    if-eqz v6, :cond_51
+    if-eqz v6, :cond_52
 
-    goto :goto_57
+    goto :goto_58
 
-    :cond_51
+    :cond_52
     invoke-interface {v3, v5}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    :goto_54
+    :goto_55
     add-int/lit8 v4, v4, 0x1
 
-    goto :goto_1d
-
-    :cond_57
-    :goto_57
-    return v0
+    goto :goto_1e
 
     :cond_58
+    :goto_58
+    return v0
+
+    :cond_59
     invoke-interface {v3}, Ljava/util/List;->isEmpty()Z
 
     move-result v1
 
-    if-eqz v1, :cond_5f
+    if-eqz v1, :cond_60
 
     return v0
 
-    :cond_5f
-    new-instance v1, LAnyMenu;
+    :cond_60
+    new-instance v1, Ljava/util/ArrayList;
+
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+
+    invoke-interface {v3}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v3
+
+    :goto_69
+    invoke-interface {v3}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v4
+
+    if-eqz v4, :cond_c2
+
+    invoke-interface {v3}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v4
+
+    check-cast v4, Landroid/view/MenuItem;
+
+    invoke-interface {v4}, Landroid/view/MenuItem;->isEnabled()Z
+
+    move-result v5
+
+    if-nez v5, :cond_7c
+
+    goto :goto_69
+
+    :cond_7c
+    new-instance v5, LAnyMenu$Choice;
+
+    invoke-interface {v4}, Landroid/view/MenuItem;->isCheckable()Z
+
+    move-result v6
+
+    if-eqz v6, :cond_a2
+
+    invoke-interface {v4}, Landroid/view/MenuItem;->isChecked()Z
+
+    move-result v6
+
+    if-eqz v6, :cond_a2
+
+    new-instance v6, Ljava/lang/StringBuilder;
+
+    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v7, "\u2713  "
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v6
+
+    invoke-interface {v4}, Landroid/view/MenuItem;->getTitle()Ljava/lang/CharSequence;
+
+    move-result-object v7
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    move-result-object v6
+
+    :goto_9d
+    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v6
+
+    goto :goto_b6
+
+    :cond_a2
+    new-instance v6, Ljava/lang/StringBuilder;
+
+    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v7, ""
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v6
+
+    invoke-interface {v4}, Landroid/view/MenuItem;->getTitle()Ljava/lang/CharSequence;
+
+    move-result-object v7
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    move-result-object v6
+
+    goto :goto_9d
+
+    :goto_b6
+    new-instance v7, LAnyMenu$2;
+
+    invoke-direct {v7, v2, v4}, LAnyMenu$2;-><init>(Landroid/view/Menu;Landroid/view/MenuItem;)V
+
+    invoke-direct {v5, v6, v0, v7}, LAnyMenu$Choice;-><init>(Ljava/lang/String;ILjava/lang/Runnable;)V
+
+    invoke-interface {v1, v5}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    goto :goto_69
+
+    :cond_c2
+    new-instance v8, LAnyMenu;
 
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
-    move-result-object v4
+    move-result-object v3
 
     invoke-virtual {p0}, Landroid/view/View;->getRootView()Landroid/view/View;
 
     move-result-object v5
 
-    invoke-direct {v1, v4, v0, v5, p0}, LAnyMenu;-><init>(Landroid/content/Context;ILandroid/view/View;Landroid/view/View;)V
+    const/4 v7, 0x0
 
-    invoke-direct {v1, v2, v3}, LAnyMenu;->fill(Landroid/view/Menu;Ljava/util/List;)V
+    const/4 v4, 0x0
 
-    invoke-virtual {v1}, LAnyMenu;->show()V
-    :try_end_72
-    .catchall {:try_start_1 .. :try_end_72} :catchall_75
+    move-object v2, v8
+
+    move-object v6, p0
+
+    invoke-direct/range {v2 .. v7}, LAnyMenu;-><init>(Landroid/content/Context;ILandroid/view/View;Landroid/view/View;LAnyMenu$Anchor;)V
+
+    invoke-direct {v8, v1}, LAnyMenu;->fill(Ljava/util/List;)V
+
+    invoke-virtual {v8}, LAnyMenu;->show()V
+    :try_end_d9
+    .catchall {:try_start_1 .. :try_end_d9} :catchall_dc
 
     const/4 p0, 0x1
 
     return p0
 
-    :cond_74
-    :goto_74
+    :cond_db
+    :goto_db
     return v0
 
-    :catchall_75
+    :catchall_dc
     move-exception p0
 
     const-string v1, "AnyMenu"
@@ -2261,7 +2627,7 @@
 .end method
 
 .method public static sheet(Lcom/apple/android/music/common/actionsheet/ActionSheetDialogFragment;)Landroid/app/Dialog;
-    .registers 6
+    .registers 9
 
     const/4 v0, 0x0
 
@@ -2272,7 +2638,7 @@
 
     const-class v2, Lcom/apple/android/music/common/actionsheet/ActionSheetDialogFragment;
 
-    if-ne v1, v2, :cond_28
+    if-ne v1, v2, :cond_2d
 
     invoke-static {}, LAnyMenu;->able()Z
 
@@ -2280,40 +2646,48 @@
 
     if-nez v1, :cond_10
 
-    goto :goto_28
+    goto :goto_2d
 
     :cond_10
     new-instance v1, LAnyMenu;
 
     invoke-virtual {p0}, Lcom/apple/android/music/common/actionsheet/ActionSheetDialogFragment;->getContext()Landroid/content/Context;
 
-    move-result-object v2
+    move-result-object v3
 
     invoke-virtual {p0}, Lcom/apple/android/music/common/actionsheet/ActionSheetDialogFragment;->getTheme()I
 
-    move-result v3
+    move-result v4
 
-    sget-object v4, LAnyMenu;->window:Ljava/lang/ref/WeakReference;
+    sget-object v2, LAnyMenu;->window:Ljava/lang/ref/WeakReference;
 
-    invoke-virtual {v4}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
+    invoke-virtual {v2}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
 
-    move-result-object v4
+    move-result-object v2
 
-    check-cast v4, Landroid/view/View;
+    move-object v5, v2
 
-    invoke-direct {v1, v2, v3, v4, v0}, LAnyMenu;-><init>(Landroid/content/Context;ILandroid/view/View;Landroid/view/View;)V
+    check-cast v5, Landroid/view/View;
+
+    sget-object v7, LAnyMenu;->under:LAnyMenu$Anchor;
+
+    const/4 v6, 0x0
+
+    move-object v2, v1
+
+    invoke-direct/range {v2 .. v7}, LAnyMenu;-><init>(Landroid/content/Context;ILandroid/view/View;Landroid/view/View;LAnyMenu$Anchor;)V
 
     iput-object p0, v1, LAnyMenu;->sheet:Lcom/apple/android/music/common/actionsheet/ActionSheetDialogFragment;
-    :try_end_27
-    .catchall {:try_start_1 .. :try_end_27} :catchall_29
+    :try_end_2c
+    .catchall {:try_start_1 .. :try_end_2c} :catchall_2e
 
     return-object v1
 
-    :cond_28
-    :goto_28
+    :cond_2d
+    :goto_2d
     return-object v0
 
-    :catchall_29
+    :catchall_2e
     move-exception p0
 
     const-string v1, "AnyMenu"
@@ -2326,12 +2700,29 @@
 .end method
 
 .method private start()V
-    .registers 3
+    .registers 4
 
     const/4 v0, 0x1
 
     iput-boolean v0, p0, LAnyMenu;->started:Z
 
+    iget-object v1, p0, LAnyMenu;->anchor:LAnyMenu$Anchor;
+
+    if-eqz v1, :cond_14
+
+    iget-object v2, p0, LAnyMenu;->drop:LAnyDrop;
+
+    invoke-virtual {v1}, LAnyMenu$Anchor;->swell()F
+
+    move-result v1
+
+    iput v1, v2, LAnyDrop;->swell:F
+
+    iget-object v1, p0, LAnyMenu;->anchor:LAnyMenu$Anchor;
+
+    invoke-virtual {v1, v0}, LAnyMenu$Anchor;->hide(Z)V
+
+    :cond_14
     invoke-direct {p0}, LAnyMenu;->picturePage()V
 
     iget-object v0, p0, LAnyMenu;->root:Landroid/view/View;
@@ -2346,13 +2737,13 @@
 
     iget-object v0, p0, LAnyMenu;->button:Landroid/view/View;
 
-    if-eqz v0, :cond_19
+    if-eqz v0, :cond_2a
 
     const/4 v1, 0x0
 
     invoke-virtual {v0, v1}, Landroid/view/View;->setAlpha(F)V
 
-    :cond_19
+    :cond_2a
     iget-object v0, p0, LAnyMenu;->drop:LAnyDrop;
 
     invoke-virtual {v0}, LAnyDrop;->open()V
@@ -2797,9 +3188,9 @@
 
     iget-boolean p2, p0, LAnyMenu;->closing:Z
 
-    if-eqz p2, :cond_5d
+    if-eqz p2, :cond_66
 
-    if-eqz p1, :cond_59
+    if-eqz p1, :cond_62
 
     iget-object p2, p0, LAnyMenu;->drop:LAnyDrop;
 
@@ -2813,23 +3204,34 @@
 
     const v0, 0x3ed70a3d    # 0.42f
 
-    goto :goto_55
+    goto :goto_5e
 
     :cond_52
+    iget-object v0, p0, LAnyMenu;->drop:LAnyDrop;
+
+    iget-boolean v0, v0, LAnyDrop;->glazed:Z
+
+    if-eqz v0, :cond_5b
+
+    const/high16 v0, 0x3f400000    # 0.75f
+
+    goto :goto_5e
+
+    :cond_5b
     const v0, 0x3f19999a    # 0.6f
 
-    :goto_55
+    :goto_5e
     cmpl-float p2, p2, v0
 
-    if-lez p2, :cond_5d
+    if-lez p2, :cond_66
 
-    :cond_59
+    :cond_62
     invoke-direct {p0}, LAnyMenu;->finish()V
 
-    goto :goto_67
+    goto :goto_70
 
-    :cond_5d
-    if-eqz p1, :cond_67
+    :cond_66
+    if-eqz p1, :cond_70
 
     const/4 p1, 0x1
 
@@ -2839,8 +3241,8 @@
 
     invoke-virtual {p1, p0}, Landroid/view/Choreographer;->postFrameCallback(Landroid/view/Choreographer$FrameCallback;)V
 
-    :cond_67
-    :goto_67
+    :cond_70
+    :goto_70
     return-void
 .end method
 

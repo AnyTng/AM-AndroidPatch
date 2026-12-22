@@ -12,6 +12,13 @@ final class AnyDrop {
     /** The middle of the button. */
     float bx;
     float by;
+    /** The glass the button lies in: the middle of it and its width. It may hold other buttons too. */
+    float gx;
+    float gw;
+    /** How much bigger a finger has made that glass. */
+    float swell;
+    /** The button has glass of its own, which is there before the menu and after it. */
+    boolean glazed;
     /** Where the menu comes to rest: its middle and its size. */
     float mx;
     float my;
@@ -31,6 +38,8 @@ final class AnyDrop {
     private final AnySpring size = new AnySpring(0f);
     private final AnySpring lift = new AnySpring(0f);
     private final AnySpring side = new AnySpring(0f);
+    /** What the button's glass has in width over its height. */
+    private final AnySpring span = new AnySpring(0f);
 
     /** The button has no glass of its own, so nothing melts: clear glass comes up where it was and takes on colour. */
     boolean plain;
@@ -49,6 +58,10 @@ final class AnyDrop {
         my = (top + bottom) / 2f;
         mw = right - left;
         mh = bottom - top;
+        if (!glazed) {
+            gx = bx;
+            gw = BUTTON * dp;
+        }
     }
 
     /** iOS moves a short menu a little differently from a long one. Between 147 and 441 dp the two mix. */
@@ -68,8 +81,10 @@ final class AnyDrop {
         rowsY.snap(by);
         y.v = Math.signum(my - by) * 608f * dp * clamp(Math.abs(my - by) / (50f * dp));
         rowsY.v = 10.7f * (my - by);
-        size.snap(BUTTON * dp);
+        size.snap(BUTTON * dp + swell);
         size.go(0f, 52f, 1f, 0f);
+        span.snap(gw - BUTTON * dp);
+        span.go(0f, 52f, 1f, 0f);
         lift.snap(0f);
         side.snap(0f);
         settle();
@@ -99,6 +114,8 @@ final class AnyDrop {
         size.snap(0f);
         size.v = 21.7f * BUTTON * dp;
         size.go(BUTTON * dp, 18.8f, 1f, 0.108f);
+        span.snap(0f);
+        span.go(gw - BUTTON * dp, 26f, 1f, 0.125f);
         lift.snap(16.5f * dp * away * clamp(Math.abs(my - by) / (50f * dp)));
         lift.v = -21.3f * lift.x;
         lift.go(0f, 13.3f, 0.77f, 0.108f);
@@ -120,6 +137,7 @@ final class AnyDrop {
         on |= size.step(dt, eps);
         on |= lift.step(dt, eps);
         on |= side.step(dt, eps);
+        on |= span.step(dt, eps);
         return on || t < 0.3f;
     }
 
@@ -143,9 +161,32 @@ final class AnyDrop {
         return Math.max(0f, size.x);
     }
 
+    float buttonWidth() {
+        return buttonSize() + Math.max(0f, span.x);
+    }
+
     /** On the way out, the menu drags what is left of the button along until it is swallowed. */
     float buttonX() {
-        return closing ? bx + side.x * (plain ? 0.25f : 1f) : mix(bx, x.x, smooth(0.0135f, 0.1125f, t));
+        if (!closing) return mix(gx, x.x, smooth(0.0135f, 0.1125f, t));
+        float aside = clamp(Math.abs(bx - gx) / (57f * dp));
+        // Wide glass comes back from the side of the button that was tapped.
+        return gx + mix(side.x * (plain ? 0.25f : 1f), Math.signum(bx - gx) * 15f * dp * (float) Math.exp(-Math.max(0f, t - 0.15f) / 0.075f), aside);
+    }
+
+    /** How far apart the icons in the button's glass lie. */
+    float spread() {
+        return mix(0.82f, 1f, clamp(buttonWidth() / Math.max(1f, gw)));
+    }
+
+    /** What is left of a finger's light. */
+    float flash() {
+        return closing ? 0f : 1f - smooth(0.01f, 0.10f, t);
+    }
+
+    /** From the glass of a button, 0, to the thicker glass of a menu, 1. */
+    float thick() {
+        if (!glazed) return 1f;
+        return closing ? 1f - smooth(0.08f, 0.26f, t) : smooth(0.02f, 0.14f, t);
     }
 
     float buttonY() {
@@ -197,12 +238,13 @@ final class AnyDrop {
 
     /** How blurred the page is behind the glass. It is almost clear while the glass moves. */
     float pageBlur() {
+        if (glazed && closing && t > 0.12f) return 0.7f + 4.3f * smooth(0.12f, 0.3f, t);
         return closing ? 8f - 7.3f * smooth(0f, 0.035f, t) : 0.7f + 7.3f * smooth(0.07f, 0.13f, t);
     }
 
     float iconShown() {
         if (plain) return closing ? smooth(0.15f, 0.21f, t) : 1f - smooth(0f, 0.015f, t);
-        return closing ? smooth(0.12f, 0.24f, t) : 1f - smooth(0f, 0.06f, t);
+        return closing ? smooth(0.12f, 0.24f, t) : 1f - smooth(glazed ? 0.03f : 0f, glazed ? 0.09f : 0.06f, t);
     }
 
     float iconBlur() {
@@ -213,6 +255,7 @@ final class AnyDrop {
     /** How much of the glass is there at all. */
     float glass() {
         if (plain) return closing ? 1f - smooth(0.15f, 0.22f, t) : smooth(0.01f, 0.04f, t);
+        if (glazed) return 1f;
         return closing ? 1f - smooth(0.24f, 0.40f, t) : smooth(0f, 0.05f, t);
     }
 

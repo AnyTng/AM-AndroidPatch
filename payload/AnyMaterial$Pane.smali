@@ -15,6 +15,8 @@
 
 
 # instance fields
+.field private body:F
+
 .field private fine:Landroid/graphics/RenderEffect;
 
 .field private menu:Z
@@ -76,11 +78,31 @@
 
     iput p1, p0, LAnyMaterial$Pane;->tone:F
 
+    iput p1, p0, LAnyMaterial$Pane;->body:F
+
     return-void
 .end method
 
 
 # virtual methods
+.method clear(F)V
+    .registers 3
+
+    iget-object v0, p0, LAnyMaterial$Pane;->this$0:LAnyMaterial;
+
+    iget v0, v0, LAnyMaterial;->dp:F
+
+    mul-float/2addr p1, v0
+
+    invoke-static {p1}, LAnyMaterial;->blur(F)Landroid/graphics/RenderEffect;
+
+    move-result-object p1
+
+    iput-object p1, p0, LAnyMaterial$Pane;->fine:Landroid/graphics/RenderEffect;
+
+    return-void
+.end method
+
 .method record(IIFFLAnyMaterial$Soft;Landroid/graphics/RenderNode;F)V
     .registers 15
 
@@ -118,9 +140,9 @@
 .end method
 
 .method set(Landroid/graphics/RectF;FLandroid/graphics/RectF;FLandroid/graphics/RectF;FLAnyMaterial$Light;LAnyMaterial$Light;F)V
-    .registers 25
+    .registers 26
 
-    move-object v0, p0
+    move-object/from16 v0, p0
 
     move-object/from16 v1, p1
 
@@ -146,16 +168,16 @@
 
     invoke-virtual/range {v5 .. v10}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
 
-    if-nez p3, :cond_1e
+    if-nez p3, :cond_1f
 
     move-object v5, v1
 
-    goto :goto_20
+    goto :goto_21
 
-    :cond_1e
+    :cond_1f
     move-object/from16 v5, p3
 
-    :goto_20
+    :goto_21
     iget-object v6, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
     iget v8, v5, Landroid/graphics/RectF;->left:F
@@ -170,14 +192,14 @@
 
     invoke-virtual/range {v6 .. v11}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
 
-    if-nez p5, :cond_32
+    if-nez p5, :cond_33
 
-    goto :goto_34
+    goto :goto_35
 
-    :cond_32
+    :cond_33
     move-object/from16 v1, p5
 
-    :goto_34
+    :goto_35
     iget-object v5, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
     iget v7, v1, Landroid/graphics/RectF;->left:F
@@ -204,16 +226,16 @@
 
     const/4 v5, 0x0
 
-    if-nez p3, :cond_53
+    if-nez p3, :cond_54
 
     move v6, v5
 
-    goto :goto_55
+    goto :goto_56
 
-    :cond_53
+    :cond_54
     move/from16 v6, p4
 
-    :goto_55
+    :goto_56
     const-string v7, "k"
 
     invoke-virtual {v1, v7, v6}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
@@ -230,35 +252,67 @@
 
     iget-boolean v1, v0, LAnyMaterial$Pane;->menu:Z
 
-    const/high16 v6, 0x437f0000    # 255.0f
+    if-eqz v1, :cond_6d
 
-    const-string v7, "lift"
+    iget v1, v0, LAnyMaterial$Pane;->body:F
+
+    goto :goto_6e
+
+    :cond_6d
+    move v1, v5
+
+    :goto_6e
+    iget-object v6, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+
+    const v7, 0x3f147ae1    # 0.58f
+
+    const v8, 0x3f1eb852    # 0.62f
+
+    invoke-static {v7, v8, v4}, LAnyMaterial;->mix(FFF)F
+
+    move-result v7
+
+    const v8, 0x3ec28f5c    # 0.38f
+
+    const v9, 0x3f733333    # 0.95f
+
+    invoke-static {v8, v9, v4}, LAnyMaterial;->mix(FFF)F
+
+    move-result v8
+
+    invoke-static {v7, v8, v1}, LAnyMaterial;->mix(FFF)F
+
+    move-result v7
 
     const v8, 0x3f99999a    # 1.2f
 
-    const-string v9, "mixl"
-
-    const v10, 0x3f733333    # 0.95f
-
-    if-eqz v1, :cond_97
-
-    iget-object v1, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
-
-    const v11, 0x3ec28f5c    # 0.38f
-
-    invoke-static {v11, v10, v4}, LAnyMaterial;->mix(FFF)F
-
-    move-result v11
-
-    const v12, 0x3f0ccccd    # 0.55f
-
-    invoke-static {v12, v10, v4}, LAnyMaterial;->mix(FFF)F
+    invoke-static {v8, v9, v4}, LAnyMaterial;->mix(FFF)F
 
     move-result v10
 
-    invoke-virtual {v1, v9, v11, v10}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FF)V
+    const v11, 0x3f0ccccd    # 0.55f
 
-    iget-object v1, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+    invoke-static {v11, v9, v4}, LAnyMaterial;->mix(FFF)F
+
+    move-result v9
+
+    invoke-static {v10, v9, v1}, LAnyMaterial;->mix(FFF)F
+
+    move-result v9
+
+    const-string v10, "mixl"
+
+    invoke-virtual {v6, v10, v7, v9}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FF)V
+
+    iget-object v6, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+
+    const/high16 v7, 0x42d80000    # 108.0f
+
+    const/high16 v9, 0x422c0000    # 43.0f
+
+    invoke-static {v7, v9, v4}, LAnyMaterial;->mix(FFF)F
+
+    move-result v7
 
     const/high16 v9, 0x43160000    # 150.0f
 
@@ -268,149 +322,107 @@
 
     move-result v9
 
-    div-float/2addr v9, v6
+    invoke-static {v7, v9, v1}, LAnyMaterial;->mix(FFF)F
 
-    invoke-virtual {v1, v7, v9}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
+    move-result v7
 
-    goto :goto_b8
+    const/high16 v9, 0x437f0000    # 255.0f
 
-    :cond_97
-    iget-object v1, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+    div-float/2addr v7, v9
 
-    const v11, 0x3f147ae1    # 0.58f
+    const-string v9, "lift"
 
-    const v12, 0x3f1eb852    # 0.62f
+    invoke-virtual {v6, v9, v7}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
 
-    invoke-static {v11, v12, v4}, LAnyMaterial;->mix(FFF)F
+    iget-object v6, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
-    move-result v11
+    const-string v7, "tone"
 
-    invoke-static {v8, v10, v4}, LAnyMaterial;->mix(FFF)F
+    iget v9, v0, LAnyMaterial$Pane;->tone:F
 
-    move-result v10
+    invoke-virtual {v6, v7, v9}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
 
-    invoke-virtual {v1, v9, v11, v10}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FF)V
+    iget-object v6, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
-    iget-object v1, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+    const v7, 0x3db851ec    # 0.09f
 
-    const/high16 v9, 0x42d80000    # 108.0f
+    const v9, 0x3cf5c28f    # 0.03f
 
-    const/high16 v10, 0x422c0000    # 43.0f
+    invoke-static {v7, v9, v1}, LAnyMaterial;->mix(FFF)F
 
-    invoke-static {v9, v10, v4}, LAnyMaterial;->mix(FFF)F
+    move-result v7
 
-    move-result v9
+    invoke-static {v8, v7, v4}, LAnyMaterial;->mix(FFF)F
 
-    div-float/2addr v9, v6
+    move-result v7
 
-    invoke-virtual {v1, v7, v9}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
+    const v8, 0x3fb33333    # 1.4f
 
-    :goto_b8
-    iget-object v1, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+    const v9, 0x3e3b645a    # 0.183f
 
-    const-string v6, "tone"
+    invoke-static {v8, v9, v4}, LAnyMaterial;->mix(FFF)F
 
-    iget v7, v0, LAnyMaterial$Pane;->tone:F
+    move-result v8
 
-    invoke-virtual {v1, v6, v7}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
+    const-string v9, "limit"
 
-    iget-object v1, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+    invoke-virtual {v6, v9, v7, v8}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FF)V
 
-    iget-boolean v6, v0, LAnyMaterial$Pane;->menu:Z
+    iget-object v10, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
-    if-eqz v6, :cond_cb
+    const v6, 0x3e851eb8    # 0.26f
 
-    const v6, 0x3cf5c28f    # 0.03f
+    const v7, 0x3e4ccccd    # 0.2f
 
-    goto :goto_ce
+    invoke-static {v6, v7, v4}, LAnyMaterial;->mix(FFF)F
 
-    :cond_cb
-    const v6, 0x3db851ec    # 0.09f
+    move-result v12
 
-    :goto_ce
-    invoke-static {v8, v6, v4}, LAnyMaterial;->mix(FFF)F
+    const v6, 0x3ecccccd    # 0.4f
+
+    const v7, 0x3df5c28f    # 0.12f
+
+    invoke-static {v6, v7, v1}, LAnyMaterial;->mix(FFF)F
 
     move-result v6
 
-    const v7, 0x3fb33333    # 1.4f
+    const v7, 0x3ee66666    # 0.45f
 
-    const v8, 0x3e3b645a    # 0.183f
+    invoke-static {v6, v7, v4}, LAnyMaterial;->mix(FFF)F
+
+    move-result v13
+
+    const v6, 0x3d0f5c29    # 0.035f
+
+    const v7, 0x3d4ccccd    # 0.05f
+
+    invoke-static {v6, v7, v4}, LAnyMaterial;->mix(FFF)F
+
+    move-result v6
+
+    const v7, 0x3e051eb8    # 0.13f
+
+    const v8, 0x3e75c28f    # 0.24f
 
     invoke-static {v7, v8, v4}, LAnyMaterial;->mix(FFF)F
 
     move-result v7
 
-    const-string v8, "limit"
+    invoke-static {v6, v7, v1}, LAnyMaterial;->mix(FFF)F
 
-    invoke-virtual {v1, v8, v6, v7}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FF)V
+    move-result v14
 
-    iget-object v9, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+    const/high16 v6, 0x40a00000    # 5.0f
 
-    const v1, 0x3e851eb8    # 0.26f
+    const/high16 v7, 0x41800000    # 16.0f
 
-    const v6, 0x3e4ccccd    # 0.2f
+    invoke-static {v6, v7, v1}, LAnyMaterial;->mix(FFF)F
 
-    invoke-static {v1, v6, v4}, LAnyMaterial;->mix(FFF)F
+    move-result v15
 
-    move-result v11
+    const-string v11, "edge"
 
-    iget-boolean v1, v0, LAnyMaterial$Pane;->menu:Z
-
-    if-eqz v1, :cond_f5
-
-    const v1, 0x3df5c28f    # 0.12f
-
-    goto :goto_f8
-
-    :cond_f5
-    const v1, 0x3ecccccd    # 0.4f
-
-    :goto_f8
-    const v6, 0x3ee66666    # 0.45f
-
-    invoke-static {v1, v6, v4}, LAnyMaterial;->mix(FFF)F
-
-    move-result v12
-
-    iget-boolean v1, v0, LAnyMaterial$Pane;->menu:Z
-
-    if-eqz v1, :cond_10a
-
-    const v1, 0x3e051eb8    # 0.13f
-
-    const v6, 0x3e75c28f    # 0.24f
-
-    goto :goto_110
-
-    :cond_10a
-    const v1, 0x3d0f5c29    # 0.035f
-
-    const v6, 0x3d4ccccd    # 0.05f
-
-    :goto_110
-    invoke-static {v1, v6, v4}, LAnyMaterial;->mix(FFF)F
-
-    move-result v1
-
-    move v13, v1
-
-    iget-boolean v1, v0, LAnyMaterial$Pane;->menu:Z
-
-    if-eqz v1, :cond_11c
-
-    const/high16 v1, 0x41800000    # 16.0f
-
-    goto :goto_11e
-
-    :cond_11c
-    const/high16 v1, 0x40a00000    # 5.0f
-
-    :goto_11e
-    move v14, v1
-
-    const-string v10, "edge"
-
-    invoke-virtual/range {v9 .. v14}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
+    invoke-virtual/range {v10 .. v15}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
 
     iget-object v1, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
@@ -527,14 +539,16 @@
     return-void
 .end method
 
-.method thick(FF)V
-    .registers 4
+.method thick(FFF)V
+    .registers 5
 
     const/4 v0, 0x1
 
     iput-boolean v0, p0, LAnyMaterial$Pane;->menu:Z
 
     iput p2, p0, LAnyMaterial$Pane;->tone:F
+
+    iput p3, p0, LAnyMaterial$Pane;->body:F
 
     const/high16 p2, 0x3f000000    # 0.5f
 

@@ -109,12 +109,20 @@ final class AnyMaterial {
         private boolean menu;
         /** How much colour the glass has of its own. At 0 it is clear and only bends what lies behind it. */
         private float tone = 1f;
+        /** From the glass of a button, 0, to that of a menu, 1. */
+        private float body = 1f;
 
         /** A menu is a thicker glass: darker or whiter, with a wide shadow, and the page behind it blurred by [sigma]. */
-        void thick(float sigma, float tone) {
+        void thick(float sigma, float tone, float body) {
             menu = true;
             this.tone = tone;
+            this.body = body;
             fine = blur(Math.max(0.5f, sigma) * dp);
+        }
+
+        /** Blurs what lies behind by [sigma] and does without the wide blur, for small glass on its own. */
+        void clear(float sigma) {
+            fine = blur(sigma * dp);
         }
 
         /** [a] and [b] are the shapes and [pill] the selected tab, all in the pane's own pixels. */
@@ -128,19 +136,15 @@ final class AnyMaterial {
             shader.setFloatUniform("rad", radius);
             shader.setFloatUniform("k", b == null ? 0f : merge);
             shader.setFloatUniform("u", dp);
-            if (menu) {
-                shader.setFloatUniform("mixl", mix(0.38f, 0.95f, k), mix(0.55f, 0.95f, k));
-                shader.setFloatUniform("lift", mix(150f, 29f, k) / 255f);
-            } else {
-                shader.setFloatUniform("mixl", mix(0.58f, 0.62f, k), mix(1.2f, 0.95f, k));
-                shader.setFloatUniform("lift", mix(108f, 43f, k) / 255f);
-            }
+            float m = menu ? body : 0f;
+            shader.setFloatUniform("mixl", mix(mix(0.58f, 0.62f, k), mix(0.38f, 0.95f, k), m), mix(mix(1.2f, 0.95f, k), mix(0.55f, 0.95f, k), m));
+            shader.setFloatUniform("lift", mix(mix(108f, 43f, k), mix(150f, 29f, k), m) / 255f);
             shader.setFloatUniform("tone", tone);
             // White text needs 4.5 times the light of what it lies on, so the glass gets no brighter than 0.183. It
             // slows down from 0.09 on, or bright covers would turn flat. Black text on light glass has enough.
-            shader.setFloatUniform("limit", mix(1.2f, menu ? 0.03f : 0.09f, k), mix(1.4f, 0.183f, k));
-            shader.setFloatUniform("edge", mix(0.26f, 0.20f, k), mix(menu ? 0.12f : 0.40f, 0.45f, k),
-                menu ? mix(0.13f, 0.24f, k) : mix(0.035f, 0.05f, k), menu ? 16f : 5f);
+            shader.setFloatUniform("limit", mix(1.2f, mix(0.09f, 0.03f, m), k), mix(1.4f, 0.183f, k));
+            shader.setFloatUniform("edge", mix(0.26f, 0.20f, k), mix(mix(0.40f, 0.12f, m), 0.45f, k),
+                mix(mix(0.035f, 0.05f, k), mix(0.13f, 0.24f, k), m), mix(5f, 16f, m));
             shader.setFloatUniform("shade", pillAlpha * mix(0.045f, 0.42f, k), pillAlpha * mix(0.28f, 0f, k));
             shader.setFloatUniform("glow", la.x, la.y, lb.x, lb.y);
             shader.setFloatUniform("glowA", la.spot, la.all, la.reach * dp);

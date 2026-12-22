@@ -70,6 +70,7 @@ def main():
         first = Names(app, Code(app, base, t, os.path.join(w, "one")))
         first.glass()
         first.menus()
+        first.buttons()
         first.lyrics()
 
         change, new = Scramble(app, seed), {}
@@ -107,6 +108,7 @@ def main():
         second = Names(app, Code(app, os.path.join(out, "base.apk"), t, os.path.join(w, "two")))
         second.glass()
         second.menus()
+        second.buttons()
         second.lyrics()
         moved = bad = 0
         pairs = [(k, first.classes[k], second.classes[k]) for k in first.classes]

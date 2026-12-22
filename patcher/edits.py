@@ -71,6 +71,111 @@ def menus(names):
     return out
 
 
+def buttons(names):
+    """The app goes on building its round buttons, but leaves their colours and their drawing to us."""
+    m = names.button
+    bar, modifier = m.owner, names.classes["Lapple/Modifier;"]
+    f0, f1 = names.classes["Lapple/Function0;"], names.classes["Lapple/Function1;"]
+    ours = lambda call, *regs: "invoke-static%s {%s}, LAnyButton;->%s" % (
+        "" if all(r[0] == "v" and int(r[1:]) < 16 for r in regs) else "/range",
+        ", ".join(regs) if all(r[0] == "v" and int(r[1:]) < 16 for r in regs) else "%s .. %s" % (regs[0], regs[-1]), call)
+    same = lambda call, kind, r: [ours("%s(%s)%s" % (call, kind, kind), r), "move-result-object %s" % r]
+    text = names.code.text(bar)
+    a, b = span(text, m.sign)
+    lines = text[a:b].split("\n")
+    code = [(i, l.strip()) for i, l in enumerate(lines) if l.strip() and l.strip()[0] not in ".:#"]
+    before, after = {}, {}
+
+    def at(what, test):
+        return one(what, [(i, l) for i, l in code if test(l)])
+
+    def call(what, *args, returns=modifier, count=1):
+        """The static calls with these arguments. An empty string stands for any type."""
+        sort = r"\[*(?:L[^;]+;|[A-Z])"
+        found = []
+        for i, l in code:
+            if not op(l).startswith("invoke-static") or not target(l).endswith(")" + returns):
+                continue
+            t = target(l)
+            kinds = re.findall(sort, t[t.index("(") + 1:t.index(")")])
+            if len(kinds) == len(args) and all(x in ("", y) for x, y in zip(args, kinds)):
+                found.append((i, l))
+        if len(found) != count:
+            raise NotFound("%s: %d calls fit" % (what, len(found)))
+        return found if count > 1 else found[0]
+
+    for kind, hook in ((n.ACTIVITY, "activity"), (n.BLUR, "target")):
+        i, l = at("the button's %s" % hook, lambda l: op(l) == "check-cast" and target(l) == kind)
+        after[i] = same(hook, kind, registers(l)[0])
+
+    # The view behind the button is made once and kept, which makes it the button's own.
+    i, l = at("the view behind a button", lambda l: op(l) == "invoke-direct" and target(l).endswith(")V")
+              and sorted(re.findall(r"L[^;]+;", target(l).split("(")[1])) == sorted([n.ACTIVITY, n.BLUR]))
+    view = registers(l)[0]
+    after[i] = same("view", f1, view)
+    j, _ = next((k, c) for k, c in code if k > i and op(c) == "check-cast" and target(c) == f1 and registers(c)[0] == view)
+    spare = _spare(code, j, view, 3)
+    after[j] = ["move-object %s, %s" % (spare[0], view), "move-object/from16 %s, p3" % spare[1], "move-object/from16 %s, p5" % spare[2],
+                "invoke-static {%s}, LAnyButton;->build(%s%sLjava/lang/Object;)V" % (", ".join(spare), f1, f0)] + same("tap", f0, "p3")
+
+    behind = names.members["Lapple/Modifiers;", "drawBehind"].ref
+    for i, l in [(i, l) for i, l in code if op(l) == "invoke-static" and target(l) == behind]:
+        lines[i] = lines[i].replace(behind, "LAnyButton;->draw(%s%s)%s" % (modifier, f1, modifier))
+
+    i, l = call("the shadow of a button", modifier, "F", "")
+    r = registers(l)[1]
+    before[i] = [ours("shadow(F)F", r), "move-result %s" % r]
+    wide = lambda hook, r: [ours("%s(J)J" % hook, *r), "move-result-wide %s" % r[0]]
+    i, l = call("the colour of a button", modifier, "J", "")
+    before[i] = wide("fill", registers(l)[1:3])
+    i, l = call("the ring of a button", "F", "J", modifier, "")
+    before[i] = wide("ring", registers(l)[1:3])
+    i, l = call("the taps of a button", modifier, "", "", "Z", "", f0, "I")
+    r = registers(l)[2]
+    t = re.findall(r"L[^;]+;|[A-Z]", target(l).split("(")[1])[2]
+    before[i] = [ours("ripple(Ljava/lang/Object;)Ljava/lang/Object;", r), "move-result-object %s" % r, "check-cast %s, %s" % (r, t)]
+    i, l = one("the colour of an icon", [(i, l) for i, l in code if op(l) == "invoke-static" and re.search(r"\(J(L[^;]+;)\)L", target(l))])
+    before[i] = [ours("tint(J)V", *registers(l)[:2])]
+
+    out = []
+    for i, l in enumerate(lines):
+        out += ["    " + x for x in before.get(i, ())] + [l] + ["    " + x for x in after.get(i, ())]
+    text = text[:a] + "\n".join(out) + text[b:]
+
+    d = names.dropdown
+    text = at_start(text, d.sign, 2, """
+    move-object/from16 v0, p2
+    move-object/from16 v1, p4
+    invoke-static {v0, v1}, LAnyChoices;->take(%sLjava/lang/Object;)Z
+    move-result v0
+    if-eqz v0, :any_drop
+    return-void
+    :any_drop
+""" % d.args[1])
+    return {bar: text}
+
+
+def _spare(code, i, but, count):
+    """Registers that the code after line i writes before it reads, on its way to the next jump."""
+    seen, free = set(), []
+    for k, l in code:
+        if k <= i:
+            continue
+        o, r = op(l), registers(l)
+        if o.startswith(("if-", "goto", "packed", "sparse", "return", "throw")):
+            break
+        writes = o.startswith(("move", "const", "new-instance", "sget", "iget"))
+        reads = r[1:] if writes else r
+        seen |= set(reads)
+        if writes and r[0] not in seen and r[0] != but and r[0][0] == "v" and int(r[0][1:]) < 16 and r[0] not in free:
+            if not o.endswith("wide") and "wide" not in o:
+                free.append(r[0])
+        seen |= set(r[:1])
+    if len(free) < count:
+        raise NotFound("room for a call: %d registers are free" % len(free))
+    return free[:count]
+
+
 def lyrics(names):
     out = {names.mover: _spring(names)}
     name, text = _wait(names)

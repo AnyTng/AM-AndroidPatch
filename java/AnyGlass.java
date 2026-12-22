@@ -75,12 +75,15 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
     private final View gradients;
     private final ViewGroup coordinator;
     private final ViewGroup sheet;
-    private final BlurTarget page;
+    final BlurTarget page;
     private final Bar bar;
     private final Mini mini;
     private final Fingers fingers;
     private final Choreographer choreographer = Choreographer.getInstance();
     private AnyMiniTouch touch;
+    /** The buttons at the top of a page, if that feature is on. */
+    private Object top;
+    private static WeakReference<AnyGlass> alive = new WeakReference<>(null);
 
     // Tabs
     private int[] ids = new int[0];
@@ -208,6 +211,7 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
         // The player lies over the tab bar, so what takes the bar's touches lies over both.
         root.addView(bar, at, new ViewGroup.LayoutParams(-1, -1));
         root.addView(mini, at + 1, new ViewGroup.LayoutParams(-1, -1));
+        top = AnyBar.make(this, root, at);
         root.addView(fingers, new ViewGroup.LayoutParams(-1, -1));
         root.removeView(miniBlur);
         root.removeView(navBlur);
@@ -245,6 +249,7 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
 
     @Override public void onViewAttachedToWindow(View v) {
         root.getViewTreeObserver().addOnPreDrawListener(this);
+        alive = new WeakReference<>(this);
         follow.start();
         Activity a = activity(root.getContext());
         if (a == null) return;
@@ -266,6 +271,17 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
         if (c instanceof AnyTouchSpy && ((AnyTouchSpy) c).glass == this) ((AnyTouchSpy) c).glass = null;
     }
 
+    /** The glass of the app's main screen, while it is there. */
+    static AnyGlass live() {
+        AnyGlass g = alive.get();
+        return g != null && g.root.isAttachedToWindow() ? g : null;
+    }
+
+    /** The player lies over the whole page. */
+    boolean covered() {
+        return open >= 1f;
+    }
+
     static Activity activity(Context c) {
         while (c instanceof ContextWrapper) {
             if (c instanceof Activity) return (Activity) c;
@@ -279,6 +295,7 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
     @Override public boolean onPreDraw() {
         try {
             sync();
+            AnyBar.sync(top);
         } catch (Throwable t) {
             Log.e(TAG, "sync", t);
         }
@@ -781,6 +798,7 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
             swell.go(0f, 18f, 0.8f, 0f);
         }
         m |= lens.step(dt, 0.004f);
+        m |= AnyBar.step(top, dt);
         material.dark = dark.x;
         place();
         touch.frame();

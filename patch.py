@@ -27,11 +27,12 @@ FEATURES = {
     "atmos": "Dolby Atmos",
     "glass": "Liquid glass tab bar and mini player",
     "menus": "Liquid glass menus",
+    "buttons": "Liquid glass buttons at the top",
     "lyrics": "Lyrics blur and springs",
 }
 
-# These draw with the glass of the bar.
-ON_GLASS = ("menus", "lyrics")
+# What a feature can't do without: the glass is the bar's, and the buttons open the menus.
+NEEDS = {"menus": ("glass",), "buttons": ("glass", "menus"), "lyrics": ("glass",)}
 
 
 def main():
@@ -92,9 +93,9 @@ def arguments():
     p.add_argument("--key-password", metavar="FILE", help="file with the keystore's password "
                                                           "(default: password.txt next to the keystore)")
     a = p.parse_args()
-    need = [f for f in ON_GLASS if "glass" in a.without and f not in a.without]
-    if need:
-        p.error("these need the glass bar: add %s" % " ".join("--without " + f for f in need))
+    left = [f for f in FEATURES if f not in a.without and set(NEEDS.get(f, ())) & set(a.without)]
+    if left:
+        p.error("some features need what you leave out: add %s" % " ".join("--without " + f for f in left))
     if a.app and not os.path.exists(a.app):
         p.error("no such file: %s" % a.app)
     return a
@@ -140,8 +141,9 @@ def patch(base, work, t, wanted):
     resources = apk.resource_names(base)
     for f in wanted:
         try:
-            if f in ON_GLASS and "glass" not in done:
-                raise NotFound("it needs the glass bar")
+            for need in NEEDS.get(f, ()):
+                if need not in done:
+                    raise NotFound("it needs %s" % need)
             if hasattr(known, f):
                 getattr(known, f)()
             for kind, need in names.RESOURCES.get(f, {}).items():
