@@ -147,7 +147,7 @@
 .method haze()F
     .registers 4
 
-    const v0, 0x3f333333    # 0.7f
+    const v0, 0x3f47ae14    # 0.78f
 
     iget v1, p0, LAnyMaterial;->dark:F
 

@@ -16,6 +16,7 @@ final class AnyShaders {
         "uniform float4 glow;\n" +
         "uniform float3 glowA;\n" +
         "uniform float3 glowB;\n" +
+        "uniform float2 limit;\n" +
         "uniform float vis;\n" +
         "\n" +
         "float3 cap(float2 p, float4 r, float m) {\n" +
@@ -57,6 +58,11 @@ final class AnyShaders {
         "    float l = dot(c, float3(0.299, 0.587, 0.114));\n" +
         "    c = float3(l * mixl.x + lift) + (c - l) * mixl.y;\n" +
         "    c -= 0.035 * smoothstep(0.9, 1.0, c);\n" +
+        "    float y = dot(pow(max(c, float3(0.0)), float3(2.2)), float3(0.2126, 0.7152, 0.0722));\n" +
+        "    if (y > limit.x) {\n" +
+        "        float room = limit.y - limit.x;\n" +
+        "        c *= pow((limit.x + room * (1.0 - exp((limit.x - y) / room))) / y, 1.0 / 2.2);\n" +
+        "    }\n" +
         "    if (shade.x + shade.y > 0.0) {\n" +
         "        float pc = clamp(0.5 - cap(p, pill, 9999.0).x, 0.0, 1.0);\n" +
         "        c *= 1.0 - pc * (shade.x + shade.y * (1.0 - clamp(l * mixl.x + lift, 0.0, 1.0)));\n" +

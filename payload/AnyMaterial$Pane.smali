@@ -50,7 +50,7 @@
 
     new-instance v0, Landroid/graphics/RuntimeShader;
 
-    const-string v1, "uniform shader content;\nuniform float4 ra;\nuniform float4 rb;\nuniform float4 pill;\nuniform float rad;\nuniform float k;\nuniform float u;\nuniform float2 mixl;\nuniform float lift;\nuniform float4 edge;\nuniform float2 shade;\nuniform float4 glow;\nuniform float3 glowA;\nuniform float3 glowB;\nuniform float vis;\n\nfloat3 cap(float2 p, float4 r, float m) {\n    float2 c = (r.xy + r.zw) * 0.5;\n    float2 h = max((r.zw - r.xy) * 0.5, float2(0.01));\n    m = min(m, min(h.x, h.y));\n    float2 q = p - c;\n    q = sign(q) * max(abs(q) - (h - m), float2(0.0));\n    float l = length(q);\n    return float3(l - m, q / max(l, 0.001));\n}\n\nfloat shine(float2 p, float2 at, float3 g) {\n    float2 d = (p - at) / max(g.z, 1.0);\n    return g.y + g.x * exp(-dot(d, d));\n}\n\nhalf4 main(float2 p) {\n    float own = 1.0;\n    float3 a = cap(p, ra, rad);\n    float ma = min(rad, min(ra.z - ra.x, ra.w - ra.y) * 0.5);\n    if (k > 0.0) {\n        float3 b = cap(p, rb, 9999.0);\n        float mb = min(rb.z - rb.x, rb.w - rb.y) * 0.5;\n        float w = clamp(0.5 + 0.5 * (b.x - a.x) / k, 0.0, 1.0);\n        a = float3(mix(b.x, a.x, w) - k * w * (1.0 - w), mix(b.yz, a.yz, w));\n        ma = mix(mb, ma, w);\n        own = w;\n    }\n    float sd = a.x;\n    float cov = clamp(0.5 - sd, 0.0, 1.0);\n    float sh = edge.z * exp(-max(sd, 0.0) / (5.0 * u)) * clamp(sd + 0.5, 0.0, 1.0);\n    if (cov <= 0.0) return half4(0.0, 0.0, 0.0, sh * vis);\n    float2 n = a.yz / max(length(a.yz), 0.001);\n    float d = max(-sd, 0.0);\n    float t = clamp(1.0 - d / (ma * 0.5), 0.0, 1.0);\n    float2 q = p - n * (ma * (1.0 - sqrt(max(1.0 - t * t, 0.0))));\n    float3 c = float3(content.eval(q).rgb);\n    float l = dot(c, float3(0.299, 0.587, 0.114));\n    c = float3(l * mixl.x + lift) + (c - l) * mixl.y;\n    c -= 0.035 * smoothstep(0.9, 1.0, c);\n    if (shade.x + shade.y > 0.0) {\n        float pc = clamp(0.5 - cap(p, pill, 9999.0).x, 0.0, 1.0);\n        c *= 1.0 - pc * (shade.x + shade.y * (1.0 - clamp(l * mixl.x + lift, 0.0, 1.0)));\n    }\n    float e = mix(shine(p, glow.zw, glowB), shine(p, glow.xy, glowA), own);\n    c = c * (1.0 + e) + 0.066 * e;\n    float ny = n.y * n.y;\n    float lit = ny * (0.75 + 0.25 * n.x * sign(n.y));\n    c *= 1.0 - (edge.y * (1.0 - ny) + 0.06) * clamp(1.0 - d / (0.55 * u), 0.0, 1.0);\n    c += edge.x * lit * exp(-d / (0.75 * u));\n    c = clamp(c, 0.0, 1.0);\n    return half4(half3(c), 1.0) * half(cov * vis);\n}\n"
+    const-string v1, "uniform shader content;\nuniform float4 ra;\nuniform float4 rb;\nuniform float4 pill;\nuniform float rad;\nuniform float k;\nuniform float u;\nuniform float2 mixl;\nuniform float lift;\nuniform float4 edge;\nuniform float2 shade;\nuniform float4 glow;\nuniform float3 glowA;\nuniform float3 glowB;\nuniform float2 limit;\nuniform float vis;\n\nfloat3 cap(float2 p, float4 r, float m) {\n    float2 c = (r.xy + r.zw) * 0.5;\n    float2 h = max((r.zw - r.xy) * 0.5, float2(0.01));\n    m = min(m, min(h.x, h.y));\n    float2 q = p - c;\n    q = sign(q) * max(abs(q) - (h - m), float2(0.0));\n    float l = length(q);\n    return float3(l - m, q / max(l, 0.001));\n}\n\nfloat shine(float2 p, float2 at, float3 g) {\n    float2 d = (p - at) / max(g.z, 1.0);\n    return g.y + g.x * exp(-dot(d, d));\n}\n\nhalf4 main(float2 p) {\n    float own = 1.0;\n    float3 a = cap(p, ra, rad);\n    float ma = min(rad, min(ra.z - ra.x, ra.w - ra.y) * 0.5);\n    if (k > 0.0) {\n        float3 b = cap(p, rb, 9999.0);\n        float mb = min(rb.z - rb.x, rb.w - rb.y) * 0.5;\n        float w = clamp(0.5 + 0.5 * (b.x - a.x) / k, 0.0, 1.0);\n        a = float3(mix(b.x, a.x, w) - k * w * (1.0 - w), mix(b.yz, a.yz, w));\n        ma = mix(mb, ma, w);\n        own = w;\n    }\n    float sd = a.x;\n    float cov = clamp(0.5 - sd, 0.0, 1.0);\n    float sh = edge.z * exp(-max(sd, 0.0) / (5.0 * u)) * clamp(sd + 0.5, 0.0, 1.0);\n    if (cov <= 0.0) return half4(0.0, 0.0, 0.0, sh * vis);\n    float2 n = a.yz / max(length(a.yz), 0.001);\n    float d = max(-sd, 0.0);\n    float t = clamp(1.0 - d / (ma * 0.5), 0.0, 1.0);\n    float2 q = p - n * (ma * (1.0 - sqrt(max(1.0 - t * t, 0.0))));\n    float3 c = float3(content.eval(q).rgb);\n    float l = dot(c, float3(0.299, 0.587, 0.114));\n    c = float3(l * mixl.x + lift) + (c - l) * mixl.y;\n    c -= 0.035 * smoothstep(0.9, 1.0, c);\n    float y = dot(pow(max(c, float3(0.0)), float3(2.2)), float3(0.2126, 0.7152, 0.0722));\n    if (y > limit.x) {\n        float room = limit.y - limit.x;\n        c *= pow((limit.x + room * (1.0 - exp((limit.x - y) / room))) / y, 1.0 / 2.2);\n    }\n    if (shade.x + shade.y > 0.0) {\n        float pc = clamp(0.5 - cap(p, pill, 9999.0).x, 0.0, 1.0);\n        c *= 1.0 - pc * (shade.x + shade.y * (1.0 - clamp(l * mixl.x + lift, 0.0, 1.0)));\n    }\n    float e = mix(shine(p, glow.zw, glowB), shine(p, glow.xy, glowA), own);\n    c = c * (1.0 + e) + 0.066 * e;\n    float ny = n.y * n.y;\n    float lit = ny * (0.75 + 0.25 * n.x * sign(n.y));\n    c *= 1.0 - (edge.y * (1.0 - ny) + 0.06) * clamp(1.0 - d / (0.55 * u), 0.0, 1.0);\n    c += edge.x * lit * exp(-d / (0.75 * u));\n    c = clamp(c, 0.0, 1.0);\n    return half4(half3(c), 1.0) * half(cov * vis);\n}\n"
 
     invoke-direct {v0, v1}, Landroid/graphics/RuntimeShader;-><init>(Ljava/lang/String;)V
 
@@ -110,11 +110,11 @@
 .end method
 
 .method set(Landroid/graphics/RectF;FLandroid/graphics/RectF;FLandroid/graphics/RectF;FLAnyMaterial$Light;LAnyMaterial$Light;F)V
-    .registers 24
+    .registers 25
 
     move-object v0, p0
 
-    move-object v1, p1
+    move-object/from16 v1, p1
 
     move-object/from16 v2, p7
 
@@ -138,16 +138,16 @@
 
     invoke-virtual/range {v5 .. v10}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
 
-    if-nez p3, :cond_1d
+    if-nez p3, :cond_1e
 
     move-object v5, v1
 
-    goto :goto_1f
+    goto :goto_20
 
-    :cond_1d
+    :cond_1e
     move-object/from16 v5, p3
 
-    :goto_1f
+    :goto_20
     iget-object v6, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
     iget v8, v5, Landroid/graphics/RectF;->left:F
@@ -162,14 +162,14 @@
 
     invoke-virtual/range {v6 .. v11}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
 
-    if-nez p5, :cond_31
+    if-nez p5, :cond_32
 
-    goto :goto_33
+    goto :goto_34
 
-    :cond_31
+    :cond_32
     move-object/from16 v1, p5
 
-    :goto_33
+    :goto_34
     iget-object v5, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
     iget v7, v1, Landroid/graphics/RectF;->left:F
@@ -196,16 +196,16 @@
 
     const/4 v5, 0x0
 
-    if-nez p3, :cond_52
+    if-nez p3, :cond_53
 
     move v6, v5
 
-    goto :goto_54
+    goto :goto_55
 
-    :cond_52
+    :cond_53
     move/from16 v6, p4
 
-    :goto_54
+    :goto_55
     const-string v7, "k"
 
     invoke-virtual {v1, v7, v6}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
@@ -230,17 +230,17 @@
 
     move-result v6
 
-    const v7, 0x3f99999a    # 1.2f
+    const v7, 0x3f733333    # 0.95f
 
-    const v8, 0x3f733333    # 0.95f
+    const v8, 0x3f99999a    # 1.2f
 
-    invoke-static {v7, v8, v4}, LAnyMaterial;->mix(FFF)F
+    invoke-static {v8, v7, v4}, LAnyMaterial;->mix(FFF)F
 
     move-result v7
 
-    const-string v8, "mixl"
+    const-string v9, "mixl"
 
-    invoke-virtual {v1, v8, v6, v7}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FF)V
+    invoke-virtual {v1, v9, v6, v7}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FF)V
 
     iget-object v1, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
@@ -260,7 +260,27 @@
 
     invoke-virtual {v1, v7, v6}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
 
-    iget-object v8, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+    iget-object v1, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+
+    const v6, 0x3db851ec    # 0.09f
+
+    invoke-static {v8, v6, v4}, LAnyMaterial;->mix(FFF)F
+
+    move-result v6
+
+    const v7, 0x3fb33333    # 1.4f
+
+    const v8, 0x3e3b645a    # 0.183f
+
+    invoke-static {v7, v8, v4}, LAnyMaterial;->mix(FFF)F
+
+    move-result v7
+
+    const-string v8, "limit"
+
+    invoke-virtual {v1, v8, v6, v7}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FF)V
+
+    iget-object v9, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
     const v1, 0x3e851eb8    # 0.26f
 
@@ -268,7 +288,7 @@
 
     invoke-static {v1, v6, v4}, LAnyMaterial;->mix(FFF)F
 
-    move-result v10
+    move-result v11
 
     const v1, 0x3ecccccd    # 0.4f
 
@@ -276,7 +296,7 @@
 
     invoke-static {v1, v6, v4}, LAnyMaterial;->mix(FFF)F
 
-    move-result v11
+    move-result v12
 
     const v1, 0x3d0f5c29    # 0.035f
 
@@ -284,13 +304,13 @@
 
     invoke-static {v1, v6, v4}, LAnyMaterial;->mix(FFF)F
 
-    move-result v12
+    move-result v13
 
-    const/4 v13, 0x0
+    const/4 v14, 0x0
 
-    const-string v9, "edge"
+    const-string v10, "edge"
 
-    invoke-virtual/range {v8 .. v13}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
+    invoke-virtual/range {v9 .. v14}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
 
     iget-object v1, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
@@ -328,7 +348,7 @@
 
     const-string v8, "glow"
 
-    move-object p1, v1
+    move-object/from16 p1, v1
 
     move-object/from16 p2, v8
 

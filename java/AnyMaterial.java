@@ -24,7 +24,7 @@ final class AnyMaterial {
 
     /** How much of the page is seen only as a wide blur. White text on a black page needs more of it. */
     float haze() {
-        return mix(0.53f, 0.70f, dark);
+        return mix(0.53f, 0.78f, dark);
     }
 
     static RenderEffect blur(float sigma) {
@@ -120,6 +120,9 @@ final class AnyMaterial {
             shader.setFloatUniform("u", dp);
             shader.setFloatUniform("mixl", mix(0.58f, 0.62f, k), mix(1.2f, 0.95f, k));
             shader.setFloatUniform("lift", mix(108f, 43f, k) / 255f);
+            // White text needs 4.5 times the light of what it lies on, so the glass gets no brighter than 0.183. It
+            // slows down from 0.09 on, or bright covers would turn flat. Black text on light glass has enough.
+            shader.setFloatUniform("limit", mix(1.2f, 0.09f, k), mix(1.4f, 0.183f, k));
             shader.setFloatUniform("edge", mix(0.26f, 0.20f, k), mix(0.40f, 0.45f, k), mix(0.035f, 0.05f, k), 0f);
             shader.setFloatUniform("shade", pillAlpha * mix(0.045f, 0.42f, k), pillAlpha * mix(0.28f, 0f, k));
             shader.setFloatUniform("glow", la.x, la.y, lb.x, lb.y);
