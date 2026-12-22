@@ -147,7 +147,7 @@ def patch(base, work, t, wanted):
             own = {}
             if f != "atmos":
                 own = payload.build(known, done + [f])
-                payload.check(own, app, {"L%s;" % n for n in own})
+                payload.check(own, app, {"L%s;" % n for n in own}, known)
             texts.update(own)
             texts.update(changed)
             done.append(f)

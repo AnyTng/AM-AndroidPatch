@@ -65,7 +65,7 @@ class Names:
         return c
 
     def member(self, ours, name, found):
-        owner = ours if ours.startswith("L") else "Lapple/%s;" % ours
+        owner = ours if "/" in ours else "Lapple/%s;" % ours
         self.members[owner, name] = found
         return found
 

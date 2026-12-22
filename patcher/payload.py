@@ -7,6 +7,7 @@ from .names import NotFound
 FOLDER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "payload")
 REF = re.compile(r"(L[\w/$]+;)->([\w$<>]+)(\([^)]*\)[\[\w/$;]+|:[\[\w/$;]+)")
 CLASS = re.compile(r"L[\w/$]+;")
+SYSTEM = ("Landroid/", "Ljava/", "Ldalvik/")
 # Which feature a class belongs to. The rest are shared.
 FEATURES = {"AnyLyrics": "lyrics"}
 
@@ -80,42 +81,47 @@ def hollow(text):
     return "\n".join(out)
 
 
-def check(texts, app, own):
+def check(texts, app, own, names):
     """Every class, field and method we name in the app has to be there, of the right sort."""
+    ours = {name for (_, name), found in names.members.items() if found.name != name}
     bad = set()
-    for name, text in texts.items():
+    for text in texts.values():
         for line in text.split("\n"):
             word = line.strip().split(" ", 1)[0]
             for m in REF.finditer(line):
                 owner, member, rest = m.groups()
-                if owner in own or not app.get(owner):
-                    if owner not in own and not owner.startswith(("Landroid/", "Ljava/", "Ldalvik/", "[")):
-                        bad.add(owner)
+                if owner in own or owner.startswith(SYSTEM):
                     continue
-                if not _has(app, owner, member + rest, word):
+                found = _has(app, owner, member, rest, word)
+                # What the app inherits from Android can't be looked up here, but it never has a name of ours.
+                if found is False or found is None and (rest[0] == ":" or member in ours):
                     bad.add(m[0])
     if bad:
         raise NotFound("in the app: %s" % ", ".join(sorted(bad)))
 
 
-def _has(app, owner, tail, word):
-    field = ":" in tail.split("(")[0]
+def _has(app, owner, member, rest, word):
+    """True or False, or None when the answer is up to Android."""
+    first = app.get(owner)
+    if not first:
+        return False
     static = word.startswith(("sget", "sput", "invoke-static"))
-    todo, seen = [owner], set()
+    todo, seen, android = [owner], set(), False
     while todo:
-        c = app.get(todo.pop())
+        name = todo.pop()
+        c = app.get(name)
         if not c:
-            # The rest of the line is Android's own, which the app's code already relies on.
-            return True
-        if c.name in seen:
+            android |= name not in (None, "Ljava/lang/Object;")
             continue
-        seen.add(c.name)
-        for m in c.fields if field else c.methods:
-            if m.ref.split("->")[1] == tail:
-                if word.startswith("invoke-interface") and not app.get(owner).interface:
+        if name in seen:
+            continue
+        seen.add(name)
+        for m in c.fields if rest[0] == ":" else c.methods:
+            if m.ref.split("->")[1] == member + rest:
+                if word.startswith("invoke-interface") and not first.interface:
                     return False
-                if word.startswith("invoke-virtual") and app.get(owner).interface:
+                if word.startswith("invoke-virtual") and first.interface:
                     return False
                 return m.static == static
         todo += [c.parent] + list(c.interfaces)
-    return False
+    return None if android else False
