@@ -540,30 +540,31 @@ public final class AnyBar extends View {
         b.invoke();
     }
 
-    /** Whether another screen lies over the page at [x, y]. The app puts some, such as the settings, over all of this. */
-    private boolean under(float x, float y) {
+    /** What lies over the page at [x, y]. The app puts some of its screens over all of this. */
+    private List<View> over(float x, float y) {
+        List<View> all = new ArrayList<>();
         View v = this;
         while (v.getParent() instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v.getParent();
-            for (int i = g.indexOfChild(v) + 1; i < g.getChildCount(); i++) if (paints(g.getChildAt(i), x, y)) return true;
+            for (int i = g.indexOfChild(v) + 1; i < g.getChildCount(); i++) paints(g.getChildAt(i), x, y, all);
             x += g.getLeft() - g.getScrollX();
             y += g.getTop() - g.getScrollY();
             v = g;
         }
-        return false;
+        return all;
     }
 
-    private static boolean paints(View v, float x, float y) {
+    private static void paints(View v, float x, float y, List<View> all) {
         x -= v.getLeft();
         y -= v.getTop();
-        if (v.getVisibility() != VISIBLE || v.getAlpha() < 0.5f || x < 0 || y < 0 || x >= v.getWidth() || y >= v.getHeight()) return false;
+        if (v.getVisibility() != VISIBLE || v.getAlpha() < 0.5f || x < 0 || y < 0 || x >= v.getWidth() || y >= v.getHeight()) return;
         Drawable d = v.getBackground();
-        if (d instanceof ColorDrawable && Color.alpha(((ColorDrawable) d).getColor()) == 255) return true;
-        if (!(v instanceof ViewGroup)) return false;
-        if (v.getClass().getName().endsWith("ComposeView")) return true;
-        ViewGroup g = (ViewGroup) v;
-        for (int i = 0; i < g.getChildCount(); i++) if (paints(g.getChildAt(i), x, y)) return true;
-        return false;
+        if (d instanceof ColorDrawable && Color.alpha(((ColorDrawable) d).getColor()) == 255 || v.getClass().getName().endsWith("ComposeView")) {
+            all.add(v);
+        } else if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) paints(g.getChildAt(i), x, y, all);
+        }
     }
 
     /** The glass of a ⋮ button, for a menu that opens without a finger on it. */
@@ -578,10 +579,13 @@ public final class AnyBar extends View {
     private final class Grip extends AnyMenu.Anchor {
         private Shape s;
         private final List<AnyButton> icons = new ArrayList<>();
+        /** What lay over the button when it was tapped. The app keeps an empty layer for dialogs there. */
+        private final List<View> clear;
 
         Grip(Shape s) {
             this.s = s;
             read(held);
+            clear = over(x, y);
         }
 
         private void read(AnyButton own) {
@@ -602,7 +606,7 @@ public final class AnyBar extends View {
                 s = now;
             }
             read(null);
-            return s.seen.to > 0f && !under(x, y);
+            return s.seen.to > 0f && clear.containsAll(over(x, y));
         }
 
         @Override float swell() {

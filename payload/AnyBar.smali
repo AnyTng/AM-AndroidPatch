@@ -332,12 +332,20 @@
 .method static synthetic access$1000(LAnyBar;)LAnyBar$Shape;
     .registers 1
 
+    iget-object p0, p0, LAnyBar;->end:LAnyBar$Shape;
+
+    return-object p0
+.end method
+
+.method static synthetic access$1100(LAnyBar;)LAnyBar$Shape;
+    .registers 1
+
     iget-object p0, p0, LAnyBar;->away:LAnyBar$Shape;
 
     return-object p0
 .end method
 
-.method static synthetic access$1002(LAnyBar;LAnyBar$Shape;)LAnyBar$Shape;
+.method static synthetic access$1102(LAnyBar;LAnyBar$Shape;)LAnyBar$Shape;
     .registers 2
 
     iput-object p1, p0, LAnyBar;->away:LAnyBar$Shape;
@@ -345,7 +353,7 @@
     return-object p1
 .end method
 
-.method static synthetic access$1100(LAnyBar;)LAnyBar$Grip;
+.method static synthetic access$1200(LAnyBar;)LAnyBar$Grip;
     .registers 1
 
     iget-object p0, p0, LAnyBar;->taker:LAnyBar$Grip;
@@ -353,22 +361,12 @@
     return-object p0
 .end method
 
-.method static synthetic access$1102(LAnyBar;LAnyBar$Grip;)LAnyBar$Grip;
+.method static synthetic access$1202(LAnyBar;LAnyBar$Grip;)LAnyBar$Grip;
     .registers 2
 
     iput-object p1, p0, LAnyBar;->taker:LAnyBar$Grip;
 
     return-object p1
-.end method
-
-.method static synthetic access$1200(LAnyBar;FF)Z
-    .registers 3
-
-    invoke-direct {p0, p1, p2}, LAnyBar;->under(FF)Z
-
-    move-result p0
-
-    return p0
 .end method
 
 .method static synthetic access$1300(LAnyBar;)LAnyBar$Shape;
@@ -459,7 +457,17 @@
     return-void
 .end method
 
-.method static synthetic access$400(LAnyBar;)Ljava/util/List;
+.method static synthetic access$400(LAnyBar;FF)Ljava/util/List;
+    .registers 3
+
+    invoke-direct {p0, p1, p2}, LAnyBar;->over(FF)Ljava/util/List;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method static synthetic access$500(LAnyBar;)Ljava/util/List;
     .registers 1
 
     iget-object p0, p0, LAnyBar;->row:Ljava/util/List;
@@ -467,7 +475,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$500(LAnyBar;)LAnyBar$Shape;
+.method static synthetic access$600(LAnyBar;)LAnyBar$Shape;
     .registers 1
 
     iget-object p0, p0, LAnyBar;->back:LAnyBar$Shape;
@@ -475,7 +483,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$600(LAnyBar;)Z
+.method static synthetic access$700(LAnyBar;)Z
     .registers 1
 
     iget-boolean p0, p0, LAnyBar;->joined:Z
@@ -483,7 +491,7 @@
     return p0
 .end method
 
-.method static synthetic access$700(LAnyBar;)LAnyBar$Shape;
+.method static synthetic access$800(LAnyBar;)LAnyBar$Shape;
     .registers 1
 
     iget-object p0, p0, LAnyBar;->main:LAnyBar$Shape;
@@ -491,20 +499,12 @@
     return-object p0
 .end method
 
-.method static synthetic access$800(LAnyBar;)I
+.method static synthetic access$900(LAnyBar;)I
     .registers 1
 
     iget p0, p0, LAnyBar;->mains:I
 
     return p0
-.end method
-
-.method static synthetic access$900(LAnyBar;)LAnyBar$Shape;
-    .registers 1
-
-    iget-object p0, p0, LAnyBar;->end:LAnyBar$Shape;
-
-    return-object p0
 .end method
 
 .method static add(LAnyButton;)V
@@ -2153,8 +2153,108 @@
     return-object v0
 .end method
 
-.method private static paints(Landroid/view/View;FF)Z
+.method private over(FF)Ljava/util/List;
     .registers 7
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(FF)",
+            "Ljava/util/List<",
+            "Landroid/view/View;",
+            ">;"
+        }
+    .end annotation
+
+    new-instance v0, Ljava/util/ArrayList;
+
+    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+
+    move-object v1, p0
+
+    :goto_6
+    invoke-virtual {v1}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v2
+
+    instance-of v2, v2, Landroid/view/ViewGroup;
+
+    if-eqz v2, :cond_40
+
+    invoke-virtual {v1}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v2
+
+    check-cast v2, Landroid/view/ViewGroup;
+
+    invoke-virtual {v2, v1}, Landroid/view/ViewGroup;->indexOfChild(Landroid/view/View;)I
+
+    move-result v1
+
+    :goto_18
+    add-int/lit8 v1, v1, 0x1
+
+    invoke-virtual {v2}, Landroid/view/ViewGroup;->getChildCount()I
+
+    move-result v3
+
+    if-ge v1, v3, :cond_28
+
+    invoke-virtual {v2, v1}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v3
+
+    invoke-static {v3, p1, p2, v0}, LAnyBar;->paints(Landroid/view/View;FFLjava/util/List;)V
+
+    goto :goto_18
+
+    :cond_28
+    invoke-virtual {v2}, Landroid/view/ViewGroup;->getLeft()I
+
+    move-result v1
+
+    invoke-virtual {v2}, Landroid/view/ViewGroup;->getScrollX()I
+
+    move-result v3
+
+    sub-int/2addr v1, v3
+
+    int-to-float v1, v1
+
+    add-float/2addr p1, v1
+
+    invoke-virtual {v2}, Landroid/view/ViewGroup;->getTop()I
+
+    move-result v1
+
+    invoke-virtual {v2}, Landroid/view/ViewGroup;->getScrollY()I
+
+    move-result v3
+
+    sub-int/2addr v1, v3
+
+    int-to-float v1, v1
+
+    add-float/2addr p2, v1
+
+    move-object v1, v2
+
+    goto :goto_6
+
+    :cond_40
+    return-object v0
+.end method
+
+.method private static paints(Landroid/view/View;FFLjava/util/List;)V
+    .registers 6
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Landroid/view/View;",
+            "FF",
+            "Ljava/util/List<",
+            "Landroid/view/View;",
+            ">;)V"
+        }
+    .end annotation
 
     invoke-virtual {p0}, Landroid/view/View;->getLeft()I
 
@@ -2176,29 +2276,27 @@
 
     move-result v0
 
-    const/4 v1, 0x0
-
-    if-nez v0, :cond_7e
+    if-nez v0, :cond_79
 
     invoke-virtual {p0}, Landroid/view/View;->getAlpha()F
 
     move-result v0
 
-    const/high16 v2, 0x3f000000    # 0.5f
+    const/high16 v1, 0x3f000000    # 0.5f
 
-    cmpg-float v0, v0, v2
+    cmpg-float v0, v0, v1
 
-    if-ltz v0, :cond_7e
+    if-ltz v0, :cond_79
 
     const/4 v0, 0x0
 
-    cmpg-float v2, p1, v0
+    cmpg-float v1, p1, v0
 
-    if-ltz v2, :cond_7e
+    if-ltz v1, :cond_79
 
     cmpg-float v0, p2, v0
 
-    if-ltz v0, :cond_7e
+    if-ltz v0, :cond_79
 
     invoke-virtual {p0}, Landroid/view/View;->getWidth()I
 
@@ -2208,7 +2306,7 @@
 
     cmpl-float v0, p1, v0
 
-    if-gez v0, :cond_7e
+    if-gez v0, :cond_79
 
     invoke-virtual {p0}, Landroid/view/View;->getHeight()I
 
@@ -2218,20 +2316,18 @@
 
     cmpl-float v0, p2, v0
 
-    if-ltz v0, :cond_39
+    if-ltz v0, :cond_38
 
-    goto :goto_7e
+    goto :goto_79
 
-    :cond_39
+    :cond_38
     invoke-virtual {p0}, Landroid/view/View;->getBackground()Landroid/graphics/drawable/Drawable;
 
     move-result-object v0
 
-    instance-of v2, v0, Landroid/graphics/drawable/ColorDrawable;
+    instance-of v1, v0, Landroid/graphics/drawable/ColorDrawable;
 
-    const/4 v3, 0x1
-
-    if-eqz v2, :cond_51
+    if-eqz v1, :cond_4e
 
     check-cast v0, Landroid/graphics/drawable/ColorDrawable;
 
@@ -2243,20 +2339,11 @@
 
     move-result v0
 
-    const/16 v2, 0xff
+    const/16 v1, 0xff
 
-    if-ne v0, v2, :cond_51
+    if-eq v0, v1, :cond_5e
 
-    return v3
-
-    :cond_51
-    instance-of v0, p0, Landroid/view/ViewGroup;
-
-    if-nez v0, :cond_56
-
-    return v1
-
-    :cond_56
+    :cond_4e
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object v0
@@ -2265,48 +2352,48 @@
 
     move-result-object v0
 
-    const-string v2, "ComposeView"
+    const-string v1, "ComposeView"
 
-    invoke-virtual {v0, v2}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+    invoke-virtual {v0, v1}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
 
     move-result v0
 
-    if-eqz v0, :cond_67
+    if-eqz v0, :cond_62
 
-    return v3
+    :cond_5e
+    invoke-interface {p3, p0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    :cond_67
+    goto :goto_79
+
+    :cond_62
+    instance-of v0, p0, Landroid/view/ViewGroup;
+
+    if-eqz v0, :cond_79
+
     check-cast p0, Landroid/view/ViewGroup;
 
-    move v0, v1
+    const/4 v0, 0x0
 
-    :goto_6a
+    :goto_69
     invoke-virtual {p0}, Landroid/view/ViewGroup;->getChildCount()I
 
-    move-result v2
+    move-result v1
 
-    if-ge v0, v2, :cond_7e
+    if-ge v0, v1, :cond_79
 
     invoke-virtual {p0, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
 
-    move-result-object v2
+    move-result-object v1
 
-    invoke-static {v2, p1, p2}, LAnyBar;->paints(Landroid/view/View;FF)Z
+    invoke-static {v1, p1, p2, p3}, LAnyBar;->paints(Landroid/view/View;FFLjava/util/List;)V
 
-    move-result v2
-
-    if-eqz v2, :cond_7b
-
-    return v3
-
-    :cond_7b
     add-int/lit8 v0, v0, 0x1
 
-    goto :goto_6a
+    goto :goto_69
 
-    :cond_7e
-    :goto_7e
-    return v1
+    :cond_79
+    :goto_79
+    return-void
 .end method
 
 .method private pane(Landroid/graphics/Canvas;LAnyMaterial$Pane;Landroid/graphics/RectF;Landroid/graphics/RectF;FLAnyBar$Shape;LAnyBar$Shape;F)V
@@ -3302,97 +3389,6 @@
     invoke-virtual {v0}, LAnyButton;->invoke()Ljava/lang/Object;
 
     return-void
-.end method
-
-.method private under(FF)Z
-    .registers 7
-
-    move-object v0, p0
-
-    :goto_1
-    invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
-
-    move-result-object v1
-
-    instance-of v1, v1, Landroid/view/ViewGroup;
-
-    if-eqz v1, :cond_41
-
-    invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
-
-    move-result-object v1
-
-    check-cast v1, Landroid/view/ViewGroup;
-
-    invoke-virtual {v1, v0}, Landroid/view/ViewGroup;->indexOfChild(Landroid/view/View;)I
-
-    move-result v0
-
-    const/4 v2, 0x1
-
-    add-int/2addr v0, v2
-
-    :goto_15
-    invoke-virtual {v1}, Landroid/view/ViewGroup;->getChildCount()I
-
-    move-result v3
-
-    if-ge v0, v3, :cond_29
-
-    invoke-virtual {v1, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
-
-    move-result-object v3
-
-    invoke-static {v3, p1, p2}, LAnyBar;->paints(Landroid/view/View;FF)Z
-
-    move-result v3
-
-    if-eqz v3, :cond_26
-
-    return v2
-
-    :cond_26
-    add-int/lit8 v0, v0, 0x1
-
-    goto :goto_15
-
-    :cond_29
-    invoke-virtual {v1}, Landroid/view/ViewGroup;->getLeft()I
-
-    move-result v0
-
-    invoke-virtual {v1}, Landroid/view/ViewGroup;->getScrollX()I
-
-    move-result v2
-
-    sub-int/2addr v0, v2
-
-    int-to-float v0, v0
-
-    add-float/2addr p1, v0
-
-    invoke-virtual {v1}, Landroid/view/ViewGroup;->getTop()I
-
-    move-result v0
-
-    invoke-virtual {v1}, Landroid/view/ViewGroup;->getScrollY()I
-
-    move-result v2
-
-    sub-int/2addr v0, v2
-
-    int-to-float v0, v0
-
-    add-float/2addr p2, v0
-
-    move-object v0, v1
-
-    goto :goto_1
-
-    :cond_41
-    const/4 p1, 0x0
-
-    return p1
 .end method
 
 
