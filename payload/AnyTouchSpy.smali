@@ -11,6 +11,8 @@
 
 .field glass:LAnyGlass;
 
+.field private taken:Z
+
 
 # direct methods
 .method constructor <init>(Landroid/view/Window$Callback;LAnyGlass;)V
@@ -76,26 +78,86 @@
 .end method
 
 .method public dispatchTouchEvent(Landroid/view/MotionEvent;)Z
-    .registers 4
+    .registers 5
 
     iget-object v0, p0, LAnyTouchSpy;->glass:LAnyGlass;
 
-    if-eqz v0, :cond_7
+    invoke-virtual {p1}, Landroid/view/MotionEvent;->getActionMasked()I
+
+    move-result v1
+
+    if-nez v1, :cond_b
+
+    const/4 v1, 0x0
+
+    iput-boolean v1, p0, LAnyTouchSpy;->taken:Z
+
+    :cond_b
+    const/4 v1, 0x1
+
+    if-eqz v0, :cond_34
+
+    iget-object v2, v0, LAnyGlass;->root:Landroid/view/ViewGroup;
+
+    invoke-virtual {v2}, Landroid/view/ViewGroup;->getRootView()Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-static {p1, v2}, LAnyMenu;->before(Landroid/view/MotionEvent;Landroid/view/View;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_34
+
+    iget-boolean v2, p0, LAnyTouchSpy;->taken:Z
+
+    if-nez v2, :cond_33
+
+    iput-boolean v1, p0, LAnyTouchSpy;->taken:Z
+
+    invoke-static {p1}, Landroid/view/MotionEvent;->obtain(Landroid/view/MotionEvent;)Landroid/view/MotionEvent;
+
+    move-result-object p1
+
+    const/4 v2, 0x3
+
+    invoke-virtual {p1, v2}, Landroid/view/MotionEvent;->setAction(I)V
+
+    iget-object v2, p0, LAnyTouchSpy;->base:Landroid/view/Window$Callback;
+
+    invoke-interface {v2, p1}, Landroid/view/Window$Callback;->dispatchTouchEvent(Landroid/view/MotionEvent;)Z
+
+    invoke-virtual {v0, p1}, LAnyGlass;->pageTouch(Landroid/view/MotionEvent;)V
+
+    invoke-virtual {p1}, Landroid/view/MotionEvent;->recycle()V
+
+    :cond_33
+    return v1
+
+    :cond_34
+    iget-boolean v2, p0, LAnyTouchSpy;->taken:Z
+
+    if-eqz v2, :cond_39
+
+    return v1
+
+    :cond_39
+    if-eqz v0, :cond_3e
 
     invoke-virtual {v0, p1}, LAnyGlass;->beforeTouch(Landroid/view/MotionEvent;)V
 
-    :cond_7
+    :cond_3e
     iget-object v1, p0, LAnyTouchSpy;->base:Landroid/view/Window$Callback;
 
     invoke-interface {v1, p1}, Landroid/view/Window$Callback;->dispatchTouchEvent(Landroid/view/MotionEvent;)Z
 
     move-result v1
 
-    if-eqz v0, :cond_12
+    if-eqz v0, :cond_49
 
     invoke-virtual {v0, p1}, LAnyGlass;->pageTouch(Landroid/view/MotionEvent;)V
 
-    :cond_12
+    :cond_49
     return v1
 .end method
 

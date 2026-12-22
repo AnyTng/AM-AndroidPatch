@@ -26,8 +26,12 @@ TRIED = ("7.1.0",)
 FEATURES = {
     "atmos": "Dolby Atmos",
     "glass": "Liquid glass tab bar and mini player",
+    "menus": "Liquid glass menus",
     "lyrics": "Lyrics blur and springs",
 }
+
+# These draw with the glass of the bar.
+ON_GLASS = ("menus", "lyrics")
 
 
 def main():
@@ -88,8 +92,9 @@ def arguments():
     p.add_argument("--key-password", metavar="FILE", help="file with the keystore's password "
                                                           "(default: password.txt next to the keystore)")
     a = p.parse_args()
-    if "glass" in a.without and "lyrics" not in a.without:
-        p.error("the lyrics need the glass bar: add --without lyrics")
+    need = [f for f in ON_GLASS if "glass" in a.without and f not in a.without]
+    if need:
+        p.error("these need the glass bar: add %s" % " ".join("--without " + f for f in need))
     if a.app and not os.path.exists(a.app):
         p.error("no such file: %s" % a.app)
     return a
@@ -135,7 +140,7 @@ def patch(base, work, t, wanted):
     resources = apk.resource_names(base)
     for f in wanted:
         try:
-            if f == "lyrics" and "glass" not in done:
+            if f in ON_GLASS and "glass" not in done:
                 raise NotFound("it needs the glass bar")
             if hasattr(known, f):
                 getattr(known, f)()

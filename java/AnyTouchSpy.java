@@ -16,6 +16,8 @@ import java.util.List;
 final class AnyTouchSpy implements Window.Callback {
     private final Window.Callback base;
     AnyGlass glass;
+    /** An open menu took this touch, and the page below no longer hears of it. */
+    private boolean taken;
 
     AnyTouchSpy(Window.Callback base, AnyGlass glass) {
         this.base = base;
@@ -24,6 +26,19 @@ final class AnyTouchSpy implements Window.Callback {
 
     @Override public boolean dispatchTouchEvent(MotionEvent e) {
         AnyGlass g = glass;
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) taken = false;
+        if (g != null && AnyMenu.before(e, g.root.getRootView())) {
+            if (!taken) {
+                taken = true;
+                MotionEvent c = MotionEvent.obtain(e);
+                c.setAction(MotionEvent.ACTION_CANCEL);
+                base.dispatchTouchEvent(c);
+                g.pageTouch(c);
+                c.recycle();
+            }
+            return true;
+        }
+        if (taken) return true;
         if (g != null) g.beforeTouch(e);
         boolean r = base.dispatchTouchEvent(e);
         if (g != null) g.pageTouch(e);

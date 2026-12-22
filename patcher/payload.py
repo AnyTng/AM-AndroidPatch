@@ -9,7 +9,7 @@ REF = re.compile(r"(L[\w/$]+;)->([\w$<>]+)(\([^)]*\)[\[\w/$;]+|:[\[\w/$;]+)")
 CLASS = re.compile(r"L[\w/$]+;")
 SYSTEM = ("Landroid/", "Ljava/", "Ldalvik/")
 # Which feature a class belongs to. The rest are shared.
-FEATURES = {"AnyLyrics": "lyrics"}
+FEATURES = {"AnyLyrics": "lyrics", "AnyMenu": "menus", "AnyDrop": "menus"}
 
 
 def read():
@@ -70,14 +70,15 @@ def _rename(text, names):
 
 def hollow(text):
     """The class with nothing in it, for a feature that is off."""
-    head = re.match(r"(\.class[^\n]*\n\.super[^\n]*\n)", text)[1]
-    out = [head]
+    out = [re.match(r"\.class[^\n]*\n", text)[0] + ".super Ljava/lang/Object;\n"]
     for m in re.finditer(r"^(\.method ([^\n]*?)([\w<>$]+)\(([^)]*)\)(\S+))\n.*?^\.end method", text, re.M | re.S):
-        if "Lapple/" in m[1] or "static" in m[2] or m[5] != "V":
+        static = "static" in m[2]
+        if "Lapple/" in m[1] or m[3] == "<clinit>" or m[5] not in ("V", "Z") or m[2].startswith("private"):
             continue
-        size = 1 + sum(2 if t in "JD" else 1 for t in re.findall(r"\[*(?:L[^;]+;|[A-Z])", m[4]))
+        size = (0 if static else 1) + sum(2 if t in "JD" else 1 for t in re.findall(r"\[*(?:L[^;]+;|[A-Z])", m[4]))
         first = "    invoke-direct {p0}, Ljava/lang/Object;-><init>()V\n\n" if m[3] == "<init>" else ""
-        out.append("%s\n    .registers %d\n\n%s    return-void\n.end method\n" % (m[1], size, first))
+        last = "    return-void" if m[5] == "V" else "    const/4 v0, 0x0\n\n    return v0"
+        out.append("%s\n    .registers %d\n\n%s%s\n.end method\n" % (m[1], size + (m[5] == "Z"), first, last))
     return "\n".join(out)
 
 

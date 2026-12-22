@@ -49,6 +49,28 @@ def glass(names):
     return {c.name: text}
 
 
+def menus(names):
+    """The … menus open in our dialog. When it says no, the app goes on with its own."""
+    out = {}
+    c = names.need(n.ACTIONS)
+    out[c.name] = at_start(names.code.text(c.name), "onCreateDialog(Landroid/os/Bundle;)Landroid/app/Dialog;", 1, """
+    invoke-static {p0}, LAnyMenu;->sheet(%s)Landroid/app/Dialog;
+    move-result-object v0
+    if-eqz v0, :any_sheet
+    return-object v0
+    :any_sheet
+""" % c.name)
+    c = names.overflow
+    out[c.name] = at_start(names.code.text(c.name), "performClick()Z", 1, """
+    invoke-static {p0}, LAnyMenu;->overflow(%s)Z
+    move-result v0
+    if-eqz v0, :any_menu
+    return v0
+    :any_menu
+""" % n.VIEW)
+    return out
+
+
 def lyrics(names):
     out = {names.mover: _spring(names)}
     name, text = _wait(names)

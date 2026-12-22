@@ -18,6 +18,8 @@ BINDING = "Landroidx/databinding/ViewDataBinding;"
 LIST = "Landroidx/recyclerview/widget/RecyclerView;"
 BLUR = "Leightbitlab/com/blurview/BlurTarget;"
 CAPABILITIES = "Lcom/apple/android/music/util/AudioDeviceCapabilities;"
+ACTIONS = "Lcom/apple/android/music/common/actionsheet/ActionSheetDialogFragment;"
+ACTION_BAR = "Landroidx/appcompat/widget/"
 CODEC = "Lcom/google/android/exoplayer2/mediacodec/MediaCodecInfo;"
 
 ARRAY_LIST = "Ljava/util/ArrayList;"
@@ -30,6 +32,8 @@ RESOURCES = {
                      "mini_player", "background_layers", "mini_player_play_btn", "mini_player_title"),
               "string": ("play_button",)},
     "lyrics": {"id": ("lyrics_main_content", "fragment_container_view_tag")},
+    "menus": {"id": ("action_sheet_list", "action_sheet_bottom_items", "action_sheet_bottom", "list_left_icon",
+                     "list_title", "artwork_area")},
 }
 
 
@@ -88,6 +92,20 @@ class Names:
         self._lyric_lists()
         self._current_lines()
         self._line_animator()
+
+    def menus(self):
+        self.overflow = one("the button of the menu at the top", (
+            c for c in self.app.classes.values() if c.name.startswith(ACTION_BAR)
+            and any(self._opens(c, m) for m in c.methods if m.sign == "performClick()Z" and not m.abstract)))
+
+    def _opens(self, button, click):
+        """The button's click asks the one who made it to show the menu."""
+        for l in self.body(click):
+            if op(l) == "invoke-virtual" and target(l).endswith("()Z"):
+                maker = self.app.get(target(l).split("->")[0])
+                if maker and maker is not button and maker.of(button.name, False):
+                    return True
+        return False
 
     def _player(self):
         app = self.app

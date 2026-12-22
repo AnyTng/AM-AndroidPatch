@@ -1,0 +1,1354 @@
+
+import android.animation.ValueAnimator;
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
+import android.content.res.Resources;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Insets;
+import android.graphics.Outline;
+import android.graphics.Paint;
+import android.graphics.Picture;
+import android.graphics.RecordingCanvas;
+import android.graphics.RectF;
+import android.graphics.RenderEffect;
+import android.graphics.RenderNode;
+import android.graphics.RuntimeShader;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.text.Layout;
+import android.util.Log;
+import android.util.TypedValue;
+import android.view.Choreographer;
+import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.ViewGroup;
+import android.view.ViewParent;
+import android.view.ViewTreeObserver;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import androidx.appcompat.widget.ActionMenuView;
+import com.apple.android.music.common.actionsheet.ActionSheetDialogFragment;
+import com.apple.android.music.common.views.TintableImageView;
+import com.apple.android.music.model.CollectionItemView;
+import java.lang.ref.WeakReference;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * The menu of a … button. The app's sheet still fills the rows and answers the taps, but the rows lie in glass that
+ * grows out of the button. The menu at the top of a tab is Android's own and gets the same glass. Sizes are in dp
+ * until they meet [dp].
+ */
+public final class AnyMenu extends Dialog implements Choreographer.FrameCallback {
+    private static final String TAG = "AnyMenu";
+
+    private static final float WIDTH = 254f;
+    private static final float ROW = 44f;
+    private static final float EDGE = 12f;
+    /** A bigger thing than this isn't a button, and the menu grows from the finger instead. */
+    private static final float LARGEST_BUTTON = 72f;
+    /** After this long, the last touch says nothing about where the menu belongs. */
+    private static final long STALE = 5000;
+    private static final float SHADOW = 48f;
+
+    private static final String ALBUM = "ANY_ALBUM";
+
+    private static final String[] BUTTONS = {
+        "action_overflow_image", "menu_action_button", "list_menu_icon", "more"};
+    private static final String[] BUTTON_WORDS = {
+        "more_button", "more_options", "sort_options", "abc_action_menu_overflow_description"};
+    /**
+     * What iOS puts in the row of icons on top, one of each line at most. The names are the app's own for its options,
+     * and * stands for the rest of a name.
+     */
+    private static final String[][] TOP = {
+        {"ADD_TO_LIBRARY", "DOWNLOAD", "REMOVE_DOWNLOAD", "PLAY_MORE_LIKE_THIS"},
+        {"FAVORITE_ITEM", "UNDO_FAVORITE_ITEM", "LOVE", "PLAY_LESS_LIKE_THIS"},
+        {"SHARE_SONG", "SHARE_ALBUM", "SHARE_PLAYLIST", "SHARE_ARTIST", "SHARE_VIDEO", "SHARE_STATION", "SHARE_CURATOR",
+            "SHARE_EDITOR", "SHARE_EPISODE", "SHARE_MOVIE", "SHARE_SHOW", "SHARE_SEASON", "SHARE_PROFILE",
+            "SHARE_RECORDL_LABEL", "SHARE_CONCERT"}};
+    /**
+     * The groups of iOS in its order, with a line between them. What only Android has stands where it fits, and an
+     * option that isn't here stays behind the one it follows in the app.
+     */
+    private static final String[][] GROUPS = {
+        {"PIN_*", "UNPIN_*", "ADD_TO_PLAYLIST", "ADD_TO_LIBRARY", "DOWNLOAD", "REMOVE_DOWNLOAD", "FAVORITE_ITEM",
+            "UNDO_FAVORITE_ITEM", "LOVE"},
+        {"EDIT_*", "START_COLLABORATION", "MANAGE_COLLABORATION", "SORT_PLAYLIST"},
+        {"PLAY_NEXT", "ADD_TO_QUEUE"},
+        {"CREATE_STATION", "PLAY_ARTIST_STATION_CONCERT"},
+        {ALBUM, "SHOW_ARTIST", "GO_TO_ARTIST_CONCERT", "VIEW_SONG_CREDITS", "SHARE_LYRICS", "LOAD_AND_SHARE_LYRICS",
+            "OPEN_IN_CLASSICAL_ROOM", "LIVE_STATION_VIEW_SCHEDULE"},
+        {"SHOW_TRANSLATION", "HIDE_TRANSLATION", "SHOW_PRONUNCIATION", "HIDE_PRONUNCIATION", "SHOW_ORIGINAL",
+            "HIDE_ORIGINAL", "SLEEP_TIMER"},
+        {"SUGGEST_LESS", "UNDO_SUGGEST_LESS", "DISLIKE", "PLAY_MORE_LIKE_THIS", "PLAY_LESS_LIKE_THIS", "REPORT_*",
+            "QUERY_CONTEXT_REPORT_A_CONCERN"},
+        {"UNFOLLOW_PROFILE", "REMOVE*", "BLOCK", "DELETE_FROM_LIBRARY"}};
+    /** iOS writes in red what takes something away. */
+    private static final String[] RED = {"DELETE_FROM_LIBRARY", "REMOVE", "REMOVE_FROM_PLAYLIST", "REMOVE_USER", "BLOCK"};
+    /** Shorter words for the row of icons. */
+    private static final String[][] SHORT = {
+        {"UNDO_FAVORITE_ITEM", "undo"}, {"ADD_TO_LIBRARY", "headers_add"}, {"REMOVE_DOWNLOAD", "remove_from_this_playlist"},
+        {"SHARE_*", "share"}};
+
+    // The last touch of the main window
+    private static WeakReference<View> window = new WeakReference<>(null);
+    private static float downX;
+    private static float downY;
+    private static long downAt;
+    private static boolean down;
+    private static AnyMenu open;
+
+    private final View root;
+    private final View button;
+    private ActionSheetDialogFragment sheet;
+    private final Picture icon;
+    private final float iconAlpha;
+    private final float iconX;
+    private final float iconY;
+    private final float dp;
+    private final boolean night;
+    private final Stage stage;
+    private final AnyDrop drop;
+    private final AnyMaterial material;
+    private final RenderNode page = new RenderNode("menu page");
+    private final Choreographer choreographer = Choreographer.getInstance();
+    private final ViewTreeObserver.OnPreDrawListener watch = new ViewTreeObserver.OnPreDrawListener() {
+        @Override public boolean onPreDraw() {
+            stage.invalidate();
+            return true;
+        }
+    };
+
+    private boolean started;
+    private boolean closing;
+    private boolean gone;
+    private boolean running;
+    private long last;
+    /** The finger that opened the menu is still down, and the main window keeps getting its touches. */
+    private boolean held;
+
+    // ---- Ways in
+
+    /** Every touch of the main window comes by here first. True when it belongs to an open menu. */
+    static boolean before(MotionEvent e, View from) {
+        int a = e.getActionMasked();
+        if (a == MotionEvent.ACTION_DOWN) {
+            window = new WeakReference<>(from);
+            downX = e.getX();
+            downY = e.getY();
+            downAt = SystemClock.uptimeMillis();
+            down = true;
+            calm(from);
+        } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+            down = false;
+        }
+        AnyMenu m = open;
+        if (m == null || !m.held || !m.started || m.closing) return false;
+        m.stage.follow(a, e.getX() - m.stage.offX, e.getY() - m.stage.offY, true);
+        if (!down) m.held = false;
+        return true;
+    }
+
+    /** The dialog for the app's sheet, or null to leave the sheet as it is. */
+    public static Dialog sheet(ActionSheetDialogFragment f) {
+        try {
+            if (f.getClass() != ActionSheetDialogFragment.class || !able()) return null;
+            AnyMenu m = new AnyMenu(f.getContext(), f.getTheme(), window.get(), null);
+            m.sheet = f;
+            return m;
+        } catch (Throwable e) {
+            Log.w(TAG, "the sheet stays", e);
+            return null;
+        }
+    }
+
+    /** Opens the menu at the top of a tab. False to leave it to Android. */
+    public static boolean overflow(View button) {
+        try {
+            ViewParent bar = button.getParent();
+            if (!(bar instanceof ActionMenuView) || !able()) return false;
+            Menu menu = ((ActionMenuView) bar).getMenu();
+            List<MenuItem> items = new ArrayList<>();
+            for (int i = 0; i < menu.size(); i++) {
+                MenuItem m = menu.getItem(i);
+                if (!m.isVisible()) continue;
+                View shown = m.getItemId() == 0 ? null : ((View) bar).findViewById(m.getItemId());
+                if (shown != null) continue;
+                if (m.hasSubMenu() || m.getActionView() != null) return false;
+                items.add(m);
+            }
+            if (items.isEmpty()) return false;
+            AnyMenu d = new AnyMenu(button.getContext(), 0, button.getRootView(), button);
+            d.fill(menu, items);
+            d.show();
+            return true;
+        } catch (Throwable e) {
+            Log.w(TAG, "Android's menu stays", e);
+            return false;
+        }
+    }
+
+    private static boolean able() {
+        View w = window.get();
+        return Build.VERSION.SDK_INT >= 33 && w != null && w.isAttachedToWindow() && w.isHardwareAccelerated()
+            && SystemClock.uptimeMillis() - downAt < STALE
+            && w.getResources().getConfiguration().smallestScreenWidthDp < 600;
+    }
+
+    private AnyMenu(Context c, int theme, View root, View tapped) {
+        super(c, theme == 0 ? android.R.style.Theme_Translucent_NoTitleBar : theme);
+        Resources r = c.getResources();
+        this.root = root;
+        dp = r.getDisplayMetrics().density;
+        night = (r.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        drop = new AnyDrop(dp);
+        material = new AnyMaterial(page, dp);
+        material.dark = night ? 1f : 0f;
+        material.backdrop = night ? Color.BLACK : Color.WHITE;
+
+        View b = tapped != null ? tapped : under(root, downX, downY);
+        float most = LARGEST_BUTTON * dp;
+        if (b != null && (b.getWidth() > most || b.getHeight() > most || b.getWidth() == 0)) b = null;
+        button = b;
+        if (b == null) {
+            iconX = downX;
+            iconY = downY;
+            icon = null;
+            iconAlpha = 1f;
+        } else {
+            int[] at = new int[2];
+            b.getLocationInWindow(at);
+            iconX = at[0] + b.getPaddingLeft() + (b.getWidth() - b.getPaddingLeft() - b.getPaddingRight()) / 2f;
+            iconY = at[1] + b.getPaddingTop() + (b.getHeight() - b.getPaddingTop() - b.getPaddingBottom()) / 2f;
+            iconAlpha = b.getAlpha();
+            hush(b);
+            b.jumpDrawablesToCurrentState();
+            icon = new Picture();
+            Canvas p = icon.beginRecording(b.getWidth(), b.getHeight());
+            p.translate(-at[0], -at[1]);
+            p.translate(at[0], at[1]);
+            b.draw(p);
+            icon.endRecording();
+        }
+        // iOS has glass buttons at the top of a page and plain ones everywhere else, and each opens in its own way.
+        drop.plain = !(tapped != null || inBar(b));
+        stage = new Stage(c);
+        held = down && tapped == null;
+        open = this;
+    }
+
+    private static boolean inBar(View v) {
+        if (v == null) return false;
+        for (ViewParent p = v.getParent(); p instanceof View; p = p.getParent()) if (p instanceof ActionMenuView) return true;
+        String name = nameOf(v);
+        return "action_overflow_image".equals(name) || "more".equals(name);
+    }
+
+    private static String nameOf(View v) {
+        try {
+            return v.getId() == View.NO_ID || v.getId() >>> 24 == 0 ? "" : v.getResources().getResourceEntryName(v.getId());
+        } catch (Resources.NotFoundException e) {
+            return "";
+        }
+    }
+
+    // ---- The window
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        Window w = getWindow();
+        w.setBackgroundDrawable(new ColorDrawable(0));
+        w.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        w.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+            | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED | WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        w.setWindowAnimations(0);
+        w.setDecorFitsSystemWindows(false);
+        w.setStatusBarColor(0);
+        w.setNavigationBarColor(0);
+        w.setNavigationBarContrastEnforced(false);
+        w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+        WindowManager.LayoutParams a = w.getAttributes();
+        a.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        a.width = WindowManager.LayoutParams.MATCH_PARENT;
+        a.height = WindowManager.LayoutParams.MATCH_PARENT;
+        a.gravity = Gravity.FILL;
+        w.setAttributes(a);
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        Window w = getWindow();
+        w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
+        WindowInsetsController from = root.getWindowInsetsController(), to = w.getInsetsController();
+        int bars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        if (from != null && to != null) to.setSystemBarsAppearance(from.getSystemBarsAppearance(), bars);
+    }
+
+    /** The app hands over its sheet here, filled and with every tap already wired. */
+    @Override public void setContentView(View v) {
+        ViewGroup list = v.findViewById(id("action_sheet_list"));
+        ViewGroup buttons = v.findViewById(id("action_sheet_bottom_items"));
+        View both = v.findViewById(id("action_sheet_bottom"));
+        if (list == null) {
+            super.setContentView(v);
+            return;
+        }
+        if (buttons != null && (buttons.getVisibility() != View.VISIBLE || both != null && both.getVisibility() != View.VISIBLE)) buttons = null;
+        leave(list);
+        leave(buttons);
+        stage.rows.fill(list, buttons);
+        super.setContentView(stage);
+    }
+
+    private void fill(final Menu menu, List<MenuItem> items) {
+        LinearLayout list = new LinearLayout(getContext());
+        list.setOrientation(LinearLayout.VERTICAL);
+        for (final MenuItem m : items) {
+            TextView t = new TextView(getContext());
+            t.setText(m.isCheckable() && m.isChecked() ? "\u2713  " + m.getTitle() : m.getTitle());
+            t.setTextColor(ink());
+            t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
+            t.setGravity(Gravity.CENTER_VERTICAL);
+            t.setMinHeight((int) (ROW * dp));
+            t.setPadding((int) (20 * dp), (int) (11 * dp), (int) (20 * dp), (int) (11 * dp));
+            t.setEnabled(m.isEnabled());
+            t.setAlpha(m.isEnabled() ? 1f : 0.4f);
+            font(t);
+            t.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    dismiss();
+                    menu.performIdentifierAction(m.getItemId(), 0);
+                }
+            });
+            list.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        stage.rows.simple = true;
+        stage.rows.fill(list, null);
+        super.setContentView(stage);
+    }
+
+    private void font(TextView t) {
+        int f = getContext().getResources().getIdentifier("regular", "font", getContext().getPackageName());
+        try {
+            if (f != 0) t.setTypeface(getContext().getResources().getFont(f));
+        } catch (Resources.NotFoundException e) {
+            Log.w(TAG, "no font", e);
+        }
+    }
+
+    private int ink() {
+        return night ? Color.WHITE : Color.BLACK;
+    }
+
+    private int id(String name) {
+        return getContext().getResources().getIdentifier(name, "id", getContext().getPackageName());
+    }
+
+    private static void leave(View v) {
+        if (v != null && v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
+    }
+
+    /** The glass goes back into the button first, and the window closes after it. */
+    @Override public void dismiss() {
+        if (Looper.myLooper() != Looper.getMainLooper() || !started || gone) {
+            if (Looper.myLooper() == Looper.getMainLooper()) finish();
+            else super.dismiss();
+            return;
+        }
+        if (closing) return;
+        Activity a = AnyGlass.activity(getContext());
+        if (a == null || a.isFinishing() || a.isDestroyed() || !root.isAttachedToWindow()) {
+            finish();
+            return;
+        }
+        closing = true;
+        held = false;
+        // The page can be used again while the glass is still on its way.
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        stage.keepRows();
+        stage.letGo();
+        drop.close();
+        kick();
+    }
+
+    private void finish() {
+        if (gone) return;
+        gone = true;
+        closing = true;
+        if (open == this) open = null;
+        if (button != null) button.setAlpha(iconAlpha);
+        if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnPreDrawListener(watch);
+        try {
+            super.dismiss();
+        } catch (IllegalArgumentException e) {
+            Log.w(TAG, "the window went first", e);
+        }
+    }
+
+    // ---- Motion
+
+    private void start() {
+        started = true;
+        picturePage();
+        root.getViewTreeObserver().addOnPreDrawListener(watch);
+        if (button != null) button.setAlpha(0f);
+        drop.open();
+        kick();
+    }
+
+    /** One drawing of the main window. Its views redraw themselves inside it. */
+    private void picturePage() {
+        page.setPosition(0, 0, root.getWidth(), root.getHeight());
+        RecordingCanvas c = page.beginRecording();
+        root.draw(c);
+        page.endRecording();
+        // Drawing here can swallow what the main window still had to redraw.
+        root.invalidate();
+    }
+
+    private void kick() {
+        if (running) return;
+        running = true;
+        last = 0;
+        choreographer.postFrameCallback(this);
+    }
+
+    @Override public void doFrame(long now) {
+        running = false;
+        if (gone) return;
+        float dt = last == 0 ? 1f / 120f : Math.min(1f / 30f, (now - last) / 1e9f);
+        last = now;
+        if (!ValueAnimator.areAnimatorsEnabled()) dt = 10f;
+        boolean on = drop.step(dt);
+        on |= stage.step(dt);
+        stage.invalidate();
+        if (closing && (!on || drop.t > (drop.plain ? 0.42f : 0.6f))) {
+            finish();
+        } else if (on) {
+            running = true;
+            choreographer.postFrameCallback(this);
+        }
+    }
+
+    // ---- Buttons
+
+    /** The … button under the finger shows no ripple. */
+    private static void calm(View from) {
+        View v = under(from, downX, downY);
+        if (v == null) return;
+        Resources r = v.getResources();
+        String name = nameOf(v);
+        for (String s : BUTTONS) if (s.equals(name)) {
+            hush(v);
+            return;
+        }
+        CharSequence words = v.getContentDescription();
+        if (words == null) return;
+        for (String s : BUTTON_WORDS) {
+            int id = r.getIdentifier(s, "string", v.getContext().getPackageName());
+            if (id != 0 && words.toString().contentEquals(r.getString(id))) {
+                hush(v);
+                return;
+            }
+        }
+    }
+
+    private static void hush(View v) {
+        hush(v.getBackground());
+        hush(v.getForeground());
+    }
+
+    private static void hush(Drawable d) {
+        if (d instanceof RippleDrawable) ((RippleDrawable) d.mutate()).setColor(ColorStateList.valueOf(0));
+    }
+
+    /** The innermost thing at [x, y] that can be tapped. */
+    private static View under(View v, float x, float y) {
+        if (v == null || v.getVisibility() != View.VISIBLE || x < 0 || y < 0 || x >= v.getWidth() || y >= v.getHeight()) return null;
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = g.getChildCount() - 1; i >= 0; i--) {
+                View c = g.getChildAt(i);
+                float[] p = {x + g.getScrollX() - c.getLeft(), y + g.getScrollY() - c.getTop()};
+                if (!c.getMatrix().isIdentity()) {
+                    android.graphics.Matrix m = new android.graphics.Matrix();
+                    if (!c.getMatrix().invert(m)) continue;
+                    m.mapPoints(p);
+                }
+                View found = under(c, p[0], p[1]);
+                if (found != null) return found;
+            }
+        }
+        return v.isClickable() && v.isEnabled() ? v : null;
+    }
+
+    // ---- What it looks like
+
+    /** The whole window: the glass, the lit row, and the rows. */
+    private final class Stage extends ViewGroup {
+        final Rows rows;
+        private final ScrollView scroll;
+        private final AnyMaterial.Pane pane = material.new Pane();
+        private final RuntimeShader bend = new RuntimeShader(AnyShaders.ROWS);
+        private final RenderNode list = new RenderNode("menu rows");
+        private final RenderNode bent = new RenderNode("menu rows bent");
+        private final RenderNode ghost = new RenderNode("menu icon");
+        private final AnyMaterial.Light light = new AnyMaterial.Light();
+        private final AnyMaterial.Light dim = new AnyMaterial.Light();
+        private final Outline outline = new Outline();
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF a = new RectF();
+        private final RectF b = new RectF();
+        private final RectF tmp = new RectF();
+        private final int slop;
+        private Picture kept;
+        /** Where this window lies in the main one. */
+        float offX;
+        float offY;
+        private boolean scrolls;
+
+        // The finger
+        private boolean on;
+        private boolean outside;
+        private boolean moved;
+        private boolean scrolled;
+        private float startX;
+        private float startY;
+        private float x;
+        private float y;
+        private float lastY;
+        private float lastX;
+        private long lastAt;
+        private View lit;
+        private final AnySpring glow = new AnySpring(0f);
+        private final AnySpring pullX = new AnySpring(0f);
+        private final AnySpring pullY = new AnySpring(0f);
+        private final AnySpring shown = new AnySpring(0f);
+        private final AnySpring lx = new AnySpring(0f);
+        private final AnySpring ly = new AnySpring(0f);
+        private final AnySpring lw = new AnySpring(0f);
+        private final AnySpring lh = new AnySpring(0f);
+
+        Stage(Context c) {
+            super(c);
+            slop = ViewConfiguration.get(c).getScaledTouchSlop();
+            setWillNotDraw(false);
+            rows = new Rows(c);
+            scroll = new ScrollView(c);
+            GradientDrawable thumb = new GradientDrawable();
+            thumb.setColor(night ? 0xB3FFFFFF : 0x80000000);
+            thumb.setCornerRadius(1.5f * dp);
+            thumb.setSize((int) (3 * dp), (int) (24 * dp));
+            scroll.setVerticalScrollbarThumbDrawable(new InsetDrawable(thumb, 0, (int) (24 * dp), (int) (3 * dp), (int) (24 * dp)));
+            scroll.setScrollBarSize((int) (6 * dp));
+            scroll.setOverScrollMode(OVER_SCROLL_IF_CONTENT_SCROLLS);
+            scroll.addView(rows, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            addView(scroll);
+        }
+
+        // ---- Place
+
+        private Insets bars() {
+            WindowInsets i = root.getRootWindowInsets();
+            return i == null ? Insets.NONE : i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+        }
+
+        @Override protected void onMeasure(int ws, int hs) {
+            int w = MeasureSpec.getSize(ws), h = MeasureSpec.getSize(hs);
+            setMeasuredDimension(w, h);
+            Insets in = bars();
+            int most = (int) (h - in.top - in.bottom - 2 * EDGE * dp);
+            scroll.measure(MeasureSpec.makeMeasureSpec((int) Math.min(WIDTH * dp, w - 2 * EDGE * dp), MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST));
+        }
+
+        @Override protected void onLayout(boolean changed, int l, int t, int r, int bottom) {
+            int[] me = new int[2], it = new int[2];
+            getLocationOnScreen(me);
+            root.getLocationOnScreen(it);
+            offX = me[0] - it[0];
+            offY = me[1] - it[1];
+            int w = scroll.getMeasuredWidth(), h = scroll.getMeasuredHeight();
+            float bx = iconX - offX, by = iconY - offY, half = AnyDrop.BUTTON / 2f * dp, edge = EDGE * dp;
+            Insets in = bars();
+            float x = bx > (r - l) / 2f ? bx + half - w : bx - half;
+            x = Math.max(edge, Math.min(r - l - edge - w, x));
+            float top = in.top + edge / 2f, low = bottom - t - in.bottom - edge;
+            // Down from the button if there is room, else up from it, else wherever it fits.
+            float y = by - half;
+            if (y + h > low) y = by + half - h >= top ? by + half - h : low - h;
+            y = Math.max(top, y);
+            int ix = Math.round(x), iy = Math.round(y);
+            scroll.layout(ix, iy, ix + w, iy + h);
+            scrolls = rows.getMeasuredHeight() > h + 1;
+            drop.place(bx, by, ix, iy, ix + w, iy + h);
+            if (h == 0) return;
+            if (!started) start();
+            else if (!closing) {
+                drop.settle();
+                kick();
+            }
+        }
+
+        // ---- Frames
+
+        boolean step(float dt) {
+            float e = 0.05f * dp;
+            boolean m = glow.step(dt, 0.004f) | shown.step(dt, 0.004f) | pullX.step(dt, e) | pullY.step(dt, e);
+            m |= lx.step(dt, e) | ly.step(dt, e) | lw.step(dt, e) | lh.step(dt, e);
+            if (on) aim();
+            if (scrolled && lit != null) {
+                rows.place(lit, tmp);
+                lx.snap(tmp.centerX());
+                ly.snap(tmp.centerY());
+            }
+            return m || on;
+        }
+
+        /** Where the menu's glass is right now, with the pull of the finger in it. */
+        private void shape() {
+            float w = drop.width(), h = drop.height(), away = Math.signum(drop.my - drop.by);
+            if (!closing) {
+                w += -1.05f * away * pullY.x + 0.15f * Math.abs(pullX.x);
+                h += 0.75f * away * pullY.x - 0.9f * Math.abs(pullX.x);
+            }
+            float cx = drop.x.x + pullX.x, cy = drop.y.x + pullY.x;
+            a.set(cx - w / 2f, cy - h / 2f, cx + w / 2f, cy + h / 2f);
+            float s = drop.buttonSize() / 2f;
+            b.set(drop.buttonX() - s, drop.buttonY() - s, drop.buttonX() + s, drop.buttonY() + s);
+        }
+
+        private boolean still() {
+            return !closing && drop.x.idle() && drop.y.idle() && drop.w.idle() && drop.h.idle() && drop.r.idle()
+                && drop.scale.idle() && drop.rowsY.idle();
+        }
+
+        @Override protected void dispatchDraw(Canvas c) {
+            if (!started || gone || !c.isHardwareAccelerated()) return;
+            shape();
+            float melt = drop.melt(), corner = drop.corner(), shows = drop.glass();
+            boolean still = still(), two = melt > 0.3f * dp;
+            tmp.set(a);
+            if (two) tmp.union(b);
+            tmp.inset(-SHADOW * dp, -SHADOW * dp);
+            int left = (int) Math.floor(Math.max(0f, tmp.left)), top = (int) Math.floor(Math.max(0f, tmp.top));
+            int w = (int) Math.ceil(Math.min(getWidth(), tmp.right)) - left, h = (int) Math.ceil(Math.min(getHeight(), tmp.bottom)) - top;
+            if (w <= 0 || h <= 0) return;
+
+            a.offset(-left, -top);
+            b.offset(-left, -top);
+            light.at(x - left, y - top);
+            light.spot = glow.x * (night ? 0.30f : 0.06f);
+            light.reach = 150f;
+            pane.thick(drop.pageBlur(), drop.tone());
+            pane.record(w, h, left + offX, top + offY, null, null, 0f);
+            pane.set(a, corner, two ? b : null, melt, null, 0f, light, light, shows);
+
+            float seen = drop.rowsShown() * shows;
+            boolean bends = !still && seen > 0f;
+            if (bends) {
+                bend.setFloatUniform("ra", a.left, a.top, a.right, a.bottom);
+                bend.setFloatUniform("rb", b.left, b.top, b.right, b.bottom);
+                bend.setFloatUniform("rad", corner);
+                bend.setFloatUniform("k", two ? melt : 0f);
+                bend.setFloatUniform("power", drop.bend());
+                bend.setFloatUniform("vis", seen);
+            }
+
+            c.save();
+            c.translate(left, top);
+            c.drawRenderNode(pane.node);
+            if (seen > 0f) {
+                writeRows();
+                float sx = still ? a.width() / drop.mw : drop.rowsScale(), sy = still ? a.height() / drop.mh : sx;
+                float mx = a.centerX(), my = still ? a.centerY() : drop.rowsAt() + pullY.x - top;
+                bent.setPosition(0, 0, w, h);
+                RecordingCanvas r = bent.beginRecording();
+                r.translate(mx, my);
+                r.scale(sx, sy);
+                r.translate(-drop.mx, -drop.my);
+                r.drawRenderNode(list);
+                bent.endRecording();
+                if (bends) {
+                    RenderEffect e = RenderEffect.createRuntimeShaderEffect(bend, "content");
+                    float s = drop.rowsBlur();
+                    bent.setRenderEffect(s > 0.25f ? RenderEffect.createChainEffect(e, AnyMaterial.blur(s * dp)) : e);
+                } else {
+                    bent.setRenderEffect(null);
+                    outline.setRoundRect(Math.round(a.left), Math.round(a.top), Math.round(a.right), Math.round(a.bottom), corner);
+                    outline.setAlpha(1f);
+                    bent.setOutline(outline);
+                }
+                bent.setClipToOutline(!bends);
+                c.drawRenderNode(bent);
+            }
+            c.restore();
+            drawIcon(c);
+        }
+
+        private void writeRows() {
+            list.setPosition(0, 0, getWidth(), getHeight());
+            RecordingCanvas r = list.beginRecording();
+            if (shown.x > 0.004f) {
+                paint.setColor(night ? Color.WHITE : Color.BLACK);
+                paint.setAlpha((int) (255 * Math.min(1f, shown.x) * (night ? 0.106f + 0.08f * glow.x : 0.07f + 0.03f * glow.x)));
+                float hw = lw.x / 2f, hh = lh.x / 2f, round = Math.min(21f * dp, hh);
+                r.drawRoundRect(lx.x - hw, ly.x - hh, lx.x + hw, ly.x + hh, round, round, paint);
+            }
+            if (kept != null) r.drawPicture(kept);
+            else super.dispatchDraw(r);
+            list.endRecording();
+        }
+
+        /** The app empties the list as soon as its sheet closes, so the last look of it is kept. */
+        void keepRows() {
+            Picture p = new Picture();
+            Canvas c = p.beginRecording(getWidth(), getHeight());
+            try {
+                super.dispatchDraw(c);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "the rows can't be kept", e);
+            }
+            p.endRecording();
+            kept = p;
+        }
+
+        /** The button's icon goes under in the glass and comes back out of it. */
+        private void drawIcon(Canvas c) {
+            float seen = drop.iconShown() * iconAlpha;
+            if (icon == null || seen <= 0f) return;
+            int m = (int) (12 * dp), w = icon.getWidth(), h = icon.getHeight();
+            ghost.setPosition(0, 0, w + 2 * m, h + 2 * m);
+            RecordingCanvas r = ghost.beginRecording();
+            r.translate(m, m);
+            r.drawPicture(icon);
+            ghost.endRecording();
+            float s = drop.iconBlur();
+            ghost.setRenderEffect(s > 0.25f ? AnyMaterial.blur(s * dp) : null);
+            ghost.setAlpha(seen);
+            c.save();
+            c.translate(drop.buttonX() - drop.bx, drop.buttonY() - drop.by);
+            int[] at = new int[2];
+            button.getLocationInWindow(at);
+            c.translate(at[0] - offX - m, at[1] - offY - m);
+            c.drawRenderNode(ghost);
+            c.restore();
+        }
+
+        // ---- Fingers
+
+        @Override public boolean dispatchTouchEvent(MotionEvent e) {
+            if (closing || !started) return true;
+            if (scrolls && !outside) super.dispatchTouchEvent(e);
+            follow(e.getActionMasked(), e.getX(), e.getY(), false);
+            return true;
+        }
+
+        /** [passed] marks the finger that opened the menu. It may rest where it is without choosing anything. */
+        void follow(int action, float px, float py, boolean passed) {
+            long now = SystemClock.uptimeMillis();
+            if (action == MotionEvent.ACTION_DOWN || passed && !on && action == MotionEvent.ACTION_MOVE) {
+                outside = !passed && !near(px, py, 8f * dp);
+                if (outside) {
+                    cancel();
+                    return;
+                }
+                on = true;
+                moved = !passed;
+                scrolled = false;
+                startX = lastX = px;
+                startY = lastY = py;
+                lastAt = now;
+                x = px;
+                y = py;
+                if (moved) light(rows.at(px, py), false);
+                glow.go(1f, 26f, 1f, 0f);
+                kick();
+                return;
+            }
+            if (!on) return;
+            x = px;
+            y = py;
+            if (!moved && Math.hypot(px - startX, py - startY) > slop) moved = true;
+            if (action == MotionEvent.ACTION_MOVE) {
+                if (scrolls && Math.abs(py - startY) > slop) scrolled = true;
+                if (moved && !scrolled) light(rows.at(px, py), true);
+                kick();
+                return;
+            }
+            View chosen = action == MotionEvent.ACTION_UP && moved && !scrolled ? lit : null;
+            letGo();
+            if (chosen != null) choose(chosen);
+            else light(null, false);
+            kick();
+        }
+
+        private boolean near(float px, float py, float by) {
+            shape();
+            return px > a.left - by && px < a.right + by && py > a.top - by && py < a.bottom + by;
+        }
+
+        void letGo() {
+            on = false;
+            glow.go(0f, 12f, 1f, 0f);
+            pullX.go(0f, 15f, 0.55f, 0f);
+            pullY.go(0f, 15f, 0.55f, 0f);
+        }
+
+        private void choose(View row) {
+            View v = tappable(row);
+            if (v != null) v.performClick();
+            if (!closing) light(null, false);
+        }
+
+        /** The glass leans the way the finger moves, and follows it a little when it leaves the menu. */
+        private void aim() {
+            long now = SystemClock.uptimeMillis();
+            float dt = Math.max(0.004f, (now - lastAt) / 1000f);
+            float vx = (x - lastX) / dt, vy = (y - lastY) / dt, k = Math.min(1f, dt / 0.06f);
+            lastX += (x - lastX) * k;
+            lastY += (y - lastY) * k;
+            lastAt = now;
+            float outX = x - Math.max(drop.mx - drop.mw / 2f, Math.min(drop.mx + drop.mw / 2f, x));
+            float outY = y - Math.max(drop.my - drop.mh / 2f, Math.min(drop.my + drop.mh / 2f, y));
+            float toX = lean(outX), toY = lean(outY);
+            if (!scrolls && moved) toY += Math.max(-8f * dp, Math.min(8f * dp, vy * 0.0065f));
+            pullX.go(toX, 16f, 0.8f, 0f);
+            pullY.go(toY, 16f, 0.8f, 0f);
+        }
+
+        private float lean(float out) {
+            return Math.signum(out) * 24f * dp * (1f - (float) Math.exp(-Math.abs(out) / (160f * dp)));
+        }
+
+        private void light(View row, boolean sliding) {
+            if (row == lit) return;
+            View was = lit;
+            lit = row;
+            if (row == null) {
+                shown.go(0f, 20f, 1f, 0f);
+                return;
+            }
+            rows.place(row, tmp);
+            if (was == null && shown.x < 0.05f) {
+                lx.snap(tmp.centerX());
+                ly.snap(tmp.centerY());
+                lw.snap(tmp.width());
+                lh.snap(tmp.height());
+            } else {
+                lx.go(tmp.centerX(), 30f, 0.82f, 0f);
+                ly.go(tmp.centerY(), 30f, 0.82f, 0f);
+                lw.go(tmp.width(), 30f, 0.9f, 0f);
+                lh.go(tmp.height(), 30f, 0.9f, 0f);
+            }
+            shown.go(1f, 40f, 1f, 0f);
+            if (sliding) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+        }
+    }
+
+    private static View tappable(View v) {
+        if (v.hasOnClickListeners()) return v;
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View found = tappable(g.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    /** One option: a row, or one of the icons on top. */
+    private static final class Item {
+        final View v;
+        final String name;
+        boolean top;
+        int group;
+        int order;
+        int left;
+        int y;
+        int width;
+        int height;
+
+        Item(View v, String name) {
+            this.v = v;
+            this.name = name;
+        }
+    }
+
+    /**
+     * The app's options in the order and the look of iOS. The app's list keeps its rows where it put them, and only
+     * their translation moves them, or the list would lose track of its own rows.
+     */
+    private final class Rows extends ViewGroup implements ViewGroup.OnHierarchyChangeListener {
+        private ViewGroup list;
+        /** The list is one of ours, for the menu at the top of a tab, and lies as it should. */
+        boolean simple;
+        /** The colour the app paints an option that is on. */
+        private final Map<View, Integer> paints = new HashMap<>();
+        private final List<View> own = new ArrayList<>();
+        private final List<Item> items = new ArrayList<>();
+        private final List<Integer> lines = new ArrayList<>();
+        private View header;
+        private View album;
+        private final Paint line = new Paint();
+
+        Rows(Context c) {
+            super(c);
+            line.setColor(night ? 0x1CFFFFFF : 0x1A000000);
+            setMotionEventSplittingEnabled(false);
+        }
+
+        void fill(ViewGroup list, ViewGroup buttons) {
+            this.list = list;
+            list.setBackground(null);
+            list.setVisibility(VISIBLE);
+            list.setOverScrollMode(OVER_SCROLL_NEVER);
+            list.setNestedScrollingEnabled(false);
+            list.setPadding(0, 0, 0, 0);
+            addView(list, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+            // The two options the app keeps at the bottom of its sheet join the others.
+            while (buttons != null && buttons.getChildCount() > 0) {
+                View v = buttons.getChildAt(0);
+                buttons.removeViewAt(0);
+                own.add(v);
+                addView(v, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+                if (v.getBackground() instanceof ColorDrawable) paints.put(v, ((ColorDrawable) v.getBackground()).getColor());
+                bare(v);
+            }
+            for (int i = 0; i < list.getChildCount(); i++) bare(list.getChildAt(i));
+            list.setOnHierarchyChangeListener(this);
+        }
+
+        private int px(float v) {
+            return Math.round(v * dp);
+        }
+
+        /** No background, so no ripple either. */
+        private void bare(View v) {
+            v.setBackground(null);
+            v.setForeground(null);
+        }
+
+        @Override public void onChildViewAdded(View parent, View row) {
+            bare(row);
+        }
+
+        @Override public void onChildViewRemoved(View parent, View row) {
+            if (row == header) header = null;
+        }
+
+        // ---- Which option is which
+
+        /** The app's names for its options: first those of the list, then those of the two buttons. */
+        private List<List<String>> named() {
+            List<List<String>> out = new ArrayList<>();
+            if (sheet == null) return out;
+            try {
+                Object source = null;
+                for (Class<?> c = sheet.getClass(); c != null && source == null; c = c.getSuperclass())
+                    for (Field f : c.getDeclaredFields()) {
+                        if (Modifier.isStatic(f.getModifiers()) || !f.getType().getName().endsWith("ActionSheetDialogViewModel")) continue;
+                        f.setAccessible(true);
+                        Object model = f.get(sheet);
+                        source = model == null ? null : model.getClass().getMethod("getDataSource").invoke(model);
+                    }
+                for (Class<?> c = source == null ? null : source.getClass(); c != null; c = c.getSuperclass())
+                    for (Field f : c.getDeclaredFields()) {
+                        if (Modifier.isStatic(f.getModifiers()) || !List.class.isAssignableFrom(f.getType())) continue;
+                        f.setAccessible(true);
+                        List<?> l = (List<?>) f.get(source);
+                        List<String> names = new ArrayList<>();
+                        if (l != null) for (Object o : l) names.add(o instanceof Enum ? ((Enum<?>) o).name() : "");
+                        out.add(names);
+                    }
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                Log.w(TAG, "the options go by their words", e);
+            }
+            return out;
+        }
+
+        /** Without the app's own names, the words of an option have to do. */
+        private String byWords(View v) {
+            TextView t = title(v);
+            if (t == null) return "";
+            String words = t.getText().toString();
+            for (String[][] all : new String[][][]{TOP, GROUPS})
+                for (String[] some : all)
+                    for (String s : some) {
+                        String r = string(s.toLowerCase(Locale.ROOT));
+                        if (r != null && r.equals(words)) return s;
+                    }
+            return "";
+        }
+
+        private String string(String name) {
+            int id = getResources().getIdentifier(name, "string", getContext().getPackageName());
+            return id == 0 ? null : getResources().getString(id);
+        }
+
+        private boolean fits(String pattern, String name) {
+            return pattern.endsWith("*") ? name.startsWith(pattern.substring(0, pattern.length() - 1)) : pattern.equals(name);
+        }
+
+        private void sort() {
+            items.clear();
+            header = null;
+            List<View> rows = new ArrayList<>();
+            for (int i = 0; i < list.getChildCount(); i++) {
+                View v = list.getChildAt(i);
+                if (v.findViewById(id("artwork_area")) != null) header = v;
+                else if (v.getVisibility() == VISIBLE) rows.add(v);
+            }
+            Collections.sort(rows, new Comparator<View>() {
+                @Override public int compare(View a, View b) {
+                    return a.getTop() - b.getTop();
+                }
+            });
+            List<String> names = null, buttons = null;
+            for (List<String> l : named()) {
+                if (names == null && l.size() == rows.size() && !l.isEmpty()) names = l;
+                else if (buttons == null && l.size() == own.size()) buttons = l;
+            }
+            for (int i = 0; i < rows.size(); i++) items.add(new Item(rows.get(i), names != null ? names.get(i) : byWords(rows.get(i))));
+            for (int i = 0; i < own.size(); i++) items.add(new Item(own.get(i), buttons != null ? buttons.get(i) : byWords(own.get(i))));
+            if (header != null && sheet != null) wayToAlbum();
+            if (album != null) items.add(new Item(album, ALBUM));
+
+            List<Item> top = new ArrayList<>();
+            for (String[] some : TOP) {
+                Item best = null;
+                for (String s : some) for (Item i : items) if (best == null && s.equals(i.name)) best = i;
+                if (best != null) top.add(best);
+            }
+            if (top.size() > 1) for (Item i : top) i.top = true;
+
+            int group = 0, order = -1;
+            for (Item i : items) {
+                boolean known = false;
+                for (int g = 0; g < GROUPS.length && !known; g++)
+                    for (int o = 0; o < GROUPS[g].length && !known; o++)
+                        if (fits(GROUPS[g][o], i.name)) {
+                            known = true;
+                            group = g;
+                            order = o;
+                        }
+                i.group = group;
+                i.order = order;
+            }
+            final List<Item> as = new ArrayList<>(items);
+            Collections.sort(items, new Comparator<Item>() {
+                @Override public int compare(Item a, Item b) {
+                    if (a.top != b.top) return a.top ? -1 : 1;
+                    if (a.top) return slot(a.name) - slot(b.name);
+                    if (a.group != b.group) return a.group - b.group;
+                    if (a.order != b.order) return a.order - b.order;
+                    return as.indexOf(a) - as.indexOf(b);
+                }
+            });
+        }
+
+        private int slot(String name) {
+            for (int i = 0; i < TOP.length; i++) for (String s : TOP[i]) if (s.equals(name)) return i;
+            return TOP.length;
+        }
+
+        /** The app's sheet starts with the song, and a tap on it opens the album. iOS has a row for that. */
+        private void wayToAlbum() {
+            View arrow = header.findViewById(id("chevron"));
+            if (album != null || tappable(header) == null || arrow == null || arrow.getVisibility() != VISIBLE) return;
+            Bundle a = sheet.getArguments();
+            Object item = a == null ? null : a.getSerializable("item");
+            int kind = item instanceof CollectionItemView ? ((CollectionItemView) item).getContentType() : 0;
+            // At the top of an album's or a playlist's own page this would lead to where you are.
+            if (kind != 1 && inBar(button)) return;
+            String words = string(kind == 1 || kind == 3 ? "player_go_to_album" : kind == 4 ? "player_go_to_playlist" : "");
+            if (words == null) words = said(0);
+            if (words.isEmpty()) return;
+            int icon = getResources().getIdentifier("library_menu_item_filter_album", "drawable", getContext().getPackageName());
+            album = line(words, kind == 1 ? said(2) : "", icon == 0 ? null : getContext().getDrawable(icon));
+            album.setOnClickListener(new OnClickListener() {
+                @Override public void onClick(View v) {
+                    View h = header == null ? null : tappable(header);
+                    if (h != null) h.performClick();
+                }
+            });
+            addView(album, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+        }
+
+        /** The title, the artist or the album that the app's sheet starts with. */
+        private String said(int which) {
+            View area = header == null ? null : header.findViewById(id("text_area"));
+            if (!(area instanceof ViewGroup) || ((ViewGroup) area).getChildCount() <= which) return "";
+            View v = ((ViewGroup) area).getChildAt(which);
+            return v instanceof TextView && v.getVisibility() == VISIBLE ? ((TextView) v).getText().toString() : "";
+        }
+
+        /** A row of our own, built like the app's. */
+        private View line(String words, String below, Drawable icon) {
+            LinearLayout row = new LinearLayout(getContext()), column = new LinearLayout(getContext());
+            column.setOrientation(LinearLayout.VERTICAL);
+            ImageView i = new ImageView(getContext());
+            i.setImageDrawable(icon);
+            i.setColorFilter(ink());
+            row.addView(i, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
+            TextView t = new TextView(getContext()), u = new TextView(getContext());
+            t.setText(words);
+            t.setTextColor(ink());
+            font(t);
+            font(u);
+            column.addView(t);
+            column.addView(u);
+            u.setText(below);
+            row.addView(column, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+            return row;
+        }
+
+        // ---- Clothes
+
+        private TextView title(View v) {
+            TextView t = v.findViewById(id("list_title"));
+            return t != null ? t : text(v);
+        }
+
+        private TextView text(View v) {
+            if (v instanceof TextView) return (TextView) v;
+            if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+                TextView t = text(((ViewGroup) v).getChildAt(i));
+                if (t != null) return t;
+            }
+            return null;
+        }
+
+        private void dress(Item i) {
+            if (!(i.v instanceof LinearLayout) || i.v.getTag() instanceof Item && same((Item) i.v.getTag(), i)) return;
+            int on = paints.containsKey(i.v) ? paints.get(i.v) : 0;
+            LinearLayout row = (LinearLayout) i.v;
+            TextView title = title(row);
+            boolean red = Arrays.asList(RED).contains(i.name);
+            int color = red ? night ? 0xFFFF6B66 : 0xFFFF383C : Color.alpha(on) != 0 ? on : ink();
+            row.setOrientation(i.top ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+            row.setGravity(i.top ? Gravity.CENTER_HORIZONTAL : Gravity.CENTER_VERTICAL);
+            row.setMinimumHeight(i.top ? 0 : px(ROW));
+            row.setPadding(i.top ? 0 : px(19), i.top ? px(14) : 0, i.top ? 0 : px(20), i.top ? px(8) : 0);
+            for (int j = 0; j < row.getChildCount(); j++) {
+                View v = row.getChildAt(j);
+                LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) v.getLayoutParams();
+                boolean words = v == title || title != null && v == title.getParent();
+                if (j == 0) {
+                    p.width = p.height = px(28);
+                    p.setMargins(0, 0, 0, 0);
+                    p.setMarginEnd(i.top ? 0 : px(15));
+                    if (v instanceof ImageView) ((ImageView) v).setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                    if (v instanceof TintableImageView) ((TintableImageView) v).setTintColor(color);
+                } else if (words) {
+                    p.width = i.top ? px(76) : 0;
+                    p.weight = i.top ? 0f : 1f;
+                    p.setMargins(0, i.top ? px(2) : px(11), 0, i.top ? 0 : px(11));
+                    p.setMarginEnd(0);
+                } else {
+                    p.topMargin = p.bottomMargin = 0;
+                }
+                p.gravity = i.top ? Gravity.CENTER_HORIZONTAL : Gravity.CENTER_VERTICAL;
+                v.setLayoutParams(p);
+            }
+            if (title != null) {
+                title.setTextSize(TypedValue.COMPLEX_UNIT_SP, i.top ? 12.5f : 17f);
+                title.setTextColor(color);
+                title.setGravity(i.top ? Gravity.CENTER_HORIZONTAL : Gravity.START);
+                title.setMaxLines(3);
+                title.setIncludeFontPadding(false);
+                if (i.top) title.setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL);
+            }
+            i.v.setTag(i);
+        }
+
+        private boolean same(Item a, Item b) {
+            return a.top == b.top && a.name.equals(b.name);
+        }
+
+        /** Words the app doesn't have this way. It writes its own again whenever it fills a row anew. */
+        private void word(Item i) {
+            TextView title = title(i.v);
+            if (title == null) return;
+            if (i.top) for (String[] s : SHORT) if (fits(s[0], i.name)) say(title, string(s[1]));
+            if (!i.name.equals("SHOW_ARTIST") && !i.name.equals(ALBUM)) return;
+            if (i.name.equals("SHOW_ARTIST")) say(title, string("player_go_to_artist"));
+            // Several artists fold out below the row, so there is no one name to show.
+            View fold = i.v.findViewById(id("list_chevron_icon"));
+            boolean one = fold == null || fold.getVisibility() != VISIBLE;
+            TextView below = null;
+            if (title.getParent() instanceof ViewGroup && ((ViewGroup) title.getParent()).getChildCount() > 1) {
+                View v = ((ViewGroup) title.getParent()).getChildAt(1);
+                below = v instanceof TextView ? (TextView) v : null;
+            }
+            if (below == null) return;
+            if (i.name.equals("SHOW_ARTIST")) say(below, one ? said(1) : "");
+            below.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+            below.setTextColor(night ? 0x80FFFFFF : 0x80000000);
+            below.setMaxLines(2);
+            int seen = below.length() == 0 ? GONE : VISIBLE;
+            if (below.getVisibility() != seen) below.setVisibility(seen);
+        }
+
+        private void say(TextView t, String words) {
+            if (words != null && !words.contentEquals(t.getText())) t.setText(words);
+        }
+
+        // ---- Place
+
+        @Override protected void onMeasure(int ws, int hs) {
+            int w = MeasureSpec.getSize(ws), wide = MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY);
+            int free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+            list.measure(wide, free);
+            if (simple) {
+                setMeasuredDimension(w, list.getMeasuredHeight() + px(10));
+                return;
+            }
+            sort();
+            for (Item i : items) {
+                dress(i);
+                word(i);
+            }
+            list.measure(wide, free);
+            int cells = 0, high = 0;
+            for (Item i : items) if (i.top) cells++;
+            lines.clear();
+            int y = 0, n = 0, group = -1;
+            for (Item i : items) {
+                if (i.v.getParent() != list) i.v.measure(wide, free);
+                i.height = i.v.getMeasuredHeight();
+                if (i.top) {
+                    i.width = (w - px(12)) / cells;
+                    i.left = px(6) + n++ * i.width;
+                    i.y = 0;
+                    high = Math.max(high, i.height);
+                    y = high;
+                    continue;
+                }
+                if (group < 0 && y == 0) y = px(5);
+                if (group != i.group && y > px(5)) {
+                    lines.add(y + px(9.5f));
+                    y += px(19);
+                }
+                group = i.group;
+                i.left = 0;
+                i.width = w;
+                i.y = y;
+                y += i.height;
+            }
+            for (Item i : items) if (i.top) i.height = high;
+            setMeasuredDimension(w, y + px(5));
+        }
+
+        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            if (simple) {
+                list.layout(0, px(5), r - l, px(5) + list.getMeasuredHeight());
+                return;
+            }
+            list.layout(0, 0, r - l, list.getMeasuredHeight());
+            for (Item i : items) {
+                if (i.v.getParent() != list) i.v.layout(0, 0, r - l, i.v.getMeasuredHeight());
+                // An icon on top is as wide as a row, with everything in its middle.
+                i.v.setTranslationX(i.left + (i.width - (r - l)) / 2f);
+                i.v.setTranslationY(i.y - i.v.getTop());
+            }
+            if (header != null) header.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        }
+
+        // ---- Drawing
+
+        /** Only the options are drawn, not what the app's list puts around them. */
+        @Override protected void dispatchDraw(Canvas c) {
+            if (simple) {
+                super.dispatchDraw(c);
+                return;
+            }
+            long now = getDrawingTime();
+            for (Item i : items) drawChild(c, i.v, now);
+            float thin = Math.max(1f, Math.round(0.5f * dp));
+            for (int y : lines) c.drawRect(px(22), y, getWidth() - px(22), y + thin, line);
+        }
+
+        // ---- Fingers
+
+        /** Touches are for the stage. These two only let a long menu scroll. */
+        @Override public boolean onInterceptTouchEvent(MotionEvent e) {
+            return true;
+        }
+
+        @Override public boolean onTouchEvent(MotionEvent e) {
+            return true;
+        }
+
+        /** The option at a point of the window. */
+        View at(float px, float py) {
+            View s = stage.scroll;
+            if (px < s.getLeft() || px > s.getRight() || py < s.getTop() || py > s.getBottom()) return null;
+            float x = px - s.getLeft(), y = py - s.getTop() + s.getScrollY();
+            if (simple) {
+                for (int i = 0; i < list.getChildCount(); i++) {
+                    View v = list.getChildAt(i);
+                    float top = list.getTop() + v.getTop();
+                    if (y >= top && y < top + v.getHeight()) return usable(v) ? v : null;
+                }
+                return null;
+            }
+            for (Item i : items)
+                if (x >= i.left && x < i.left + i.width && y >= i.y && y < i.y + i.height) return usable(i.v) ? i.v : null;
+            return null;
+        }
+
+        private boolean usable(View v) {
+            if (v.getVisibility() != VISIBLE || !v.isEnabled()) return false;
+            View t = tappable(v);
+            return t != null && t.isEnabled();
+        }
+
+        /** Where the light of an option lies, in the window. */
+        void place(View row, RectF out) {
+            float x = stage.scroll.getLeft(), y = stage.scroll.getTop() - stage.scroll.getScrollY();
+            if (simple) {
+                y += list.getTop() + row.getTop();
+                out.set(x + px(8), y + px(3), x + getWidth() - px(8), y + row.getHeight() - px(3));
+                return;
+            }
+            for (Item i : items) if (i.v == row) {
+                out.set(x + i.left, y + i.y, x + i.left + i.width, y + i.y + i.height);
+                if (i.top) out.inset(px(4), px(6));
+                else out.inset(px(8), px(3));
+            }
+        }
+    }
+}
