@@ -1,0 +1,20 @@
+# Apple's app and what comes out of it
+input/
+output/
+*.apk
+*.apkm
+*.apks
+*.xapk
+*.dex
+
+# Signing key
+key/
+*.jks
+*.keystore
+password.txt
+
+# Downloaded tools
+.tools/
+
+__pycache__/
+.DS_Store

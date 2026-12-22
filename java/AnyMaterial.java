@@ -1,0 +1,158 @@
+
+import android.graphics.RecordingCanvas;
+import android.graphics.RectF;
+import android.graphics.RenderEffect;
+import android.graphics.RenderNode;
+import android.graphics.RuntimeShader;
+import android.graphics.Shader;
+import android.graphics.Canvas;
+
+/** The glass itself. The page is already on the GPU as one node, and every pane draws that node through a shader. */
+final class AnyMaterial {
+    /** How much of the light and the dark look a page gets, from 0 to 1. */
+    float dark;
+    final float dp;
+    private final RenderNode page;
+    final Soft soft;
+    int backdrop;
+
+    AnyMaterial(RenderNode page, float dp) {
+        this.page = page;
+        this.dp = dp;
+        soft = new Soft();
+    }
+
+    /** How much of the page is seen only as a wide blur. White text on a black page needs more of it. */
+    float haze() {
+        return mix(0.53f, 0.70f, dark);
+    }
+
+    static RenderEffect blur(float sigma) {
+        float r = Math.max(0.01f, (sigma - 0.5f) / 0.57735f);
+        return RenderEffect.createBlurEffect(r, r, Shader.TileMode.CLAMP);
+    }
+
+    /** The page under a wide blur. One layer serves every pane that looks at the same part of it. */
+    final class Soft {
+        final RenderNode node = new RenderNode("glass soft");
+        private int top = Integer.MIN_VALUE;
+        private int height;
+        private int width;
+
+        Soft() {
+            node.setRenderEffect(blur(15f * AnyMaterial.this.dp));
+        }
+
+        /** [over] lies on the page and is blurred with it. */
+        void record(int width, int top, int height, RenderNode over) {
+            if (over == null && this.top == top && this.height == height && this.width == width && node.hasDisplayList()) return;
+            this.top = top;
+            this.height = height;
+            this.width = width;
+            node.setPosition(0, 0, width, height);
+            RecordingCanvas c = node.beginRecording();
+            c.drawColor(backdrop);
+            c.translate(0f, -top);
+            c.drawRenderNode(page);
+            if (over != null) c.drawRenderNode(over);
+            node.endRecording();
+        }
+    }
+
+    /** Light under a finger: [all] over the whole shape and [spot] more at [x, y], fading over [reach] dp. */
+    static final class Light {
+        float x;
+        float y;
+        float spot;
+        float all;
+        float reach = 70f;
+
+        Light at(float x, float y) {
+            this.x = x;
+            this.y = y;
+            return this;
+        }
+
+        /** What iOS does with a button that is held. */
+        Light pressed(float amount) {
+            amount = Math.max(0f, amount);
+            spot = 0.49f * amount;
+            all = 0.26f * amount;
+            reach = 70f;
+            return this;
+        }
+    }
+
+    void stale() {
+        soft.top = Integer.MIN_VALUE;
+    }
+
+    /** Draws what is behind the glass into [c], whose origin is at [left, top] of the page. */
+    void behind(Canvas c, float left, float top, Soft wide, RenderNode over, float amount) {
+        c.save();
+        c.drawColor(backdrop);
+        c.translate(-left, -top);
+        c.drawRenderNode(page);
+        if (over != null) c.drawRenderNode(over);
+        if (wide != null) {
+            c.translate(0f, wide.top);
+            wide.node.setAlpha(amount);
+            c.drawRenderNode(wide.node);
+        }
+        c.restore();
+    }
+
+    final class Pane {
+        final RenderNode node = new RenderNode("glass pane");
+        final RuntimeShader shader = new RuntimeShader(AnyShaders.GLASS);
+        private final RenderEffect fine = blur(0.8f * dp);
+
+        /** [a] and [b] are the shapes and [pill] the selected tab, all in the pane's own pixels. */
+        void set(RectF a, float radius, RectF b, float merge, RectF pill, float pillAlpha, Light la, Light lb, float alpha) {
+            float k = dark;
+            shader.setFloatUniform("ra", a.left, a.top, a.right, a.bottom);
+            RectF s = b == null ? a : b;
+            shader.setFloatUniform("rb", s.left, s.top, s.right, s.bottom);
+            RectF p = pill == null ? a : pill;
+            shader.setFloatUniform("pill", p.left, p.top, p.right, p.bottom);
+            shader.setFloatUniform("rad", radius);
+            shader.setFloatUniform("k", b == null ? 0f : merge);
+            shader.setFloatUniform("u", dp);
+            shader.setFloatUniform("mixl", mix(0.58f, 0.62f, k), mix(1.2f, 0.95f, k));
+            shader.setFloatUniform("lift", mix(108f, 43f, k) / 255f);
+            shader.setFloatUniform("edge", mix(0.26f, 0.20f, k), mix(0.40f, 0.45f, k), mix(0.035f, 0.05f, k), 0f);
+            shader.setFloatUniform("shade", pillAlpha * mix(0.045f, 0.42f, k), pillAlpha * mix(0.28f, 0f, k));
+            shader.setFloatUniform("glow", la.x, la.y, lb.x, lb.y);
+            shader.setFloatUniform("glowA", la.spot, la.all, la.reach * dp);
+            shader.setFloatUniform("glowB", lb.spot, lb.all, lb.reach * dp);
+            shader.setFloatUniform("vis", alpha);
+            node.setRenderEffect(RenderEffect.createChainEffect(RenderEffect.createRuntimeShaderEffect(shader, "content"), fine));
+        }
+
+        void record(int width, int height, float left, float top, Soft wide, RenderNode over, float amount) {
+            node.setPosition(0, 0, width, height);
+            RecordingCanvas c = node.beginRecording();
+            behind(c, left, top, wide, over, amount);
+            node.endRecording();
+        }
+    }
+
+    final class Lens {
+        final RenderNode node = new RenderNode("glass lens");
+        final RuntimeShader shader = new RuntimeShader(AnyShaders.LENS);
+
+        void set(RectF a, float strength, float alpha) {
+            float k = dark;
+            shader.setFloatUniform("ra", a.left, a.top, a.right, a.bottom);
+            shader.setFloatUniform("u", dp);
+            shader.setFloatUniform("power", 0.40f, 0.85f * strength);
+            shader.setFloatUniform("edge", mix(0.14f, 0.10f, k) * strength, 0.55f * strength, mix(0.10f, 0.18f, k) * strength, 0.5f * strength);
+            shader.setFloatUniform("vis", alpha);
+            node.setRenderEffect(RenderEffect.createRuntimeShaderEffect(shader, "content"));
+        }
+    }
+
+    static float mix(float a, float b, float t) {
+        return a + (b - a) * t;
+    }
+}
