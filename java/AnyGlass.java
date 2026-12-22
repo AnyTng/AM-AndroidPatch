@@ -160,6 +160,8 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
     private int appPeek = -1;
     private int ownPeek = -1;
     private boolean placing;
+    /** How far the sheet still lies from where it is about to rest. */
+    private int late;
 
     // Page dragging
     private boolean dragging;
@@ -305,6 +307,7 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
         findMini();
         readLook();
         keepPeek();
+        holdMini();
         if (open > 0f) lyrics.sync(sheet);
         if (small && pullingDown) {
             View v = scroller.get();
@@ -545,6 +548,9 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
         title = (TextView) look(c, "mini_player_title");
         artist = (TextView) look(c, "mini_player_artist");
         c.setBackground(null);
+        // Android's dark ripple looks like a stain on the glass.
+        if (play != null) play.setBackground(null);
+        if (next != null) next.setBackground(null);
         soften(title);
         soften(artist);
         touch.on(c);
@@ -581,6 +587,19 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
             ownPeek = want;
             b.setPeekHeight(want, false);
         }
+    }
+
+    /**
+     * The app sets its own resting height again with every play and pause, and the sheet follows a frame late both
+     * ways. What the mini player shows makes up for it before the frame is drawn, so it stays in its glass.
+     */
+    private void holdMini() {
+        BottomSheetBehavior<View> b = behavior();
+        if (b == null || content == null) return;
+        int l = b.state == 4 && !flying ? sheet.getTop() - b.collapsedOffset : 0;
+        if (l == late) return;
+        late = l;
+        place();
     }
 
     /** How far down the mini player goes when the bar shrinks. */
@@ -653,7 +672,7 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
             int l = Math.round(in);
             int w = Math.round(width - 2 * in);
             int h = Math.round(SMALL * dp);
-            int t = Math.round(drop() * miniY.x) - (appPeek - b.peekHeight);
+            int t = Math.round(drop() * miniY.x) - (appPeek - b.peekHeight) - late;
             if (c.getWidth() != w || c.getHeight() != h || c.isLayoutRequested()) {
                 c.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
             }
