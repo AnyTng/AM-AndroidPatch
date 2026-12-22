@@ -137,7 +137,7 @@
 .end method
 
 .method private static lead(Ljava/util/List;Landroid/view/View;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Z)V
-    .registers 8
+    .registers 9
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -158,32 +158,32 @@
 
     invoke-virtual {p1}, Landroid/view/View;->getContext()Landroid/content/Context;
 
-    move-result-object p1
+    move-result-object v1
 
-    invoke-virtual {p1}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+    invoke-virtual {v1}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
-    move-result-object p1
+    move-result-object v1
 
-    const-string v1, "string"
+    const-string v2, "string"
 
-    invoke-virtual {v0, p3, v1, p1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+    invoke-virtual {v0, p3, v2, v1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result p3
 
-    const-string v1, "id"
+    const-string v2, "id"
 
-    invoke-virtual {v0, p4, v1, p1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+    invoke-virtual {v0, p4, v2, v1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
 
-    move-result p1
+    move-result v1
 
-    if-eqz p3, :cond_31
+    if-eqz p3, :cond_4b
 
-    if-nez p1, :cond_1d
+    if-nez v1, :cond_1d
 
-    goto :goto_31
+    goto :goto_4b
 
     :cond_1d
-    new-instance p4, LAnyMenu$Choice;
+    new-instance v2, LAnyMenu$Choice;
 
     invoke-virtual {v0, p3}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
 
@@ -191,18 +191,44 @@
 
     new-instance v0, LAnyChoices$3;
 
-    invoke-direct {v0, p2, p1}, LAnyChoices$3;-><init>(Landroid/content/Context;I)V
+    invoke-direct {v0, p2, v1}, LAnyChoices$3;-><init>(Landroid/content/Context;I)V
 
-    const/4 p1, 0x0
+    const/4 p2, 0x0
 
-    invoke-direct {p4, p3, p1, v0}, LAnyMenu$Choice;-><init>(Ljava/lang/String;ILjava/lang/Runnable;)V
+    invoke-direct {v2, p3, p2, v0}, LAnyMenu$Choice;-><init>(Ljava/lang/String;ILjava/lang/Runnable;)V
 
-    iput-boolean p5, p4, LAnyMenu$Choice;->line:Z
+    iput-boolean p5, v2, LAnyMenu$Choice;->line:Z
 
-    invoke-interface {p0, p4}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+    const/4 p2, 0x1
 
-    :cond_31
-    :goto_31
+    iput-boolean p2, v2, LAnyMenu$Choice;->leaves:Z
+
+    new-instance p2, LAnyGlyph;
+
+    const-string p3, "action_settings"
+
+    invoke-virtual {p4, p3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    invoke-virtual {p1}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+
+    move-result-object p1
+
+    iget p1, p1, Landroid/util/DisplayMetrics;->density:F
+
+    invoke-direct {p2, p3, p1}, LAnyGlyph;-><init>(ZF)V
+
+    iput-object p2, v2, LAnyMenu$Choice;->drawn:Landroid/graphics/drawable/Drawable;
+
+    invoke-interface {p0, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    :cond_4b
+    :goto_4b
     return-void
 .end method
 

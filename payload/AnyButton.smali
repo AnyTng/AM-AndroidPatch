@@ -19,6 +19,8 @@
 # static fields
 .field static final BACK:I = 0x2
 
+.field static final DONE:I = 0x4
+
 .field static final MORE:I = 0x1
 
 .field static final OTHER:I = 0x0
@@ -72,6 +74,8 @@
 .field tint:I
 
 .field private final unseen:Landroid/graphics/RenderNode;
+
+.field whole:Z
 
 .field x:F
 
@@ -517,11 +521,11 @@
 
     const/4 v2, 0x0
 
-    if-nez v1, :cond_3d
+    if-nez v1, :cond_4d
 
     if-nez v0, :cond_e
 
-    goto :goto_3d
+    goto :goto_4d
 
     :cond_e
     iget-object v1, v0, LAnyGlass;->root:Landroid/view/ViewGroup;
@@ -562,6 +566,25 @@
     return p0
 
     :cond_2e
+    iget-object v1, v0, LAnyGlass;->root:Landroid/view/ViewGroup;
+
+    const-string v3, "library_edit_done"
+
+    invoke-static {v1, v3}, LAnyButton;->string(Landroid/view/View;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_3e
+
+    const/4 p0, 0x4
+
+    return p0
+
+    :cond_3e
     iget-object v0, v0, LAnyGlass;->root:Landroid/view/ViewGroup;
 
     const-string v1, "share"
@@ -574,12 +597,12 @@
 
     move-result p0
 
-    if-eqz p0, :cond_3d
+    if-eqz p0, :cond_4d
 
     const/4 v2, 0x3
 
-    :cond_3d
-    :goto_3d
+    :cond_4d
+    :goto_4d
     return v2
 .end method
 
@@ -792,7 +815,7 @@
 .end method
 
 .method public static tint(J)V
-    .registers 3
+    .registers 12
 
     sget-object v0, LAnyButton;->now:LAnyButton;
 
@@ -801,6 +824,58 @@
     return-void
 
     :cond_5
+    const-wide/16 v1, 0x3f
+
+    and-long/2addr v1, p0
+
+    const-wide/16 v3, 0x0
+
+    cmp-long v1, v1, v3
+
+    const/4 v2, 0x1
+
+    const/4 v5, 0x0
+
+    if-nez v1, :cond_19
+
+    const/16 v1, 0x38
+
+    ushr-long v6, p0, v1
+
+    cmp-long v1, v6, v3
+
+    if-nez v1, :cond_24
+
+    goto :goto_25
+
+    :cond_19
+    const/4 v1, 0x6
+
+    ushr-long v6, p0, v1
+
+    const-wide/16 v8, 0x3ff
+
+    and-long/2addr v6, v8
+
+    cmp-long v1, v6, v3
+
+    if-nez v1, :cond_24
+
+    goto :goto_25
+
+    :cond_24
+    move v2, v5
+
+    :goto_25
+    iput-boolean v2, v0, LAnyButton;->whole:Z
+
+    if-eqz v2, :cond_2c
+
+    iget p0, v0, LAnyButton;->tint:I
+
+    goto :goto_33
+
+    :cond_2c
     invoke-static {p0, p1}, LAnyButton;->argb(J)I
 
     move-result p0
@@ -809,15 +884,16 @@
 
     or-int/2addr p0, p1
 
+    :goto_33
     sget-object p1, LAnyButton;->now:LAnyButton;
 
     iget v0, p1, LAnyButton;->tint:I
 
-    if-ne p0, v0, :cond_13
+    if-ne p0, v0, :cond_3a
 
     return-void
 
-    :cond_13
+    :cond_3a
     iput p0, p1, LAnyButton;->tint:I
 
     invoke-static {}, LAnyBar;->stale()V
@@ -960,7 +1036,39 @@
 
     iget v0, p0, LAnyButton;->kind:I
 
-    if-nez v0, :cond_1d
+    if-nez v0, :cond_38
+
+    iget-boolean v0, p0, LAnyButton;->whole:Z
+
+    if-eqz v0, :cond_1a
+
+    const/high16 v0, 0x42300000    # 44.0f
+
+    mul-float/2addr p2, v0
+
+    invoke-virtual {p0}, LAnyButton;->width()I
+
+    move-result v0
+
+    invoke-virtual {p0}, LAnyButton;->height()I
+
+    move-result v1
+
+    invoke-static {v0, v1}, Ljava/lang/Math;->min(II)I
+
+    move-result v0
+
+    int-to-float v0, v0
+
+    div-float/2addr p2, v0
+
+    goto :goto_1c
+
+    :cond_1a
+    const/high16 p2, 0x3f800000    # 1.0f
+
+    :goto_1c
+    invoke-virtual {p1, p2, p2}, Landroid/graphics/Canvas;->scale(FF)V
 
     invoke-virtual {p0}, LAnyButton;->width()I
 
@@ -992,7 +1100,7 @@
 
     return-void
 
-    :cond_1d
+    :cond_38
     iget-object v0, p0, LAnyButton;->paint:Landroid/graphics/Paint;
 
     iget v1, p0, LAnyButton;->tint:I
@@ -1001,84 +1109,86 @@
 
     iget v0, p0, LAnyButton;->kind:I
 
-    const/4 v1, 0x1
+    const/4 v1, 0x2
 
-    const/4 v2, 0x2
+    const/4 v2, -0x1
 
-    const/4 v3, 0x0
+    const/4 v3, 0x1
 
-    if-ne v0, v1, :cond_48
+    const/4 v4, 0x0
+
+    if-ne v0, v3, :cond_63
 
     iget-object v0, p0, LAnyButton;->paint:Landroid/graphics/Paint;
 
-    sget-object v1, Landroid/graphics/Paint$Style;->FILL:Landroid/graphics/Paint$Style;
+    sget-object v3, Landroid/graphics/Paint$Style;->FILL:Landroid/graphics/Paint$Style;
 
-    invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
+    invoke-virtual {v0, v3}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
 
-    const/4 v0, -0x1
+    :goto_4e
+    if-ge v2, v1, :cond_62
 
-    :goto_33
-    if-ge v0, v2, :cond_47
+    const v0, 0x40f33333    # 7.6f
 
-    const v1, 0x40f33333    # 7.6f
+    mul-float/2addr v0, p2
 
-    mul-float/2addr v1, p2
+    int-to-float v3, v2
 
-    int-to-float v4, v0
+    mul-float/2addr v0, v3
 
-    mul-float/2addr v1, v4
+    const v3, 0x40133333    # 2.3f
 
-    const v4, 0x40133333    # 2.3f
-
-    mul-float/2addr v4, p2
+    mul-float/2addr v3, p2
 
     iget-object v5, p0, LAnyButton;->paint:Landroid/graphics/Paint;
 
-    invoke-virtual {p1, v1, v3, v4, v5}, Landroid/graphics/Canvas;->drawCircle(FFFLandroid/graphics/Paint;)V
+    invoke-virtual {p1, v0, v4, v3, v5}, Landroid/graphics/Canvas;->drawCircle(FFFLandroid/graphics/Paint;)V
 
-    add-int/lit8 v0, v0, 0x1
+    add-int/lit8 v2, v2, 0x1
 
-    goto :goto_33
+    goto :goto_4e
 
-    :cond_47
+    :cond_62
     return-void
 
-    :cond_48
+    :cond_63
     iget-object v0, p0, LAnyButton;->paint:Landroid/graphics/Paint;
 
-    sget-object v1, Landroid/graphics/Paint$Style;->STROKE:Landroid/graphics/Paint$Style;
+    sget-object v3, Landroid/graphics/Paint$Style;->STROKE:Landroid/graphics/Paint$Style;
 
-    invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
-
-    iget-object v0, p0, LAnyButton;->paint:Landroid/graphics/Paint;
-
-    sget-object v1, Landroid/graphics/Paint$Cap;->ROUND:Landroid/graphics/Paint$Cap;
-
-    invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setStrokeCap(Landroid/graphics/Paint$Cap;)V
+    invoke-virtual {v0, v3}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
 
     iget-object v0, p0, LAnyButton;->paint:Landroid/graphics/Paint;
 
-    sget-object v1, Landroid/graphics/Paint$Join;->ROUND:Landroid/graphics/Paint$Join;
+    sget-object v3, Landroid/graphics/Paint$Cap;->ROUND:Landroid/graphics/Paint$Cap;
 
-    invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setStrokeJoin(Landroid/graphics/Paint$Join;)V
+    invoke-virtual {v0, v3}, Landroid/graphics/Paint;->setStrokeCap(Landroid/graphics/Paint$Cap;)V
 
     iget-object v0, p0, LAnyButton;->paint:Landroid/graphics/Paint;
 
-    iget v1, p0, LAnyButton;->kind:I
+    sget-object v3, Landroid/graphics/Paint$Join;->ROUND:Landroid/graphics/Paint$Join;
 
-    if-ne v1, v2, :cond_67
+    invoke-virtual {v0, v3}, Landroid/graphics/Paint;->setStrokeJoin(Landroid/graphics/Paint$Join;)V
 
-    const v1, 0x402ccccd    # 2.7f
+    iget-object v0, p0, LAnyButton;->paint:Landroid/graphics/Paint;
 
-    goto :goto_6a
+    iget v3, p0, LAnyButton;->kind:I
 
-    :cond_67
-    const v1, 0x40066666    # 2.1f
+    const/4 v5, 0x3
 
-    :goto_6a
-    mul-float/2addr v1, p2
+    if-ne v3, v5, :cond_83
 
-    invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setStrokeWidth(F)V
+    const v3, 0x40066666    # 2.1f
+
+    goto :goto_86
+
+    :cond_83
+    const v3, 0x402ccccd    # 2.7f
+
+    :goto_86
+    mul-float/2addr v3, p2
+
+    invoke-virtual {v0, v3}, Landroid/graphics/Paint;->setStrokeWidth(F)V
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
@@ -1086,7 +1196,54 @@
 
     iget v0, p0, LAnyButton;->kind:I
 
-    if-ne v0, v2, :cond_97
+    const/4 v3, 0x4
+
+    if-ne v0, v3, :cond_c1
+
+    iget-object v0, p0, LAnyButton;->paint:Landroid/graphics/Paint;
+
+    invoke-virtual {v0, v2}, Landroid/graphics/Paint;->setColor(I)V
+
+    iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
+
+    const v1, -0x3f133333    # -7.4f
+
+    mul-float/2addr v1, p2
+
+    const v2, 0x3f4ccccd    # 0.8f
+
+    mul-float/2addr v2, p2
+
+    invoke-virtual {v0, v1, v2}, Landroid/graphics/Path;->moveTo(FF)V
+
+    iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
+
+    const v1, -0x3fe66666    # -2.4f
+
+    mul-float/2addr v1, p2
+
+    const v2, 0x40d33333    # 6.6f
+
+    mul-float/2addr v2, p2
+
+    invoke-virtual {v0, v1, v2}, Landroid/graphics/Path;->lineTo(FF)V
+
+    iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
+
+    const v1, 0x40e66666    # 7.2f
+
+    mul-float/2addr v1, p2
+
+    const/high16 v2, -0x3f200000    # -7.0f
+
+    mul-float/2addr p2, v2
+
+    invoke-virtual {v0, v1, p2}, Landroid/graphics/Path;->lineTo(FF)V
+
+    goto/16 :goto_167
+
+    :cond_c1
+    if-ne v0, v1, :cond_e3
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
@@ -1106,7 +1263,7 @@
 
     mul-float/2addr v2, p2
 
-    invoke-virtual {v0, v2, v3}, Landroid/graphics/Path;->lineTo(FF)V
+    invoke-virtual {v0, v2, v4}, Landroid/graphics/Path;->lineTo(FF)V
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
@@ -1116,9 +1273,9 @@
 
     invoke-virtual {v0, v1, p2}, Landroid/graphics/Path;->lineTo(FF)V
 
-    goto/16 :goto_11b
+    goto/16 :goto_167
 
-    :cond_97
+    :cond_e3
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
     const v1, -0x3f6ccccd    # -4.6f
@@ -1141,15 +1298,15 @@
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
-    const v4, -0x3ef33333    # -8.8f
+    const v3, -0x3ef33333    # -8.8f
 
-    mul-float/2addr v4, p2
+    mul-float/2addr v3, p2
 
     const v5, -0x40333333    # -1.6f
 
     mul-float/2addr v5, p2
 
-    invoke-virtual {v0, v4, v2, v4, v5}, Landroid/graphics/Path;->quadTo(FFFF)V
+    invoke-virtual {v0, v3, v2, v3, v5}, Landroid/graphics/Path;->quadTo(FFFF)V
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
@@ -1157,7 +1314,7 @@
 
     mul-float/2addr v6, p2
 
-    invoke-virtual {v0, v4, v6}, Landroid/graphics/Path;->lineTo(FF)V
+    invoke-virtual {v0, v3, v6}, Landroid/graphics/Path;->lineTo(FF)V
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
@@ -1165,7 +1322,7 @@
 
     mul-float/2addr v7, p2
 
-    invoke-virtual {v0, v4, v7, v1, v7}, Landroid/graphics/Path;->quadTo(FFFF)V
+    invoke-virtual {v0, v3, v7, v1, v7}, Landroid/graphics/Path;->quadTo(FFFF)V
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
@@ -1177,19 +1334,19 @@
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
-    const v4, 0x410ccccd    # 8.8f
+    const v3, 0x410ccccd    # 8.8f
 
-    mul-float/2addr v4, p2
+    mul-float/2addr v3, p2
 
-    invoke-virtual {v0, v4, v7, v4, v6}, Landroid/graphics/Path;->quadTo(FFFF)V
-
-    iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
-
-    invoke-virtual {v0, v4, v5}, Landroid/graphics/Path;->lineTo(FF)V
+    invoke-virtual {v0, v3, v7, v3, v6}, Landroid/graphics/Path;->quadTo(FFFF)V
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
-    invoke-virtual {v0, v4, v2, v1, v2}, Landroid/graphics/Path;->quadTo(FFFF)V
+    invoke-virtual {v0, v3, v5}, Landroid/graphics/Path;->lineTo(FF)V
+
+    iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
+
+    invoke-virtual {v0, v3, v2, v1, v2}, Landroid/graphics/Path;->quadTo(FFFF)V
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
@@ -1205,7 +1362,7 @@
 
     mul-float/2addr v1, p2
 
-    invoke-virtual {v0, v3, v1}, Landroid/graphics/Path;->moveTo(FF)V
+    invoke-virtual {v0, v4, v1}, Landroid/graphics/Path;->moveTo(FF)V
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
@@ -1213,7 +1370,7 @@
 
     mul-float/2addr v1, p2
 
-    invoke-virtual {v0, v3, v1}, Landroid/graphics/Path;->lineTo(FF)V
+    invoke-virtual {v0, v4, v1}, Landroid/graphics/Path;->lineTo(FF)V
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
@@ -1229,7 +1386,7 @@
 
     mul-float/2addr v2, p2
 
-    invoke-virtual {v0, v3, v2}, Landroid/graphics/Path;->lineTo(FF)V
+    invoke-virtual {v0, v4, v2}, Landroid/graphics/Path;->lineTo(FF)V
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
@@ -1239,7 +1396,7 @@
 
     invoke-virtual {v0, p2, v1}, Landroid/graphics/Path;->lineTo(FF)V
 
-    :goto_11b
+    :goto_167
     iget-object p2, p0, LAnyButton;->path:Landroid/graphics/Path;
 
     iget-object v0, p0, LAnyButton;->paint:Landroid/graphics/Paint;

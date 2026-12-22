@@ -18,6 +18,8 @@ final class AnyShaders {
         "uniform float3 glowB;\n" +
         "uniform float2 limit;\n" +
         "uniform float tone;\n" +
+        "uniform float4 dyea;\n" +
+        "uniform float4 dyeb;\n" +
         "uniform float vis;\n" +
         "\n" +
         "float3 cap(float2 p, float4 r, float m) {\n" +
@@ -69,8 +71,10 @@ final class AnyShaders {
         "        float pc = clamp(0.5 - cap(p, pill, 9999.0).x, 0.0, 1.0);\n" +
         "        c *= 1.0 - pc * (shade.x + shade.y * (1.0 - clamp(l * mixl.x + lift, 0.0, 1.0)));\n" +
         "    }\n" +
+        "    float4 dye = mix(dyeb, dyea, own);\n" +
+        "    if (dye.a > 0.0) c = mix(c, dye.rgb / dye.a + (c - l) * 0.15, dye.a);\n" +
         "    float e = mix(shine(p, glow.zw, glowB), shine(p, glow.xy, glowA), own);\n" +
-        "    c = c * (1.0 + e) + 0.066 * e;\n" +
+        "    c = mix(c * (1.0 + e) + 0.066 * e, mix(c, float3(1.0), min(0.17 * e, 0.6)), min(dye.a * 4.0, 1.0));\n" +
         "    c = mix(raw, c, tone);\n" +
         "    float ny = n.y * n.y;\n" +
         "    float lit = ny * (0.75 + 0.25 * n.x * sign(n.y));\n" +

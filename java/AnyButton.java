@@ -28,6 +28,7 @@ public final class AnyButton implements Function1, Function0 {
     static final int MORE = 1;
     static final int BACK = 2;
     static final int SHARE = 3;
+    static final int DONE = 4;
 
     /** The button the app is building right now. */
     private static AnyButton now;
@@ -46,6 +47,8 @@ public final class AnyButton implements Function1, Function0 {
     private Object drop;
     int kind = OTHER;
     int tint = Color.WHITE;
+    /** The app draws a picture with colours of its own, which fills the whole button. */
+    boolean whole;
     private int fill;
     private int ring;
     /** The bar at the top draws this button, so it stays empty in its own place. */
@@ -139,7 +142,9 @@ public final class AnyButton implements Function1, Function0 {
 
     public static void tint(long c) {
         if (now == null) return;
-        int t = argb(c) | 0xFF000000;
+        // "No colour" in Compose is one without any strength. Only the plain colour space packs its numbers this way.
+        now.whole = (c & 0x3f) == 0 ? c >>> 56 == 0 : (c >>> 6 & 0x3ff) == 0;
+        int t = now.whole ? now.tint : argb(c) | 0xFF000000;
         if (t == now.tint) return;
         now.tint = t;
         AnyBar.stale();
@@ -179,6 +184,7 @@ public final class AnyButton implements Function1, Function0 {
         if (name.isEmpty() || g == null) return OTHER;
         if (name.equals(string(g.root, "more_options"))) return MORE;
         if (name.equals(string(g.root, "navigate_up"))) return BACK;
+        if (name.equals(string(g.root, "library_edit_done"))) return DONE;
         return name.equals(string(g.root, "share")) ? SHARE : OTHER;
     }
 
@@ -289,9 +295,11 @@ public final class AnyButton implements Function1, Function0 {
         return Math.max(1, icon.getHeight());
     }
 
-    /** Draws the icon around [0, 0]. Three of them look different on iOS. */
+    /** Draws the icon around [0, 0]. Some of them look different on iOS. */
     void paint(Canvas c, float dp) {
         if (kind == OTHER) {
+            float s = whole ? AnyBar.SIZE * dp / Math.min(width(), height()) : 1f;
+            c.scale(s, s);
             c.translate(-width() / 2f, -height() / 2f);
             c.drawRenderNode(icon);
             return;
@@ -305,9 +313,14 @@ public final class AnyButton implements Function1, Function0 {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
-        paint.setStrokeWidth((kind == BACK ? 2.7f : 2.1f) * dp);
+        paint.setStrokeWidth((kind == SHARE ? 2.1f : 2.7f) * dp);
         path.reset();
-        if (kind == BACK) {
+        if (kind == DONE) {
+            paint.setColor(Color.WHITE);
+            path.moveTo(-7.4f * dp, 0.8f * dp);
+            path.lineTo(-2.4f * dp, 6.6f * dp);
+            path.lineTo(7.2f * dp, -7f * dp);
+        } else if (kind == BACK) {
             path.moveTo(3.6f * dp, -8.4f * dp);
             path.lineTo(-5f * dp, 0f);
             path.lineTo(3.6f * dp, 8.4f * dp);

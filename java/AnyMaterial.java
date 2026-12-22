@@ -6,6 +6,7 @@ import android.graphics.RenderNode;
 import android.graphics.RuntimeShader;
 import android.graphics.Shader;
 import android.graphics.Canvas;
+import android.graphics.Color;
 
 /** The glass itself. The page is already on the GPU as one node, and every pane draws that node through a shader. */
 final class AnyMaterial {
@@ -15,6 +16,8 @@ final class AnyMaterial {
     private final RenderNode page;
     final Soft soft;
     int backdrop;
+    /** How much darker the page is than it was drawn, from 0 to 1. */
+    float veil;
 
     AnyMaterial(RenderNode page, float dp) {
         this.page = page;
@@ -93,6 +96,7 @@ final class AnyMaterial {
         c.drawColor(backdrop);
         c.translate(-left, -top);
         c.drawRenderNode(page);
+        if (veil > 0f) c.drawColor(Color.argb((int) (255 * veil), 0, 0, 0));
         if (over != null) c.drawRenderNode(over);
         if (wide != null) {
             c.translate(0f, wide.top);
@@ -118,6 +122,12 @@ final class AnyMaterial {
             this.tone = tone;
             this.body = body;
             fine = blur(Math.max(0.5f, sigma) * dp);
+        }
+
+        /** Colours the two shapes, each with a strength from 0 to 1. It counts from the next [set] on. */
+        void dye(int a, float strongA, int b, float strongB) {
+            shader.setFloatUniform("dyea", red(a) * strongA, green(a) * strongA, blue(a) * strongA, strongA);
+            shader.setFloatUniform("dyeb", red(b) * strongB, green(b) * strongB, blue(b) * strongB, strongB);
         }
 
         /** Blurs what lies behind by [sigma] and does without the wide blur, for small glass on its own. */
@@ -174,6 +184,18 @@ final class AnyMaterial {
             shader.setFloatUniform("vis", alpha);
             node.setRenderEffect(RenderEffect.createRuntimeShaderEffect(shader, "content"));
         }
+    }
+
+    private static float red(int c) {
+        return (c >> 16 & 255) / 255f;
+    }
+
+    private static float green(int c) {
+        return (c >> 8 & 255) / 255f;
+    }
+
+    private static float blue(int c) {
+        return (c & 255) / 255f;
     }
 
     static float mix(float a, float b, float t) {

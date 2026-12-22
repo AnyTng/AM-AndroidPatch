@@ -15,6 +15,8 @@
 
 
 # instance fields
+.field final dye:LAnySpring;
+
 .field final seen:LAnySpring;
 
 .field final w:LAnySpring;
@@ -55,6 +57,12 @@
     invoke-direct {v0, v1}, LAnySpring;-><init>(F)V
 
     iput-object v0, p0, LAnyBar$Shape;->seen:LAnySpring;
+
+    new-instance v0, LAnySpring;
+
+    invoke-direct {v0, v1}, LAnySpring;-><init>(F)V
+
+    iput-object v0, p0, LAnyBar$Shape;->dye:LAnySpring;
 
     return-void
 .end method
@@ -137,6 +145,14 @@
     iget-object v0, p0, LAnyBar$Shape;->seen:LAnySpring;
 
     const v1, 0x3b83126f    # 0.004f
+
+    invoke-virtual {v0, p1, v1}, LAnySpring;->step(FF)Z
+
+    move-result v0
+
+    or-int/2addr p2, v0
+
+    iget-object v0, p0, LAnyBar$Shape;->dye:LAnySpring;
 
     invoke-virtual {v0, p1, v1}, LAnySpring;->step(FF)Z
 

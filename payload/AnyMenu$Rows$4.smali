@@ -47,35 +47,7 @@
 
     iget-object p1, p0, LAnyMenu$Rows$4;->this$1:LAnyMenu$Rows;
 
-    # getter for: LAnyMenu$Rows;->header:Landroid/view/View;
-    invoke-static {p1}, LAnyMenu$Rows;->access$2600(LAnyMenu$Rows;)Landroid/view/View;
+    invoke-virtual {p1}, LAnyMenu$Rows;->follow()V
 
-    move-result-object p1
-
-    if-nez p1, :cond_a
-
-    const/4 p1, 0x0
-
-    goto :goto_14
-
-    :cond_a
-    iget-object p1, p0, LAnyMenu$Rows$4;->this$1:LAnyMenu$Rows;
-
-    # getter for: LAnyMenu$Rows;->header:Landroid/view/View;
-    invoke-static {p1}, LAnyMenu$Rows;->access$2600(LAnyMenu$Rows;)Landroid/view/View;
-
-    move-result-object p1
-
-    # invokes: LAnyMenu;->tappable(Landroid/view/View;)Landroid/view/View;
-    invoke-static {p1}, LAnyMenu;->access$1800(Landroid/view/View;)Landroid/view/View;
-
-    move-result-object p1
-
-    :goto_14
-    if-eqz p1, :cond_19
-
-    invoke-virtual {p1}, Landroid/view/View;->performClick()Z
-
-    :cond_19
     return-void
 .end method

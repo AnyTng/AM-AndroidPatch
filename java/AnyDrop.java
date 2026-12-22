@@ -15,6 +15,9 @@ final class AnyDrop {
     /** The glass the button lies in: the middle of it and its width. It may hold other buttons too. */
     float gx;
     float gw;
+    private final AnySpring mid = new AnySpring(0f);
+    /** Since when the page has no button there any more, or -1. The glass then goes out where it is. */
+    private float lost = -1f;
     /** How much bigger a finger has made that glass. */
     float swell;
     /** The button has glass of its own, which is there before the menu and after it. */
@@ -81,6 +84,7 @@ final class AnyDrop {
         rowsY.snap(by);
         y.v = Math.signum(my - by) * 608f * dp * clamp(Math.abs(my - by) / (50f * dp));
         rowsY.v = 10.7f * (my - by);
+        mid.snap(gx);
         size.snap(BUTTON * dp + swell);
         size.go(0f, 52f, 1f, 0f);
         span.snap(gw - BUTTON * dp);
@@ -88,6 +92,50 @@ final class AnyDrop {
         lift.snap(0f);
         side.snap(0f);
         settle();
+    }
+
+    /** Goes on from where an earlier menu of the same button is on its way back. */
+    void from(AnyDrop o) {
+        if (!o.closing || plain && o.t > 0.15f) return;
+        x.x = o.x.x;
+        x.v = 0.5f * o.x.v;
+        y.x = o.y.x;
+        w.x = o.width();
+        h.x = o.height();
+        r.x = o.corner();
+        size.x = o.size.x + swell;
+        span.x = Math.max(0f, o.span.x);
+        mid.x = o.mid.x;
+    }
+
+    /** There is no button left to go back to. */
+    void lose() {
+        if (!closing || lost >= 0f) return;
+        lost = t;
+        x.go(x.x, 13f, 1f, 0f);
+        y.go(y.x, 13f, 1f, 0f);
+        w.go(0.9f * w.x, 13f, 1f, 0f);
+        h.go(0.9f * h.x, 13f, 1f, 0f);
+        x.v = y.v = w.v = h.v = 0f;
+        size.go(0f, 40f, 1f, 0f);
+        span.go(0f, 40f, 1f, 0f);
+    }
+
+    boolean lost() {
+        return lost >= 0f;
+    }
+
+    /** The button a closing menu goes back to may have moved, or be another one by now. */
+    void aim(float bx, float by, float gx, float gw) {
+        if (!closing || lost()) return;
+        if (bx != this.bx) x.go(bx, 13.05f, 0.836f, 0f);
+        if (by != this.by) y.go(by, 12.86f, 0.666f, 0f);
+        if (gx != this.gx) mid.go(gx, 26f, 0.9f, 0f);
+        if (gw != this.gw) span.go(gw - BUTTON * dp, 26f, 1f, Math.max(0f, 0.125f - t));
+        this.bx = bx;
+        this.by = by;
+        this.gx = gx;
+        this.gw = gw;
     }
 
     /** Sends everything to its place, also when the menu changes size while it is open. */
@@ -104,6 +152,7 @@ final class AnyDrop {
     void close() {
         t = 0f;
         closing = true;
+        mid.snap(gx);
         float away = Math.signum(my - by);
         // The menu first swings a little further from the button, as if it took a run-up.
         y.v += away * (554f * dp + 1.675f * mh) * clamp(Math.abs(my - by) / (50f * dp));
@@ -116,6 +165,7 @@ final class AnyDrop {
         size.go(BUTTON * dp, 18.8f, 1f, 0.108f);
         span.snap(0f);
         span.go(gw - BUTTON * dp, 26f, 1f, 0.125f);
+        lost = -1f;
         lift.snap(16.5f * dp * away * clamp(Math.abs(my - by) / (50f * dp)));
         lift.v = -21.3f * lift.x;
         lift.go(0f, 13.3f, 0.77f, 0.108f);
@@ -138,6 +188,7 @@ final class AnyDrop {
         on |= lift.step(dt, eps);
         on |= side.step(dt, eps);
         on |= span.step(dt, eps);
+        on |= mid.step(dt, eps);
         return on || t < 0.3f;
     }
 
@@ -167,10 +218,10 @@ final class AnyDrop {
 
     /** On the way out, the menu drags what is left of the button along until it is swallowed. */
     float buttonX() {
-        if (!closing) return mix(gx, x.x, smooth(0.0135f, 0.1125f, t));
+        if (!closing) return mix(mid.x, x.x, smooth(0.0135f, 0.1125f, t));
         float aside = clamp(Math.abs(bx - gx) / (57f * dp));
         // Wide glass comes back from the side of the button that was tapped.
-        return gx + mix(side.x * (plain ? 0.25f : 1f), Math.signum(bx - gx) * 15f * dp * (float) Math.exp(-Math.max(0f, t - 0.15f) / 0.075f), aside);
+        return mid.x + mix(side.x * (plain ? 0.25f : 1f), Math.signum(bx - gx) * 15f * dp * (float) Math.exp(-Math.max(0f, t - 0.15f) / 0.075f), aside);
     }
 
     /** How far apart the icons in the button's glass lie. */
@@ -200,8 +251,8 @@ final class AnyDrop {
 
     /** How far the two reach out for each other. 0 means that only the menu's shape counts. */
     float melt() {
-        if (plain) return 0f;
-        if (!closing) return 38f * dp * (1f - smooth(0.082f, 0.1535f, t));
+        if (plain || lost()) return 0f;
+        if (!closing) return 38f * dp * (1f - smooth(0.082f, 0.1535f, t)) * (glazed ? smooth(0f, 0.035f, t) : 1f);
         float k = 73f * dp * smooth(0.0525f, 0.099f, t);
         return t < 0.1575f ? k : k * (float) Math.exp(-(t - 0.1575f) / 0.049f);
     }
@@ -243,6 +294,7 @@ final class AnyDrop {
     }
 
     float iconShown() {
+        if (closing && lost()) return 0f;
         if (plain) return closing ? smooth(0.15f, 0.21f, t) : 1f - smooth(0f, 0.015f, t);
         return closing ? smooth(0.12f, 0.24f, t) : 1f - smooth(glazed ? 0.03f : 0f, glazed ? 0.09f : 0.06f, t);
     }
@@ -255,6 +307,7 @@ final class AnyDrop {
     /** How much of the glass is there at all. */
     float glass() {
         if (plain) return closing ? 1f - smooth(0.15f, 0.22f, t) : smooth(0.01f, 0.04f, t);
+        if (closing && lost()) return 1f - smooth(0f, 0.16f, t - lost);
         if (glazed) return 1f;
         return closing ? 1f - smooth(0.24f, 0.40f, t) : smooth(0f, 0.05f, t);
     }

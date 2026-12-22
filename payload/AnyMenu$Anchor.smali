@@ -35,10 +35,16 @@
 
 
 # virtual methods
-.method abstract dark()F
+.method abstract colour()I
 .end method
 
 .method abstract draw(Landroid/graphics/Canvas;FFF)V
+.end method
+
+.method abstract dye()F
+.end method
+
+.method abstract find()Z
 .end method
 
 .method abstract glow()F

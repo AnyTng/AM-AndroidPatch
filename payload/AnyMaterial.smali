@@ -25,6 +25,8 @@
 
 .field final soft:LAnyMaterial$Soft;
 
+.field veil:F
+
 
 # direct methods
 .method constructor <init>(Landroid/graphics/RenderNode;F)V
@@ -53,6 +55,50 @@
     return-object p0
 .end method
 
+.method static synthetic access$200(I)F
+    .registers 1
+
+    invoke-static {p0}, LAnyMaterial;->red(I)F
+
+    move-result p0
+
+    return p0
+.end method
+
+.method static synthetic access$300(I)F
+    .registers 1
+
+    invoke-static {p0}, LAnyMaterial;->green(I)F
+
+    move-result p0
+
+    return p0
+.end method
+
+.method static synthetic access$400(I)F
+    .registers 1
+
+    invoke-static {p0}, LAnyMaterial;->blue(I)F
+
+    move-result p0
+
+    return p0
+.end method
+
+.method private static blue(I)F
+    .registers 2
+
+    and-int/lit16 p0, p0, 0xff
+
+    int-to-float p0, p0
+
+    const/high16 v0, 0x437f0000    # 255.0f
+
+    div-float/2addr p0, v0
+
+    return p0
+.end method
+
 .method static blur(F)Landroid/graphics/RenderEffect;
     .registers 2
 
@@ -79,6 +125,22 @@
     return-object p0
 .end method
 
+.method private static green(I)F
+    .registers 2
+
+    shr-int/lit8 p0, p0, 0x8
+
+    and-int/lit16 p0, p0, 0xff
+
+    int-to-float p0, p0
+
+    const/high16 v0, 0x437f0000    # 255.0f
+
+    div-float/2addr p0, v0
+
+    return p0
+.end method
+
 .method static mix(FFF)F
     .registers 3
 
@@ -87,6 +149,22 @@
     mul-float/2addr p1, p2
 
     add-float/2addr p0, p1
+
+    return p0
+.end method
+
+.method private static red(I)F
+    .registers 2
+
+    shr-int/lit8 p0, p0, 0x10
+
+    and-int/lit16 p0, p0, 0xff
+
+    int-to-float p0, p0
+
+    const/high16 v0, 0x437f0000    # 255.0f
+
+    div-float/2addr p0, v0
 
     return p0
 .end method
@@ -112,12 +190,35 @@
 
     invoke-virtual {p1, p2}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
-    if-eqz p5, :cond_17
+    iget p2, p0, LAnyMaterial;->veil:F
+
+    const/4 p3, 0x0
+
+    cmpl-float v0, p2, p3
+
+    if-lez v0, :cond_25
+
+    const/high16 v0, 0x437f0000    # 255.0f
+
+    mul-float/2addr p2, v0
+
+    float-to-int p2, p2
+
+    const/4 v0, 0x0
+
+    invoke-static {p2, v0, v0, v0}, Landroid/graphics/Color;->argb(IIII)I
+
+    move-result p2
+
+    invoke-virtual {p1, p2}, Landroid/graphics/Canvas;->drawColor(I)V
+
+    :cond_25
+    if-eqz p5, :cond_2a
 
     invoke-virtual {p1, p5}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
-    :cond_17
-    if-eqz p4, :cond_2c
+    :cond_2a
+    if-eqz p4, :cond_3e
 
     # getter for: LAnyMaterial$Soft;->top:I
     invoke-static {p4}, LAnyMaterial$Soft;->access$100(LAnyMaterial$Soft;)I
@@ -125,8 +226,6 @@
     move-result p2
 
     int-to-float p2, p2
-
-    const/4 p3, 0x0
 
     invoke-virtual {p1, p3, p2}, Landroid/graphics/Canvas;->translate(FF)V
 
@@ -138,7 +237,7 @@
 
     invoke-virtual {p1, p2}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
-    :cond_2c
+    :cond_3e
     invoke-virtual {p1}, Landroid/graphics/Canvas;->restore()V
 
     return-void

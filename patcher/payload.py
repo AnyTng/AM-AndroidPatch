@@ -9,8 +9,8 @@ REF = re.compile(r"(L[\w/$]+;)->([\w$<>]+)(\([^)]*\)[\[\w/$;]+|:[\[\w/$;]+)")
 CLASS = re.compile(r"L[\w/$]+;")
 SYSTEM = ("Landroid/", "Ljava/", "Ldalvik/")
 # Which feature a class belongs to. The rest are shared.
-FEATURES = {"AnyLyrics": "lyrics", "AnyMenu": "menus", "AnyDrop": "menus", "AnyBar": "buttons", "AnyButton": "buttons",
-            "AnyChoices": "buttons"}
+FEATURES = {"AnyLyrics": "lyrics", "AnyMenu": "menus", "AnyDrop": "menus", "AnyLift": "menus", "AnyHold": "menus", "AnyBar": "buttons", "AnyButton": "buttons",
+            "AnyChoices": "buttons", "AnyGlyph": "buttons"}
 
 
 def read():

@@ -6,6 +6,8 @@ import android.graphics.Insets;
 import android.graphics.RecordingCanvas;
 import android.graphics.RectF;
 import android.graphics.RenderNode;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
@@ -22,7 +24,7 @@ import java.util.List;
  * of one page's buttons run together into those of the next. Sizes are in dp until they meet [dp].
  */
 public final class AnyBar extends View {
-    private static final float SIZE = 44f;
+    static final float SIZE = 44f;
     private static final float EDGE = 16f;
     private static final float GAP = 12f;
     /** From one icon to the next in the same glass, and from the first to the end of it. */
@@ -35,6 +37,11 @@ public final class AnyBar extends View {
     private static final long HOLD = 140;
     /** A new page can take this long to bring its buttons, and until then the old ones stay. */
     private static final long EMPTY = 160;
+    /** The app needs a moment to bring a menu, and a second tap before that would bring it twice. */
+    private static final long BUSY = 700;
+    /** What iOS colours a button with that finishes something. */
+    private static final int DONE_LIGHT = 0xFF0088FF;
+    private static final int DONE_DARK = 0xFF0091FF;
 
     private static final List<AnyButton> all = new ArrayList<>();
     static AnyBar last;
@@ -45,6 +52,7 @@ public final class AnyBar extends View {
         final AnySpring y = new AnySpring(0f);
         final AnySpring w = new AnySpring(0f);
         final AnySpring seen = new AnySpring(0f);
+        final AnySpring dye = new AnySpring(0f);
 
         void go(float toX, float toY, float toW, boolean jump) {
             if (jump) {
@@ -59,7 +67,7 @@ public final class AnyBar extends View {
         }
 
         boolean step(float dt, float eps) {
-            return x.step(dt, eps) | y.step(dt, eps) | w.step(dt, eps) | seen.step(dt, 0.004f);
+            return x.step(dt, eps) | y.step(dt, eps) | w.step(dt, eps) | seen.step(dt, 0.004f) | dye.step(dt, 0.004f);
         }
     }
 
@@ -103,8 +111,10 @@ public final class AnyBar extends View {
     private final AnySpring glow = new AnySpring(0f);
     private final AnySpring pullX = new AnySpring(0f);
     private final AnySpring pullY = new AnySpring(0f);
-    /** The glass that a menu has taken along. */
+    /** The glass that a menu has taken along, and that menu's hold on it. */
     private Shape away;
+    private Grip taker;
+    private long tapped;
     private final Runnable hold = new Runnable() {
         @Override public void run() {
             if (held != null && inside && !done) tap();
@@ -270,6 +280,11 @@ public final class AnyBar extends View {
             lead.on = back;
             lead.off = 0f;
         }
+        boolean ready = n == 1 && some.get(0).kind == AnyButton.DONE;
+        for (Shape s : new Shape[]{main, end}) {
+            if (first) s.dye.snap(ready ? 1f : 0f);
+            else if (n > 0) s.dye.go(ready ? 1f : 0f, 24f, 1f, 0f);
+        }
         end.seen.go(n > 0 ? 1f : 0f, 20f, 1f, 0f);
         main.seen.go(n > 0 ? 1f : 0f, 20f, 1f, 0f);
         back.seen.go(lead != null ? 1f : 0f, 20f, 1f, 0f);
@@ -304,8 +319,10 @@ public final class AnyBar extends View {
     /** White icons lie on dark glass and black ones on light glass, whatever the phone's theme. */
     private void look() {
         material.backdrop = glass.material.backdrop;
-        if (row.isEmpty()) return;
-        float to = Color.luminance(row.get(row.size() - 1).tint) > 0.4f ? 1f : 0f;
+        AnyButton tells = null;
+        for (AnyButton b : row) if (!b.whole) tells = b;
+        if (tells == null) return;
+        float to = Color.luminance(tells.tint) > 0.4f ? 1f : 0f;
         if (dark.to == to) return;
         if (main.seen.x < 0.02f && back.seen.x < 0.02f) dark.snap(to);
         else dark.go(to, 18f, 1f, 0f);
@@ -374,11 +391,14 @@ public final class AnyBar extends View {
             float apart = Math.abs(b.right - a.right) / (24f * dp);
             float melt = (10f + 26f * flow.x) * dp * Math.min(1f, apart);
             boolean one = noEnd || noMain || melt < 0.5f * dp;
-            if (noMain) pane(c, right, b, null, 0f, end, end, seen);
-            else if (one) pane(c, right, joined || noEnd || mains > 0 ? a : b, null, 0f, joined || mains > 0 ? main : end, main, seen);
-            else pane(c, right, a, b, melt, main, end, seen);
+            // A finger on glass that is still one with its neighbour lights both.
+            Shape both = apart < 0.9f && (pressed == main || pressed == end) ? pressed : null;
+            boolean wide = noEnd || !noMain && a.width() >= b.width();
+            if (one) pane(c, right, wide ? a : b, null, 0f, both != null ? both : wide ? main : end, end, seen);
+            else pane(c, right, a, b, melt, both != null ? both : main, both != null ? both : end, seen);
         }
-        for (AnyButton b : leaving) icon(c, b);
+        // Without their glass, which a menu has, they would hang in the air.
+        for (AnyButton b : leaving) if (away == null || (b.on == back) != (away == back)) icon(c, b);
         for (AnyButton b : row) if (b.on != null && b.on != away) icon(c, b);
     }
 
@@ -391,6 +411,8 @@ public final class AnyBar extends View {
         if (w <= 0 || h <= 0) return;
         one.offset(-x, -y);
         if (two != null) two.offset(-x, -y);
+        int done = AnyGlass.blend(DONE_LIGHT, DONE_DARK, material.dark);
+        p.dye(done, s.dye.x, done, t.dye.x);
         p.record(w, h, x, y, null, null, 0f);
         p.set(one, 9999f, two, melt, null, 0f, lit(s, lightA, x, y), lit(t, lightB, x, y), Math.min(1f, seen));
         c.save();
@@ -446,7 +468,7 @@ public final class AnyBar extends View {
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN: {
                 AnyButton b = at(x, y);
-                if (b == null || away != null) return false;
+                if (b == null) return false;
                 held = b;
                 pressed = b.on;
                 inside = true;
@@ -509,7 +531,39 @@ public final class AnyBar extends View {
         AnyButton b = held;
         done = true;
         removeCallbacks(hold);
-        if (b != null) b.invoke();
+        if (b == null) return;
+        if (b.kind == AnyButton.MORE) {
+            long t = SystemClock.uptimeMillis();
+            if (tapped != 0 && t - tapped < BUSY) return;
+            tapped = t;
+        }
+        b.invoke();
+    }
+
+    /** Whether another screen lies over the page at [x, y]. The app puts some, such as the settings, over all of this. */
+    private boolean under(float x, float y) {
+        View v = this;
+        while (v.getParent() instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v.getParent();
+            for (int i = g.indexOfChild(v) + 1; i < g.getChildCount(); i++) if (paints(g.getChildAt(i), x, y)) return true;
+            x += g.getLeft() - g.getScrollX();
+            y += g.getTop() - g.getScrollY();
+            v = g;
+        }
+        return false;
+    }
+
+    private static boolean paints(View v, float x, float y) {
+        x -= v.getLeft();
+        y -= v.getTop();
+        if (v.getVisibility() != VISIBLE || v.getAlpha() < 0.5f || x < 0 || y < 0 || x >= v.getWidth() || y >= v.getHeight()) return false;
+        Drawable d = v.getBackground();
+        if (d instanceof ColorDrawable && Color.alpha(((ColorDrawable) d).getColor()) == 255) return true;
+        if (!(v instanceof ViewGroup)) return false;
+        if (v.getClass().getName().endsWith("ComposeView")) return true;
+        ViewGroup g = (ViewGroup) v;
+        for (int i = 0; i < g.getChildCount(); i++) if (paints(g.getChildAt(i), x, y)) return true;
+        return false;
     }
 
     /** The glass of a ⋮ button, for a menu that opens without a finger on it. */
@@ -522,21 +576,33 @@ public final class AnyBar extends View {
 
     /** The glass that a menu grows out of, with every icon in it. */
     private final class Grip extends AnyMenu.Anchor {
-        private final Shape s;
+        private Shape s;
         private final List<AnyButton> icons = new ArrayList<>();
-        private boolean dropped;
 
         Grip(Shape s) {
             this.s = s;
-            AnyButton own = held != null ? held : null;
-            for (AnyButton b : row) if (b.on == s) {
-                icons.add(b);
-                if (own == null && b.kind == AnyButton.MORE) own = b;
-            }
+            read(held);
+        }
+
+        private void read(AnyButton own) {
+            icons.clear();
+            for (AnyButton b : row) if (b.on == s) icons.add(b);
+            for (AnyButton b : icons) if (own == null || own.on != s || held == null && b.kind == AnyButton.MORE) own = b;
             x = s.x.to + (own == null || own.on != s ? 0f : own.off);
             y = s.y.to;
             middle = s.x.to;
             width = s.w.to;
+        }
+
+        /** An option can change the buttons, and then the menu goes back into the ones that are there now. */
+        @Override boolean find() {
+            Shape now = s == back ? back : joined || s == main && mains > 0 ? main : end;
+            if (now != s) {
+                if (away == s && taker == this) away = now;
+                s = now;
+            }
+            read(null);
+            return s.seen.to > 0f && !under(x, y);
         }
 
         @Override float swell() {
@@ -547,8 +613,12 @@ public final class AnyBar extends View {
             return s == pressed ? Math.max(0f, glow.x) : 0f;
         }
 
-        @Override float dark() {
-            return dark.x;
+        @Override float dye() {
+            return s.dye.x;
+        }
+
+        @Override int colour() {
+            return AnyGlass.blend(DONE_LIGHT, DONE_DARK, dark.x);
         }
 
         @Override void draw(Canvas c, float x, float y, float spread) {
@@ -558,14 +628,16 @@ public final class AnyBar extends View {
         @Override void hide(boolean on) {
             if (on) {
                 away = s;
+                taker = this;
+                tapped = 0;
                 letGo(false);
                 press.snap(0f);
                 glow.snap(0f);
                 pullX.snap(0f);
                 pullY.snap(0f);
-            } else if (away == s && !dropped) {
+            } else if (taker == this) {
                 away = null;
-                dropped = true;
+                taker = null;
             }
             invalidate();
         }

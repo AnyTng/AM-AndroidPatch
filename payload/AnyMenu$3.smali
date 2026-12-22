@@ -55,7 +55,16 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .registers 2
+    .registers 3
+
+    iget-object p1, p0, LAnyMenu$3;->this$0:LAnyMenu;
+
+    iget-object v0, p0, LAnyMenu$3;->val$o:LAnyMenu$Choice;
+
+    iget-boolean v0, v0, LAnyMenu$Choice;->leaves:Z
+
+    # setter for: LAnyMenu;->leaves:Z
+    invoke-static {p1, v0}, LAnyMenu;->access$102(LAnyMenu;Z)Z
 
     iget-object p1, p0, LAnyMenu$3;->this$0:LAnyMenu;
 
