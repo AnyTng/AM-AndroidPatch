@@ -189,9 +189,9 @@
 
     move-result-object p3
 
-    new-instance v0, LAnyChoices$3;
+    new-instance v0, LAnyChoices$5;
 
-    invoke-direct {v0, p2, v1}, LAnyChoices$3;-><init>(Landroid/content/Context;I)V
+    invoke-direct {v0, p2, v1}, LAnyChoices$5;-><init>(Landroid/content/Context;I)V
 
     const/4 p2, 0x0
 
@@ -272,6 +272,145 @@
     :cond_1c
     :goto_1c
     return-void
+.end method
+
+.method private static read(Lapple/Options;)Ljava/util/List;
+    .registers 8
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lapple/Options;",
+            ")",
+            "Ljava/util/List<",
+            "LAnyMenu$Choice;",
+            ">;"
+        }
+    .end annotation
+
+    const/4 v0, 0x0
+
+    if-eqz p0, :cond_6a
+
+    iget-object v1, p0, Lapple/Options;->all:Ljava/util/List;
+
+    if-eqz v1, :cond_6a
+
+    iget-object v1, p0, Lapple/Options;->all:Ljava/util/List;
+
+    invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_10
+
+    goto :goto_6a
+
+    :cond_10
+    new-instance v1, Ljava/util/ArrayList;
+
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+
+    iget-object p0, p0, Lapple/Options;->all:Ljava/util/List;
+
+    invoke-interface {p0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object p0
+
+    :goto_1b
+    invoke-interface {p0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_69
+
+    invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v2
+
+    instance-of v3, v2, Lapple/Option;
+
+    if-nez v3, :cond_2a
+
+    return-object v0
+
+    :cond_2a
+    check-cast v2, Lapple/Option;
+
+    iget-object v3, v2, Lapple/Option;->go:Lapple/Function0;
+
+    if-eqz v3, :cond_68
+
+    iget-object v4, v2, Lapple/Option;->words:Lapple/OptionWords;
+
+    if-eqz v4, :cond_68
+
+    iget-object v4, v2, Lapple/Option;->words:Lapple/OptionWords;
+
+    iget-object v4, v4, Lapple/OptionWords;->text:Ljava/lang/String;
+
+    if-eqz v4, :cond_68
+
+    iget-object v4, v2, Lapple/Option;->icon:Lapple/OptionIcon;
+
+    if-eqz v4, :cond_45
+
+    iget-object v4, v2, Lapple/Option;->icon:Lapple/OptionIcon;
+
+    iget-object v4, v4, Lapple/OptionIcon;->id:Ljava/lang/Integer;
+
+    if-nez v4, :cond_45
+
+    goto :goto_68
+
+    :cond_45
+    new-instance v4, LAnyMenu$Choice;
+
+    iget-object v5, v2, Lapple/Option;->words:Lapple/OptionWords;
+
+    iget-object v5, v5, Lapple/OptionWords;->text:Ljava/lang/String;
+
+    iget-object v6, v2, Lapple/Option;->icon:Lapple/OptionIcon;
+
+    if-nez v6, :cond_51
+
+    const/4 v2, 0x0
+
+    goto :goto_59
+
+    :cond_51
+    iget-object v2, v2, Lapple/Option;->icon:Lapple/OptionIcon;
+
+    iget-object v2, v2, Lapple/OptionIcon;->id:Ljava/lang/Integer;
+
+    invoke-virtual {v2}, Ljava/lang/Integer;->intValue()I
+
+    move-result v2
+
+    :goto_59
+    new-instance v6, LAnyChoices$3;
+
+    invoke-direct {v6, v3}, LAnyChoices$3;-><init>(Lapple/Function0;)V
+
+    invoke-direct {v4, v5, v2, v6}, LAnyMenu$Choice;-><init>(Ljava/lang/String;ILjava/lang/Runnable;)V
+
+    const/4 v2, 0x1
+
+    iput-boolean v2, v4, LAnyMenu$Choice;->leaves:Z
+
+    invoke-interface {v1, v4}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    goto :goto_1b
+
+    :cond_68
+    :goto_68
+    return-object v0
+
+    :cond_69
+    return-object v1
+
+    :cond_6a
+    :goto_6a
+    return-object v0
 .end method
 
 .method private static read(Ljava/lang/Object;Landroid/view/View;)Ljava/util/List;
@@ -407,9 +546,9 @@
     move-result v5
 
     :goto_64
-    new-instance v10, LAnyChoices$2;
+    new-instance v10, LAnyChoices$4;
 
-    invoke-direct {v10, v7}, LAnyChoices$2;-><init>(Ljava/lang/Object;)V
+    invoke-direct {v10, v7}, LAnyChoices$4;-><init>(Ljava/lang/Object;)V
 
     invoke-direct {v8, v6, v5, v10}, LAnyMenu$Choice;-><init>(Ljava/lang/String;ILjava/lang/Runnable;)V
 
@@ -487,6 +626,62 @@
 
     :cond_a3
     return-object v9
+.end method
+
+.method public static sheet(Lapple/Options;)Z
+    .registers 5
+
+    const/4 v0, 0x0
+
+    :try_start_1
+    sget-object v1, LAnyBar;->last:LAnyBar;
+
+    invoke-static {}, LAnyMenu;->tapped()LAnyMenu$Anchor;
+
+    move-result-object v2
+
+    if-eqz v1, :cond_1d
+
+    if-nez v2, :cond_c
+
+    goto :goto_1d
+
+    :cond_c
+    invoke-static {p0}, LAnyChoices;->read(Lapple/Options;)Ljava/util/List;
+
+    move-result-object p0
+
+    if-nez p0, :cond_13
+
+    return v0
+
+    :cond_13
+    new-instance v3, LAnyChoices$2;
+
+    invoke-direct {v3, v1, p0, v2}, LAnyChoices$2;-><init>(LAnyBar;Ljava/util/List;LAnyMenu$Anchor;)V
+
+    invoke-virtual {v1, v3}, LAnyBar;->post(Ljava/lang/Runnable;)Z
+    :try_end_1b
+    .catchall {:try_start_1 .. :try_end_1b} :catchall_1e
+
+    const/4 p0, 0x1
+
+    return p0
+
+    :cond_1d
+    :goto_1d
+    return v0
+
+    :catchall_1e
+    move-exception p0
+
+    const-string v1, "AnyChoices"
+
+    const-string v2, "the app\'s own sheet stays"
+
+    invoke-static {v1, v2, p0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    return v0
 .end method
 
 .method public static take(Lapple/State;Ljava/lang/Object;)Z

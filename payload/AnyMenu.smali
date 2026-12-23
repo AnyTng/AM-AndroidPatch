@@ -4396,6 +4396,26 @@
     return-object p0
 .end method
 
+.method static tapped()LAnyMenu$Anchor;
+    .registers 1
+
+    invoke-static {}, LAnyMenu;->able()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_9
+
+    sget-object v0, LAnyMenu;->under:LAnyMenu$Anchor;
+
+    goto :goto_a
+
+    :cond_9
+    const/4 v0, 0x0
+
+    :goto_a
+    return-object v0
+.end method
+
 .method private title()Landroid/view/View;
     .registers 8
 

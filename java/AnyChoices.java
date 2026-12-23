@@ -5,12 +5,14 @@ import android.util.Log;
 import android.view.View;
 import apple.Function0;
 import apple.Navigation;
+import apple.Option;
+import apple.Options;
 import apple.State;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The drop-downs that the app builds with Compose below a ⋮ button. Their options go into our menu instead. */
+/** The drop-downs and sheets of options that the app builds with Compose. Their options go into our menu instead. */
 public final class AnyChoices {
     private static final String TAG = "AnyChoices";
     private static final int MOST = 12;
@@ -76,6 +78,51 @@ public final class AnyChoices {
         } catch (Throwable e) {
             Log.e(TAG, "no menu", e);
         }
+    }
+
+    /** A page is about to show a sheet of options. True if they open as our menu, out of the button that was tapped. */
+    public static boolean sheet(Options o) {
+        try {
+            final AnyBar bar = AnyBar.last;
+            final AnyMenu.Anchor from = AnyMenu.tapped();
+            if (bar == null || from == null) return false;
+            final List<AnyMenu.Choice> all = read(o);
+            if (all == null) return false;
+            bar.post(new Runnable() {
+                @Override public void run() {
+                    try {
+                        AnyMenu.choose(bar, all, from);
+                    } catch (Throwable e) {
+                        Log.e(TAG, "no menu", e);
+                    }
+                }
+            });
+            return true;
+        } catch (Throwable e) {
+            Log.w(TAG, "the app's own sheet stays", e);
+            return false;
+        }
+    }
+
+    /** What a sheet holds, or null if there is more to it than options with icons of the app's own. */
+    private static List<AnyMenu.Choice> read(Options o) {
+        if (o == null || o.all == null || o.all.isEmpty()) return null;
+        List<AnyMenu.Choice> out = new ArrayList<>();
+        for (Object x : o.all) {
+            if (!(x instanceof Option)) return null;
+            Option i = (Option) x;
+            final Function0 go = i.go;
+            if (go == null || i.words == null || i.words.text == null || i.icon != null && i.icon.id == null) return null;
+            AnyMenu.Choice c = new AnyMenu.Choice(i.words.text, i.icon == null ? 0 : i.icon.id, new Runnable() {
+                @Override public void run() {
+                    go.invoke();
+                }
+            });
+            // These lead to a sheet, a question or another page.
+            c.leaves = true;
+            out.add(c);
+        }
+        return out;
     }
 
     /**

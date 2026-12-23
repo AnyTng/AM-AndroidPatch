@@ -159,7 +159,16 @@ def buttons(names):
     return-void
     :any_drop
 """ % d.args[1])
-    return {bar: text}
+    out = {bar: text}
+    m = names.show
+    out[m.owner] = at_start(out.get(m.owner) or names.code.text(m.owner), m.sign, 1, """
+    invoke-static {p1}, LAnyChoices;->sheet(%s)Z
+    move-result v0
+    if-eqz v0, :any_options
+    return-void
+    :any_options
+""" % m.args[0])
+    return out
 
 
 def _spare(code, i, but, count):

@@ -301,6 +301,11 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         under = a;
     }
 
+    /** The glass button that was tapped just now, or null. */
+    static Anchor tapped() {
+        return able() ? under : null;
+    }
+
     /** The dialog for the app's sheet, or null to leave the sheet as it is. */
     public static Dialog sheet(ActionSheetDialogFragment f) {
         try {

@@ -139,6 +139,27 @@ class Names:
             m for c in app.classes.values() for m in c.methods
             if m.static and m.args == ("Landroid/content/Context;", "I", "Landroid/os/Bundle;", "I") and m.returns == "V")))
         self.cls("Navigation", to.owner)
+        self._options(tap)
+
+    def _options(self, tap):
+        """The sheet of options that pages built with Compose show, and what each option holds."""
+        classes, whole = self.app.classes.values(), "Ljava/lang/Integer;"
+        self.show = one("showing a sheet of options", (
+            m for c in classes for m in c.named("showModalBottomSheet") if len(m.args) == 1 and self.app.get(m.args[0])))
+        sheet = self.cls("Options", self.show.args[0])
+        self.member("Options", "all", one("the options of a sheet", sheet.of("Ljava/util/List;", False)))
+
+        def fits(m):
+            if m.name != "<init>" or len(m.args) != 5 or m.args[0] != STRING or m.args[3:] != (tap, "I"):
+                return False
+            icon, words = map(self.app.get, m.args[1:3])
+            return icon and words and len(icon.of(whole, False)) == 1 and len(words.of(STRING, False)) == 1
+        made = one("an option of a sheet", (m for c in classes for m in c.methods if fits(m)))
+        option = self.cls("Option", made.owner)
+        for ours, kind in zip(("icon", "words", "go"), made.args[1:4]):
+            self.member("Option", ours, one("the %s of an option" % ours, option.of(kind, False)))
+        self.member("OptionIcon", "id", self.cls("OptionIcon", made.args[1]).of(whole, False)[0])
+        self.member("OptionWords", "text", self.cls("OptionWords", made.args[2]).of(STRING, False)[0])
 
     def _drawing(self, ways, behind, change):
         """Compose's drawBehind and drawWithContent look alike. What tells them apart is what their nodes do."""

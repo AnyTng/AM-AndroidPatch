@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = LAnyChoices;->lead(Ljava/util/List;Landroid/view/View;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Z)V
+    value = LAnyChoices;->read(Lapple/Options;)Ljava/util/List;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,23 +18,19 @@
 
 
 # instance fields
-.field final synthetic val$c:Landroid/content/Context;
-
-.field final synthetic val$id:I
+.field final synthetic val$go:Lapple/Function0;
 
 
 # direct methods
-.method constructor <init>(Landroid/content/Context;I)V
-    .registers 3
+.method constructor <init>(Lapple/Function0;)V
+    .registers 2
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    iput-object p1, p0, LAnyChoices$3;->val$c:Landroid/content/Context;
-
-    iput p2, p0, LAnyChoices$3;->val$id:I
+    iput-object p1, p0, LAnyChoices$3;->val$go:Lapple/Function0;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -44,17 +40,11 @@
 
 # virtual methods
 .method public run()V
-    .registers 5
+    .registers 2
 
-    iget-object v0, p0, LAnyChoices$3;->val$c:Landroid/content/Context;
+    iget-object v0, p0, LAnyChoices$3;->val$go:Lapple/Function0;
 
-    iget v1, p0, LAnyChoices$3;->val$id:I
-
-    const/4 v2, 0x0
-
-    const/4 v3, 0x6
-
-    invoke-static {v0, v1, v2, v3}, Lapple/Navigation;->to(Landroid/content/Context;ILandroid/os/Bundle;I)V
+    invoke-interface {v0}, Lapple/Function0;->invoke()Ljava/lang/Object;
 
     return-void
 .end method
