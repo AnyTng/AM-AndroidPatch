@@ -528,7 +528,9 @@ public final class AnyBar extends View {
 
     /** The light of a finger that rests on a button. On dark glass it goes up to white. */
     static void shine(AnyMaterial.Light l, float amount, float dark, float reach) {
-        l.shine(amount, 0.9f, 3.1f, dark);
+        amount = Math.max(0f, amount);
+        l.all = amount * AnyMaterial.mix(0.10f, 0.9f, dark);
+        l.spot = amount * AnyMaterial.mix(0.35f, 3.1f, dark);
         l.reach = reach;
     }
 

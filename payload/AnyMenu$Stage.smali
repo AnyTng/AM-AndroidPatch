@@ -14,10 +14,6 @@
 .end annotation
 
 
-# static fields
-.field private static final LIT:F = 2.2f
-
-
 # instance fields
 .field private final a:Landroid/graphics/RectF;
 
@@ -69,8 +65,6 @@
 
 .field private final lifted:Landroid/graphics/RenderNode;
 
-.field private final light:LAnyMaterial$Light;
-
 .field private final line:Landroid/graphics/RenderNode;
 
 .field private final list:Landroid/graphics/RenderNode;
@@ -85,6 +79,8 @@
 
 .field private moved:Z
 
+.field private final none:LAnyMaterial$Light;
+
 .field offX:F
 
 .field offY:F
@@ -97,8 +93,6 @@
 
 .field private outside:Z
 
-.field private final paint:Landroid/graphics/Paint;
-
 .field private final pane:LAnyMaterial$Pane;
 
 .field private past:F
@@ -106,6 +100,8 @@
 .field private final pullX:LAnySpring;
 
 .field private final pullY:LAnySpring;
+
+.field private final row:Landroid/graphics/RectF;
 
 .field final rows:LAnyMenu$Rows;
 
@@ -121,15 +117,11 @@
 
 .field private source:Landroid/view/View;
 
-.field private final spots:[F
-
 .field private startX:F
 
 .field private startY:F
 
 .field final synthetic this$0:LAnyMenu;
-
-.field private final tints:[I
 
 .field title:Landroid/view/View;
 
@@ -209,7 +201,7 @@
 
     invoke-direct {v1}, LAnyMaterial$Light;-><init>()V
 
-    iput-object v1, p0, LAnyMenu$Stage;->light:LAnyMaterial$Light;
+    iput-object v1, p0, LAnyMenu$Stage;->none:LAnyMaterial$Light;
 
     new-instance v1, LAnyMaterial$Light;
 
@@ -252,14 +244,6 @@
     invoke-direct {v0}, Landroid/graphics/Outline;-><init>()V
 
     iput-object v0, p0, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
-
-    new-instance v0, Landroid/graphics/Paint;
-
-    const/4 v1, 0x1
-
-    invoke-direct {v0, v1}, Landroid/graphics/Paint;-><init>(I)V
-
-    iput-object v0, p0, LAnyMenu$Stage;->paint:Landroid/graphics/Paint;
 
     new-instance v0, Landroid/graphics/RectF;
 
@@ -354,15 +338,11 @@
 
     iput-object v0, p0, LAnyMenu$Stage;->glow:LAnyGlow;
 
-    const/16 v0, 0xc
+    new-instance v0, Landroid/graphics/RectF;
 
-    new-array v2, v0, [I
+    invoke-direct {v0}, Landroid/graphics/RectF;-><init>()V
 
-    iput-object v2, p0, LAnyMenu$Stage;->tints:[I
-
-    new-array v0, v0, [F
-
-    iput-object v0, p0, LAnyMenu$Stage;->spots:[F
+    iput-object v0, p0, LAnyMenu$Stage;->row:Landroid/graphics/RectF;
 
     new-instance v0, LAnySpring;
 
@@ -441,16 +421,16 @@
 
     move-result p2
 
-    if-eqz p2, :cond_143
+    if-eqz p2, :cond_138
 
     const p2, -0x4c000001
 
-    goto :goto_145
+    goto :goto_13a
 
-    :cond_143
+    :cond_138
     const/high16 p2, -0x80000000
 
-    :goto_145
+    :goto_13a
     invoke-virtual {v3, p2}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
     const/high16 p2, 0x3fc00000    # 1.5f
@@ -2639,342 +2619,421 @@
 .end method
 
 .method private drawMenu(Landroid/graphics/Canvas;F)V
-    .registers 30
+    .registers 39
 
-    move-object/from16 v0, p0
+    move-object/from16 v10, p0
 
-    move-object/from16 v1, p1
+    move-object/from16 v11, p1
 
-    move/from16 v2, p2
+    move/from16 v12, p2
 
-    iget-object v3, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->lift:LAnyLift;
+    invoke-static {v0}, LAnyMenu;->access$1800(LAnyMenu;)LAnyLift;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, LAnyLift;->menuShown()F
+
+    move-result v23
+
+    iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->lift:LAnyLift;
+    invoke-static {v0}, LAnyMenu;->access$1800(LAnyMenu;)LAnyLift;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, LAnyLift;->menuBlur()F
+
+    move-result v24
+
+    const v0, 0x3b83126f    # 0.004f
+
+    cmpg-float v0, v23, v0
+
+    if-gtz v0, :cond_22
+
+    return-void
+
+    :cond_22
+    iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->dp:F
+    invoke-static {v0}, LAnyMenu;->access$1400(LAnyMenu;)F
+
+    move-result v0
+
+    const/high16 v1, 0x41e00000    # 28.0f
+
+    mul-float/2addr v0, v1
+
+    const/high16 v15, 0x3f800000    # 1.0f
+
+    invoke-static {v15, v12}, Ljava/lang/Math;->min(FF)F
+
+    move-result v1
+
+    mul-float v25, v0, v1
+
+    iget-object v0, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget-object v1, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    invoke-virtual {v0, v1}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->dp:F
+    invoke-static {v1}, LAnyMenu;->access$1400(LAnyMenu;)F
+
+    move-result v1
+
+    const/high16 v2, -0x3dc00000    # -48.0f
+
+    mul-float/2addr v1, v2
+
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->dp:F
+    invoke-static {v3}, LAnyMenu;->access$1400(LAnyMenu;)F
+
+    move-result v3
+
+    mul-float/2addr v3, v2
+
+    invoke-virtual {v0, v1, v3}, Landroid/graphics/RectF;->inset(FF)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget v0, v0, Landroid/graphics/RectF;->left:F
+
+    const/4 v1, 0x0
+
+    invoke-static {v1, v0}, Ljava/lang/Math;->max(FF)F
+
+    move-result v0
+
+    float-to-double v2, v0
+
+    invoke-static {v2, v3}, Ljava/lang/Math;->floor(D)D
+
+    move-result-wide v2
+
+    double-to-int v8, v2
+
+    iget-object v0, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget v0, v0, Landroid/graphics/RectF;->top:F
+
+    invoke-static {v1, v0}, Ljava/lang/Math;->max(FF)F
+
+    move-result v0
+
+    float-to-double v0, v0
+
+    invoke-static {v0, v1}, Ljava/lang/Math;->floor(D)D
+
+    move-result-wide v0
+
+    double-to-int v9, v0
+
+    invoke-virtual/range {p0 .. p0}, LAnyMenu$Stage;->getWidth()I
+
+    move-result v0
+
+    int-to-float v0, v0
+
+    iget-object v1, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget v1, v1, Landroid/graphics/RectF;->right:F
+
+    invoke-static {v0, v1}, Ljava/lang/Math;->min(FF)F
+
+    move-result v0
+
+    float-to-double v0, v0
+
+    invoke-static {v0, v1}, Ljava/lang/Math;->ceil(D)D
+
+    move-result-wide v0
+
+    double-to-int v0, v0
+
+    sub-int v14, v0, v8
+
+    invoke-virtual/range {p0 .. p0}, LAnyMenu$Stage;->getHeight()I
+
+    move-result v0
+
+    int-to-float v0, v0
+
+    iget-object v1, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget v1, v1, Landroid/graphics/RectF;->bottom:F
+
+    invoke-static {v0, v1}, Ljava/lang/Math;->min(FF)F
+
+    move-result v0
+
+    float-to-double v0, v0
+
+    invoke-static {v0, v1}, Ljava/lang/Math;->ceil(D)D
+
+    move-result-wide v0
+
+    double-to-int v0, v0
+
+    sub-int v13, v0, v9
+
+    if-lez v14, :cond_21d
+
+    if-gtz v13, :cond_9c
+
+    goto/16 :goto_21d
+
+    :cond_9c
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    neg-int v1, v8
+
+    int-to-float v1, v1
+
+    neg-int v2, v9
+
+    int-to-float v2, v2
+
+    invoke-virtual {v0, v1, v2}, Landroid/graphics/RectF;->offset(FF)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+
+    invoke-virtual {v0, v1, v2}, Landroid/graphics/RectF;->offset(FF)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+
+    const/high16 v1, 0x40b00000    # 5.5f
+
+    invoke-virtual {v0, v1, v15, v15}, LAnyMaterial$Pane;->thick(FFF)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->lift:LAnyLift;
+    invoke-static {v1}, LAnyMenu;->access$1800(LAnyMenu;)LAnyLift;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, LAnyLift;->deep()F
+
+    move-result v1
+
+    invoke-virtual {v0, v1}, LAnyMaterial$Pane;->bend(F)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+
+    int-to-float v7, v8
+
+    iget v1, v10, LAnyMenu$Stage;->offX:F
+
+    add-float v29, v7, v1
+
+    int-to-float v6, v9
+
+    iget v1, v10, LAnyMenu$Stage;->offY:F
+
+    add-float v30, v6, v1
+
+    const/16 v32, 0x0
+
+    const/16 v33, 0x0
+
+    const/16 v31, 0x0
+
+    move-object/from16 v26, v0
+
+    move/from16 v27, v14
+
+    move/from16 v28, v13
+
+    invoke-virtual/range {v26 .. v33}, LAnyMaterial$Pane;->record(IIFFLAnyMaterial$Soft;Landroid/graphics/RenderNode;F)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    invoke-virtual {v0}, Landroid/graphics/RectF;->width()F
+
+    move-result v0
+
+    iget-object v1, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+
+    invoke-virtual {v1}, Landroid/graphics/RectF;->width()F
+
+    move-result v1
+
+    invoke-static {v15, v1}, Ljava/lang/Math;->max(FF)F
+
+    move-result v1
+
+    div-float/2addr v0, v1
+
+    iget-object v1, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    invoke-virtual {v1}, Landroid/graphics/RectF;->height()F
+
+    move-result v1
+
+    iget-object v2, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+
+    invoke-virtual {v2}, Landroid/graphics/RectF;->height()F
+
+    move-result v2
+
+    invoke-static {v15, v2}, Ljava/lang/Math;->max(FF)F
+
+    move-result v2
+
+    div-float/2addr v1, v2
+
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->lift:LAnyLift;
+    invoke-static {v2}, LAnyMenu;->access$1800(LAnyMenu;)LAnyLift;
+
+    move-result-object v2
+
+    iget-object v2, v2, LAnyLift;->menu:Landroid/graphics/RectF;
+
+    iget v2, v2, Landroid/graphics/RectF;->left:F
+
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->lift:LAnyLift;
     invoke-static {v3}, LAnyMenu;->access$1800(LAnyMenu;)LAnyLift;
 
     move-result-object v3
 
-    invoke-virtual {v3}, LAnyLift;->menuShown()F
+    iget-object v3, v3, LAnyLift;->menu:Landroid/graphics/RectF;
 
-    move-result v3
+    iget v3, v3, Landroid/graphics/RectF;->top:F
 
-    iget-object v4, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+    mul-float v4, v12, v0
 
-    # getter for: LAnyMenu;->lift:LAnyLift;
-    invoke-static {v4}, LAnyMenu;->access$1800(LAnyMenu;)LAnyLift;
+    mul-float v5, v12, v1
 
-    move-result-object v4
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
 
-    invoke-virtual {v4}, LAnyLift;->menuBlur()F
+    iget v1, v0, Landroid/graphics/RectF;->left:F
 
-    move-result v14
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
 
-    const v4, 0x3b83126f    # 0.004f
+    iget v0, v0, Landroid/graphics/RectF;->top:F
 
-    cmpg-float v4, v3, v4
+    iget-object v15, v10, LAnyMenu$Stage;->faint:LAnySpring;
 
-    if-gtz v4, :cond_22
+    iget v15, v15, LAnySpring;->x:F
 
-    return-void
+    const v26, 0x3ec28f5c    # 0.38f
 
-    :cond_22
-    iget-object v4, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+    mul-float v15, v15, v26
 
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {v4}, LAnyMenu;->access$1400(LAnyMenu;)F
+    const/high16 v16, 0x3f800000    # 1.0f
 
-    move-result v4
+    sub-float v15, v16, v15
 
-    const/high16 v5, 0x41e00000    # 28.0f
+    move/from16 v17, v0
 
-    mul-float/2addr v4, v5
+    move-object/from16 v0, p0
 
-    const/high16 v15, 0x3f800000    # 1.0f
+    move/from16 v18, v1
 
-    invoke-static {v15, v2}, Ljava/lang/Math;->min(FF)F
+    move v1, v2
 
-    move-result v5
+    move v2, v3
 
-    mul-float v16, v4, v5
+    move v3, v4
 
-    iget-object v4, v0, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+    move v4, v5
 
-    iget-object v5, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+    move/from16 v5, v18
 
-    invoke-virtual {v4, v5}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
+    move/from16 v34, v6
 
-    iget-object v4, v0, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+    move/from16 v6, v17
 
-    iget-object v5, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+    move/from16 v35, v7
 
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {v5}, LAnyMenu;->access$1400(LAnyMenu;)F
+    move v7, v15
 
-    move-result v5
+    invoke-direct/range {v0 .. v9}, LAnyMenu$Stage;->touched(FFFFFFFII)V
 
-    const/high16 v6, -0x3dc00000    # -48.0f
+    iget-object v0, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
 
-    mul-float/2addr v5, v6
+    iget-object v1, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
 
-    iget-object v7, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+    const/16 v19, 0x0
 
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {v7}, LAnyMenu;->access$1400(LAnyMenu;)F
+    iget-object v2, v10, LAnyMenu$Stage;->none:LAnyMaterial$Light;
 
-    move-result v7
-
-    mul-float/2addr v7, v6
-
-    invoke-virtual {v4, v5, v7}, Landroid/graphics/RectF;->inset(FF)V
-
-    iget-object v4, v0, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget v4, v4, Landroid/graphics/RectF;->left:F
-
-    const/4 v5, 0x0
-
-    invoke-static {v5, v4}, Ljava/lang/Math;->max(FF)F
-
-    move-result v4
-
-    float-to-double v6, v4
-
-    invoke-static {v6, v7}, Ljava/lang/Math;->floor(D)D
-
-    move-result-wide v6
-
-    double-to-int v4, v6
-
-    iget-object v6, v0, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget v6, v6, Landroid/graphics/RectF;->top:F
-
-    invoke-static {v5, v6}, Ljava/lang/Math;->max(FF)F
-
-    move-result v5
-
-    float-to-double v5, v5
-
-    invoke-static {v5, v6}, Ljava/lang/Math;->floor(D)D
-
-    move-result-wide v5
-
-    double-to-int v5, v5
-
-    invoke-virtual/range {p0 .. p0}, LAnyMenu$Stage;->getWidth()I
-
-    move-result v6
-
-    int-to-float v6, v6
-
-    iget-object v7, v0, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget v7, v7, Landroid/graphics/RectF;->right:F
-
-    invoke-static {v6, v7}, Ljava/lang/Math;->min(FF)F
-
-    move-result v6
-
-    float-to-double v6, v6
-
-    invoke-static {v6, v7}, Ljava/lang/Math;->ceil(D)D
-
-    move-result-wide v6
-
-    double-to-int v6, v6
-
-    sub-int v13, v6, v4
-
-    invoke-virtual/range {p0 .. p0}, LAnyMenu$Stage;->getHeight()I
-
-    move-result v6
-
-    int-to-float v6, v6
-
-    iget-object v7, v0, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget v7, v7, Landroid/graphics/RectF;->bottom:F
-
-    invoke-static {v6, v7}, Ljava/lang/Math;->min(FF)F
-
-    move-result v6
-
-    float-to-double v6, v6
-
-    invoke-static {v6, v7}, Ljava/lang/Math;->ceil(D)D
-
-    move-result-wide v6
-
-    double-to-int v6, v6
-
-    sub-int v12, v6, v5
-
-    if-lez v13, :cond_1da
-
-    if-gtz v12, :cond_9c
-
-    goto/16 :goto_1da
-
-    :cond_9c
-    iget-object v6, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    neg-int v7, v4
-
-    int-to-float v7, v7
-
-    neg-int v8, v5
-
-    int-to-float v8, v8
-
-    invoke-virtual {v6, v7, v8}, Landroid/graphics/RectF;->offset(FF)V
-
-    iget-object v6, v0, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
-
-    invoke-virtual {v6, v7, v8}, Landroid/graphics/RectF;->offset(FF)V
-
-    iget-object v6, v0, LAnyMenu$Stage;->light:LAnyMaterial$Light;
-
-    iget v7, v0, LAnyMenu$Stage;->x:F
-
-    int-to-float v11, v4
-
-    sub-float/2addr v7, v11
-
-    iget v4, v0, LAnyMenu$Stage;->y:F
-
-    int-to-float v10, v5
-
-    sub-float/2addr v4, v10
-
-    invoke-virtual {v6, v7, v4}, LAnyMaterial$Light;->at(FF)LAnyMaterial$Light;
-
-    iget-object v4, v0, LAnyMenu$Stage;->light:LAnyMaterial$Light;
-
-    iget-object v5, v0, LAnyMenu$Stage;->glow:LAnyGlow;
-
-    iget-object v6, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->material:LAnyMaterial;
-    invoke-static {v6}, LAnyMenu;->access$1100(LAnyMenu;)LAnyMaterial;
-
-    move-result-object v6
-
-    iget v6, v6, LAnyMaterial;->dark:F
-
-    invoke-virtual {v4, v5, v6}, LAnyMaterial$Light;->menu(LAnyGlow;F)LAnyMaterial$Light;
-
-    iget-object v4, v0, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
-
-    const/high16 v5, 0x40b00000    # 5.5f
-
-    invoke-virtual {v4, v5, v15, v15}, LAnyMaterial$Pane;->thick(FFF)V
-
-    iget-object v4, v0, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
-
-    iget-object v5, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->lift:LAnyLift;
-    invoke-static {v5}, LAnyMenu;->access$1800(LAnyMenu;)LAnyLift;
-
-    move-result-object v5
-
-    invoke-virtual {v5}, LAnyLift;->deep()F
-
-    move-result v5
-
-    invoke-virtual {v4, v5}, LAnyMaterial$Pane;->bend(F)V
-
-    iget-object v4, v0, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
-
-    iget v5, v0, LAnyMenu$Stage;->offX:F
-
-    add-float v20, v11, v5
-
-    iget v5, v0, LAnyMenu$Stage;->offY:F
-
-    add-float v21, v10, v5
-
-    const/16 v23, 0x0
-
-    const/16 v24, 0x0
-
-    const/16 v22, 0x0
-
-    move-object/from16 v17, v4
-
-    move/from16 v18, v13
-
-    move/from16 v19, v12
-
-    invoke-virtual/range {v17 .. v24}, LAnyMaterial$Pane;->record(IIFFLAnyMaterial$Soft;Landroid/graphics/RenderNode;F)V
-
-    iget-object v4, v0, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
-
-    iget-object v5, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+    const/4 v3, 0x0
 
     const/16 v17, 0x0
 
-    iget-object v9, v0, LAnyMenu$Stage;->light:LAnyMaterial$Light;
-
-    const/4 v7, 0x0
-
-    const/4 v8, 0x0
-
     const/16 v18, 0x0
 
-    move/from16 v6, v16
+    move v4, v13
 
-    move-object/from16 v19, v9
+    move-object v13, v0
 
-    move-object/from16 v9, v18
+    move v0, v14
 
-    move/from16 v25, v10
+    move-object v14, v1
 
-    move/from16 v10, v17
+    move/from16 v1, v16
 
-    move/from16 v26, v11
+    move/from16 v15, v25
 
-    move-object/from16 v11, v19
+    move-object/from16 v16, v3
 
-    move v15, v12
+    move-object/from16 v20, v2
 
-    move-object/from16 v12, v19
+    move-object/from16 v21, v2
 
-    move v1, v13
+    move/from16 v22, v23
 
-    move v13, v3
-
-    invoke-virtual/range {v4 .. v13}, LAnyMaterial$Pane;->set(Landroid/graphics/RectF;FLandroid/graphics/RectF;FLandroid/graphics/RectF;FLAnyMaterial$Light;LAnyMaterial$Light;F)V
+    invoke-virtual/range {v13 .. v22}, LAnyMaterial$Pane;->set(Landroid/graphics/RectF;FLandroid/graphics/RectF;FLandroid/graphics/RectF;FLAnyMaterial$Light;LAnyMaterial$Light;F)V
 
     invoke-direct/range {p0 .. p0}, LAnyMenu$Stage;->writeRows()V
 
-    iget-object v4, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    iget-object v2, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
-    const/4 v5, 0x0
+    const/4 v3, 0x0
 
-    invoke-virtual {v4, v5, v5, v1, v15}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
+    invoke-virtual {v2, v3, v3, v0, v4}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
 
-    iget-object v1, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
-    invoke-virtual {v1}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
+    invoke-virtual {v0}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
 
-    move-result-object v1
+    move-result-object v0
 
-    invoke-direct {v0, v1}, LAnyMenu$Stage;->along(Landroid/graphics/Canvas;)V
+    invoke-direct {v10, v0}, LAnyMenu$Stage;->along(Landroid/graphics/Canvas;)V
 
-    iget-object v4, v0, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+    iget-object v2, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
 
-    iget v4, v4, Landroid/graphics/RectF;->left:F
+    iget v2, v2, Landroid/graphics/RectF;->left:F
 
-    iget-object v5, v0, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+    iget-object v3, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
 
-    iget v5, v5, Landroid/graphics/RectF;->top:F
+    iget v3, v3, Landroid/graphics/RectF;->top:F
 
-    invoke-virtual {v1, v4, v5}, Landroid/graphics/RecordingCanvas;->translate(FF)V
+    invoke-virtual {v0, v2, v3}, Landroid/graphics/RecordingCanvas;->translate(FF)V
 
-    invoke-virtual {v1, v2, v2}, Landroid/graphics/RecordingCanvas;->scale(FF)V
+    invoke-virtual {v0, v12, v12}, Landroid/graphics/RecordingCanvas;->scale(FF)V
 
-    iget-object v2, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->lift:LAnyLift;
     invoke-static {v2}, LAnyMenu;->access$1800(LAnyMenu;)LAnyLift;
@@ -2987,1032 +3046,308 @@
 
     neg-float v2, v2
 
-    iget-object v4, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->lift:LAnyLift;
-    invoke-static {v4}, LAnyMenu;->access$1800(LAnyMenu;)LAnyLift;
+    invoke-static {v3}, LAnyMenu;->access$1800(LAnyMenu;)LAnyLift;
 
-    move-result-object v4
+    move-result-object v3
 
-    iget-object v4, v4, LAnyLift;->menu:Landroid/graphics/RectF;
+    iget-object v3, v3, LAnyLift;->menu:Landroid/graphics/RectF;
 
-    iget v4, v4, Landroid/graphics/RectF;->top:F
+    iget v3, v3, Landroid/graphics/RectF;->top:F
 
-    neg-float v4, v4
+    neg-float v3, v3
 
-    invoke-virtual {v1, v2, v4}, Landroid/graphics/RecordingCanvas;->translate(FF)V
+    invoke-virtual {v0, v2, v3}, Landroid/graphics/RecordingCanvas;->translate(FF)V
 
-    iget-object v2, v0, LAnyMenu$Stage;->list:Landroid/graphics/RenderNode;
+    iget-object v2, v10, LAnyMenu$Stage;->list:Landroid/graphics/RenderNode;
 
-    invoke-virtual {v1, v2}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+    invoke-virtual {v0, v2}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
-    iget-object v1, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
-    invoke-virtual {v1}, Landroid/graphics/RenderNode;->endRecording()V
+    invoke-virtual {v0}, Landroid/graphics/RenderNode;->endRecording()V
 
-    iget-object v1, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
     const/high16 v2, 0x3e800000    # 0.25f
 
-    cmpl-float v2, v14, v2
+    cmpl-float v2, v24, v2
 
-    if-lez v2, :cond_16e
+    if-lez v2, :cond_1b8
 
-    iget-object v2, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->dp:F
     invoke-static {v2}, LAnyMenu;->access$1400(LAnyMenu;)F
 
     move-result v2
 
-    mul-float/2addr v14, v2
+    mul-float v24, v24, v2
 
-    invoke-static {v14}, LAnyMaterial;->blur(F)Landroid/graphics/RenderEffect;
+    invoke-static/range {v24 .. v24}, LAnyMaterial;->blur(F)Landroid/graphics/RenderEffect;
 
     move-result-object v2
 
-    goto :goto_16f
+    goto :goto_1b9
 
-    :cond_16e
+    :cond_1b8
     const/4 v2, 0x0
 
-    :goto_16f
-    invoke-virtual {v1, v2}, Landroid/graphics/RenderNode;->setRenderEffect(Landroid/graphics/RenderEffect;)Z
+    :goto_1b9
+    invoke-virtual {v0, v2}, Landroid/graphics/RenderNode;->setRenderEffect(Landroid/graphics/RenderEffect;)Z
 
-    iget-object v6, v0, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
+    iget-object v2, v10, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
 
-    iget-object v1, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
 
-    iget v1, v1, Landroid/graphics/RectF;->left:F
+    iget v0, v0, Landroid/graphics/RectF;->left:F
 
-    invoke-static {v1}, Ljava/lang/Math;->round(F)I
+    invoke-static {v0}, Ljava/lang/Math;->round(F)I
 
-    move-result v7
+    move-result v3
 
-    iget-object v1, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
 
-    iget v1, v1, Landroid/graphics/RectF;->top:F
+    iget v0, v0, Landroid/graphics/RectF;->top:F
 
-    invoke-static {v1}, Ljava/lang/Math;->round(F)I
+    invoke-static {v0}, Ljava/lang/Math;->round(F)I
 
-    move-result v8
+    move-result v4
 
-    iget-object v1, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
 
-    iget v1, v1, Landroid/graphics/RectF;->right:F
+    iget v0, v0, Landroid/graphics/RectF;->right:F
 
-    invoke-static {v1}, Ljava/lang/Math;->round(F)I
+    invoke-static {v0}, Ljava/lang/Math;->round(F)I
 
-    move-result v9
+    move-result v5
 
-    iget-object v1, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
 
-    iget v1, v1, Landroid/graphics/RectF;->bottom:F
+    iget v0, v0, Landroid/graphics/RectF;->bottom:F
 
-    invoke-static {v1}, Ljava/lang/Math;->round(F)I
+    invoke-static {v0}, Ljava/lang/Math;->round(F)I
 
-    move-result v10
+    move-result v6
 
-    move/from16 v11, v16
+    move/from16 v7, v25
 
-    invoke-virtual/range {v6 .. v11}, Landroid/graphics/Outline;->setRoundRect(IIIIF)V
+    invoke-virtual/range {v2 .. v7}, Landroid/graphics/Outline;->setRoundRect(IIIIF)V
 
-    iget-object v1, v0, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
+    iget-object v0, v10, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
 
-    const/high16 v2, 0x3f800000    # 1.0f
+    invoke-virtual {v0, v1}, Landroid/graphics/Outline;->setAlpha(F)V
 
-    invoke-virtual {v1, v2}, Landroid/graphics/Outline;->setAlpha(F)V
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
-    iget-object v1, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    iget-object v2, v10, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
 
-    iget-object v2, v0, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
+    invoke-virtual {v0, v2}, Landroid/graphics/RenderNode;->setOutline(Landroid/graphics/Outline;)Z
 
-    invoke-virtual {v1, v2}, Landroid/graphics/RenderNode;->setOutline(Landroid/graphics/Outline;)Z
-
-    iget-object v1, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
     const/4 v2, 0x1
 
-    invoke-virtual {v1, v2}, Landroid/graphics/RenderNode;->setClipToOutline(Z)Z
+    invoke-virtual {v0, v2}, Landroid/graphics/RenderNode;->setClipToOutline(Z)Z
 
-    iget-object v1, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
-    iget-object v2, v0, LAnyMenu$Stage;->faint:LAnySpring;
+    iget-object v2, v10, LAnyMenu$Stage;->faint:LAnySpring;
 
     iget v2, v2, LAnySpring;->x:F
 
-    const v4, 0x3ec28f5c    # 0.38f
+    mul-float v2, v2, v26
 
-    mul-float/2addr v2, v4
+    sub-float v15, v1, v2
 
-    const/high16 v4, 0x3f800000    # 1.0f
+    mul-float v1, v23, v15
 
-    sub-float v15, v4, v2
-
-    mul-float/2addr v3, v15
-
-    invoke-virtual {v1, v3}, Landroid/graphics/RenderNode;->setAlpha(F)Z
+    invoke-virtual {v0, v1}, Landroid/graphics/RenderNode;->setAlpha(F)Z
 
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->save()I
 
-    move-object/from16 v1, p1
+    move/from16 v1, v34
 
-    move/from16 v3, v25
+    move/from16 v0, v35
 
-    move/from16 v2, v26
+    invoke-virtual {v11, v0, v1}, Landroid/graphics/Canvas;->translate(FF)V
 
-    invoke-virtual {v1, v2, v3}, Landroid/graphics/Canvas;->translate(FF)V
+    iget-object v0, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
 
-    iget-object v2, v0, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+    iget-object v0, v0, LAnyMaterial$Pane;->node:Landroid/graphics/RenderNode;
 
-    iget-object v2, v2, LAnyMaterial$Pane;->node:Landroid/graphics/RenderNode;
+    invoke-virtual {v11, v0}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
-    invoke-virtual {v1, v2}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
-    iget-object v2, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v1, v2}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+    invoke-virtual {v11, v0}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->restore()V
 
-    :cond_1da
-    :goto_1da
+    :cond_21d
+    :goto_21d
     return-void
 .end method
 
 .method private drawNest(Landroid/graphics/Canvas;)V
-    .registers 29
+    .registers 36
 
-    move-object/from16 v0, p0
+    move-object/from16 v10, p0
 
-    move-object/from16 v1, p1
+    move-object/from16 v11, p1
 
-    iget-object v2, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v0}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, LAnyNest;->shown()F
+
+    move-result v22
+
+    iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v0}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, LAnyNest;->middle()F
+
+    move-result v0
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v1}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v1
+
+    iget v1, v1, LAnyNest;->head:F
+
+    sub-float/2addr v0, v1
+
+    const v1, 0x3b83126f    # 0.004f
+
+    cmpg-float v1, v22, v1
+
+    if-gtz v1, :cond_29
+
+    return-void
+
+    :cond_29
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v1}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v1
+
+    iget-object v2, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    invoke-virtual {v1, v2}, LAnyNest;->at(Landroid/graphics/RectF;)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v1}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v1
+
+    iget-boolean v1, v1, LAnyNest;->both:Z
+
+    const/4 v15, 0x0
+
+    const/high16 v14, 0x3f800000    # 1.0f
+
+    if-eqz v1, :cond_c1
+
+    iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->above:LAnyMenu;
+    invoke-static {v0}, LAnyMenu;->access$1600(LAnyMenu;)LAnyMenu;
+
+    move-result-object v0
+
+    # getter for: LAnyMenu;->stage:LAnyMenu$Stage;
+    invoke-static {v0}, LAnyMenu;->access$000(LAnyMenu;)LAnyMenu$Stage;
+
+    move-result-object v0
+
+    iget-object v1, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
+
+    invoke-virtual {v0, v1}, LAnyMenu$Stage;->outline(Landroid/graphics/RectF;)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
+
+    invoke-virtual {v0}, Landroid/graphics/RectF;->width()F
+
+    move-result v0
+
+    iget-object v1, v10, LAnyMenu$Stage;->first:Landroid/graphics/RectF;
+
+    invoke-virtual {v1}, Landroid/graphics/RectF;->width()F
+
+    move-result v1
+
+    invoke-static {v14, v1}, Ljava/lang/Math;->max(FF)F
+
+    move-result v1
+
+    div-float/2addr v0, v1
+
+    iget-object v1, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
+
+    iget v1, v1, Landroid/graphics/RectF;->top:F
+
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->nest:LAnyNest;
     invoke-static {v2}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
 
     move-result-object v2
 
-    invoke-virtual {v2}, LAnyNest;->shown()F
+    iget-object v2, v2, LAnyNest;->rest:Landroid/graphics/RectF;
 
-    move-result v2
+    iget v2, v2, Landroid/graphics/RectF;->top:F
 
-    iget-object v3, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v3, v10, LAnyMenu$Stage;->first:Landroid/graphics/RectF;
 
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v3}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+    iget v3, v3, Landroid/graphics/RectF;->top:F
 
-    move-result-object v3
+    sub-float/2addr v2, v3
 
-    invoke-virtual {v3}, LAnyNest;->middle()F
-
-    move-result v3
-
-    iget-object v4, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v4}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v4
-
-    iget v4, v4, LAnyNest;->head:F
-
-    sub-float/2addr v3, v4
-
-    const v4, 0x3b83126f    # 0.004f
-
-    cmpg-float v4, v2, v4
-
-    if-gtz v4, :cond_29
-
-    return-void
-
-    :cond_29
-    iget-object v4, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v4}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v4
-
-    iget-object v5, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    invoke-virtual {v4, v5}, LAnyNest;->at(Landroid/graphics/RectF;)V
-
-    iget-object v4, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v4}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v4
-
-    iget-boolean v4, v4, LAnyNest;->both:Z
-
-    const/4 v13, 0x0
-
-    const/high16 v14, 0x3f800000    # 1.0f
-
-    if-eqz v4, :cond_c1
-
-    iget-object v3, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->above:LAnyMenu;
-    invoke-static {v3}, LAnyMenu;->access$1600(LAnyMenu;)LAnyMenu;
-
-    move-result-object v3
-
-    # getter for: LAnyMenu;->stage:LAnyMenu$Stage;
-    invoke-static {v3}, LAnyMenu;->access$000(LAnyMenu;)LAnyMenu$Stage;
-
-    move-result-object v3
-
-    iget-object v4, v0, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    invoke-virtual {v3, v4}, LAnyMenu$Stage;->outline(Landroid/graphics/RectF;)V
-
-    iget-object v3, v0, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    invoke-virtual {v3}, Landroid/graphics/RectF;->width()F
-
-    move-result v3
-
-    iget-object v4, v0, LAnyMenu$Stage;->first:Landroid/graphics/RectF;
-
-    invoke-virtual {v4}, Landroid/graphics/RectF;->width()F
-
-    move-result v4
-
-    invoke-static {v14, v4}, Ljava/lang/Math;->max(FF)F
-
-    move-result v4
-
-    div-float/2addr v3, v4
-
-    iget-object v4, v0, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    iget v4, v4, Landroid/graphics/RectF;->top:F
-
-    iget-object v5, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v5}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v5
-
-    iget-object v5, v5, LAnyNest;->rest:Landroid/graphics/RectF;
-
-    iget v5, v5, Landroid/graphics/RectF;->top:F
-
-    iget-object v6, v0, LAnyMenu$Stage;->first:Landroid/graphics/RectF;
-
-    iget v6, v6, Landroid/graphics/RectF;->top:F
-
-    sub-float/2addr v5, v6
-
-    iget-object v6, v0, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    invoke-virtual {v6}, Landroid/graphics/RectF;->height()F
-
-    move-result v6
-
-    mul-float/2addr v5, v6
-
-    iget-object v6, v0, LAnyMenu$Stage;->first:Landroid/graphics/RectF;
-
-    invoke-virtual {v6}, Landroid/graphics/RectF;->height()F
-
-    move-result v6
-
-    invoke-static {v14, v6}, Ljava/lang/Math;->max(FF)F
-
-    move-result v6
-
-    div-float/2addr v5, v6
-
-    add-float/2addr v4, v5
-
-    iget-object v5, v0, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    iget v5, v5, Landroid/graphics/RectF;->left:F
-
-    iget-object v6, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v6}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v6
-
-    iget-object v6, v6, LAnyNest;->rest:Landroid/graphics/RectF;
-
-    iget v6, v6, Landroid/graphics/RectF;->left:F
-
-    iget-object v7, v0, LAnyMenu$Stage;->first:Landroid/graphics/RectF;
-
-    iget v7, v7, Landroid/graphics/RectF;->left:F
-
-    sub-float/2addr v6, v7
-
-    mul-float/2addr v6, v3
-
-    add-float/2addr v5, v6
-
-    iget-object v6, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    iget-object v7, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v7}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v7
-
-    iget-object v7, v7, LAnyNest;->rest:Landroid/graphics/RectF;
-
-    invoke-virtual {v7}, Landroid/graphics/RectF;->width()F
-
-    move-result v7
-
-    mul-float/2addr v7, v3
-
-    add-float/2addr v7, v5
-
-    iget-object v8, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v8}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v8
-
-    iget-object v8, v8, LAnyNest;->rest:Landroid/graphics/RectF;
-
-    invoke-virtual {v8}, Landroid/graphics/RectF;->height()F
-
-    move-result v8
-
-    mul-float/2addr v8, v3
-
-    add-float/2addr v8, v4
-
-    invoke-virtual {v6, v5, v4, v7, v8}, Landroid/graphics/RectF;->set(FFFF)V
-
-    move v15, v3
-
-    move/from16 v16, v13
-
-    goto :goto_c4
-
-    :cond_c1
-    move/from16 v16, v3
-
-    move v15, v14
-
-    :goto_c4
-    invoke-direct/range {p0 .. p0}, LAnyMenu$Stage;->pull()V
-
-    iget-object v3, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+    iget-object v3, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
 
     invoke-virtual {v3}, Landroid/graphics/RectF;->height()F
 
     move-result v3
 
-    const/high16 v4, 0x40000000    # 2.0f
+    mul-float/2addr v2, v3
 
-    div-float/2addr v3, v4
+    iget-object v3, v10, LAnyMenu$Stage;->first:Landroid/graphics/RectF;
 
-    iget-object v4, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v4}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v4
-
-    iget-object v5, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {v5}, LAnyMenu;->access$1400(LAnyMenu;)F
-
-    move-result v5
-
-    const/high16 v6, 0x41e00000    # 28.0f
-
-    mul-float/2addr v5, v6
-
-    invoke-virtual {v4, v5}, LAnyNest;->corner(F)F
-
-    move-result v4
-
-    invoke-static {v3, v4}, Ljava/lang/Math;->min(FF)F
+    invoke-virtual {v3}, Landroid/graphics/RectF;->height()F
 
     move-result v3
 
-    mul-float v17, v3, v15
-
-    iget-object v3, v0, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget-object v4, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    invoke-virtual {v3, v4}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
-
-    iget-object v3, v0, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget-object v4, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {v4}, LAnyMenu;->access$1400(LAnyMenu;)F
-
-    move-result v4
-
-    const/high16 v5, -0x3dc00000    # -48.0f
-
-    mul-float/2addr v4, v5
-
-    iget-object v6, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {v6}, LAnyMenu;->access$1400(LAnyMenu;)F
-
-    move-result v6
-
-    mul-float/2addr v6, v5
-
-    invoke-virtual {v3, v4, v6}, Landroid/graphics/RectF;->inset(FF)V
-
-    iget-object v3, v0, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget v3, v3, Landroid/graphics/RectF;->left:F
-
-    invoke-static {v13, v3}, Ljava/lang/Math;->max(FF)F
+    invoke-static {v14, v3}, Ljava/lang/Math;->max(FF)F
 
     move-result v3
 
-    float-to-double v3, v3
+    div-float/2addr v2, v3
 
-    invoke-static {v3, v4}, Ljava/lang/Math;->floor(D)D
+    add-float/2addr v1, v2
 
-    move-result-wide v3
+    iget-object v2, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
 
-    double-to-int v3, v3
+    iget v2, v2, Landroid/graphics/RectF;->left:F
 
-    iget-object v4, v0, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget v4, v4, Landroid/graphics/RectF;->top:F
-
-    invoke-static {v13, v4}, Ljava/lang/Math;->max(FF)F
-
-    move-result v4
-
-    float-to-double v4, v4
-
-    invoke-static {v4, v5}, Ljava/lang/Math;->floor(D)D
-
-    move-result-wide v4
-
-    double-to-int v4, v4
-
-    invoke-virtual/range {p0 .. p0}, LAnyMenu$Stage;->getWidth()I
-
-    move-result v5
-
-    int-to-float v5, v5
-
-    iget-object v6, v0, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget v6, v6, Landroid/graphics/RectF;->right:F
-
-    invoke-static {v5, v6}, Ljava/lang/Math;->min(FF)F
-
-    move-result v5
-
-    float-to-double v5, v5
-
-    invoke-static {v5, v6}, Ljava/lang/Math;->ceil(D)D
-
-    move-result-wide v5
-
-    double-to-int v5, v5
-
-    sub-int v12, v5, v3
-
-    invoke-virtual/range {p0 .. p0}, LAnyMenu$Stage;->getHeight()I
-
-    move-result v5
-
-    int-to-float v5, v5
-
-    iget-object v6, v0, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget v6, v6, Landroid/graphics/RectF;->bottom:F
-
-    invoke-static {v5, v6}, Ljava/lang/Math;->min(FF)F
-
-    move-result v5
-
-    float-to-double v5, v5
-
-    invoke-static {v5, v6}, Ljava/lang/Math;->ceil(D)D
-
-    move-result-wide v5
-
-    double-to-int v5, v5
-
-    sub-int v11, v5, v4
-
-    if-lez v12, :cond_385
-
-    if-gtz v11, :cond_151
-
-    goto/16 :goto_385
-
-    :cond_151
-    iget-object v5, v0, LAnyMenu$Stage;->behind:Landroid/graphics/RenderNode;
-
-    iget-object v6, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->root:Landroid/view/View;
-    invoke-static {v6}, LAnyMenu;->access$700(LAnyMenu;)Landroid/view/View;
-
-    move-result-object v6
-
-    invoke-virtual {v6}, Landroid/view/View;->getWidth()I
-
-    move-result v6
-
-    iget-object v7, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->root:Landroid/view/View;
-    invoke-static {v7}, LAnyMenu;->access$700(LAnyMenu;)Landroid/view/View;
-
-    move-result-object v7
-
-    invoke-virtual {v7}, Landroid/view/View;->getHeight()I
-
-    move-result v7
-
-    const/4 v10, 0x0
-
-    invoke-virtual {v5, v10, v10, v6, v7}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
-
-    iget-object v5, v0, LAnyMenu$Stage;->behind:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v5}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
-
-    move-result-object v5
-
-    iget-object v6, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->above:LAnyMenu;
-    invoke-static {v6}, LAnyMenu;->access$1600(LAnyMenu;)LAnyMenu;
-
-    move-result-object v6
-
-    # getter for: LAnyMenu;->stage:LAnyMenu$Stage;
-    invoke-static {v6}, LAnyMenu;->access$000(LAnyMenu;)LAnyMenu$Stage;
-
-    move-result-object v6
-
-    iget v6, v6, LAnyMenu$Stage;->offX:F
-
-    iget-object v7, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->above:LAnyMenu;
-    invoke-static {v7}, LAnyMenu;->access$1600(LAnyMenu;)LAnyMenu;
-
-    move-result-object v7
-
-    # getter for: LAnyMenu;->stage:LAnyMenu$Stage;
-    invoke-static {v7}, LAnyMenu;->access$000(LAnyMenu;)LAnyMenu$Stage;
-
-    move-result-object v7
-
-    iget v7, v7, LAnyMenu$Stage;->offY:F
-
-    invoke-virtual {v5, v6, v7}, Landroid/graphics/RecordingCanvas;->translate(FF)V
-
-    iget-object v6, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->above:LAnyMenu;
-    invoke-static {v6}, LAnyMenu;->access$1600(LAnyMenu;)LAnyMenu;
-
-    move-result-object v6
-
-    # getter for: LAnyMenu;->gone:Z
-    invoke-static {v6}, LAnyMenu;->access$3000(LAnyMenu;)Z
-
-    move-result v6
-
-    if-nez v6, :cond_1a7
-
-    iget-object v6, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->above:LAnyMenu;
-    invoke-static {v6}, LAnyMenu;->access$1600(LAnyMenu;)LAnyMenu;
-
-    move-result-object v6
-
-    # getter for: LAnyMenu;->stage:LAnyMenu$Stage;
-    invoke-static {v6}, LAnyMenu;->access$000(LAnyMenu;)LAnyMenu$Stage;
-
-    move-result-object v6
-
-    iget-object v6, v6, LAnyMenu$Stage;->whole:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v5, v6}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
-
-    :cond_1a7
-    iget-object v5, v0, LAnyMenu$Stage;->behind:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v5}, Landroid/graphics/RenderNode;->endRecording()V
-
-    iget-object v5, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    neg-int v6, v3
-
-    int-to-float v6, v6
-
-    neg-int v7, v4
-
-    int-to-float v7, v7
-
-    invoke-virtual {v5, v6, v7}, Landroid/graphics/RectF;->offset(FF)V
-
-    iget-object v5, v0, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
-
-    invoke-virtual {v5, v6, v7}, Landroid/graphics/RectF;->offset(FF)V
-
-    iget-object v5, v0, LAnyMenu$Stage;->light:LAnyMaterial$Light;
-
-    iget v6, v0, LAnyMenu$Stage;->x:F
-
-    int-to-float v9, v3
-
-    sub-float/2addr v6, v9
-
-    iget v3, v0, LAnyMenu$Stage;->y:F
-
-    int-to-float v8, v4
-
-    sub-float/2addr v3, v8
-
-    invoke-virtual {v5, v6, v3}, LAnyMaterial$Light;->at(FF)LAnyMaterial$Light;
-
-    iget-object v3, v0, LAnyMenu$Stage;->light:LAnyMaterial$Light;
-
-    iget-object v4, v0, LAnyMenu$Stage;->glow:LAnyGlow;
-
-    iget-object v5, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->material:LAnyMaterial;
-    invoke-static {v5}, LAnyMenu;->access$1100(LAnyMenu;)LAnyMaterial;
-
-    move-result-object v5
-
-    iget v5, v5, LAnyMaterial;->dark:F
-
-    invoke-virtual {v3, v4, v5}, LAnyMaterial$Light;->menu(LAnyGlow;F)LAnyMaterial$Light;
-
-    iget-object v3, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v3}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v3
-
-    invoke-virtual {v3}, LAnyNest;->thick()F
-
-    move-result v3
-
-    iget-object v4, v0, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
-
-    const v5, 0x3f333333    # 0.7f
-
-    const/high16 v6, 0x40b00000    # 5.5f
-
-    invoke-static {v5, v6, v3}, LAnyDrop;->mix(FFF)F
-
-    move-result v5
-
-    const v6, 0x3eb33333    # 0.35f
-
-    invoke-static {v6, v14, v3}, LAnyDrop;->mix(FFF)F
-
-    move-result v6
-
-    invoke-virtual {v4, v5, v6, v14}, LAnyMaterial$Pane;->thick(FFF)V
-
-    iget-object v4, v0, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
-
-    invoke-virtual {v4, v3}, LAnyMaterial$Pane;->bend(F)V
-
-    iget-object v3, v0, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
-
-    iget v4, v0, LAnyMenu$Stage;->offX:F
-
-    add-float v21, v9, v4
-
-    iget v4, v0, LAnyMenu$Stage;->offY:F
-
-    add-float v22, v8, v4
-
-    iget-object v4, v0, LAnyMenu$Stage;->behind:Landroid/graphics/RenderNode;
-
-    const/16 v25, 0x0
-
-    const/16 v23, 0x0
-
-    move-object/from16 v18, v3
-
-    move/from16 v19, v12
-
-    move/from16 v20, v11
-
-    move-object/from16 v24, v4
-
-    invoke-virtual/range {v18 .. v25}, LAnyMaterial$Pane;->record(IIFFLAnyMaterial$Soft;Landroid/graphics/RenderNode;F)V
-
-    iget-object v3, v0, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
-
-    iget-object v4, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    const/16 v18, 0x0
-
-    iget-object v7, v0, LAnyMenu$Stage;->light:LAnyMaterial$Light;
-
-    const/4 v6, 0x0
-
-    const/16 v19, 0x0
-
-    const/16 v20, 0x0
-
-    move/from16 v5, v17
-
-    move-object/from16 v21, v7
-
-    move/from16 v7, v19
-
-    move v14, v8
-
-    move-object/from16 v8, v20
-
-    move v13, v9
-
-    move/from16 v9, v18
-
-    move-object/from16 v10, v21
-
-    move/from16 v26, v11
-
-    move-object/from16 v11, v21
-
-    move v1, v12
-
-    move v12, v2
-
-    invoke-virtual/range {v3 .. v12}, LAnyMaterial$Pane;->set(Landroid/graphics/RectF;FLandroid/graphics/RectF;FLandroid/graphics/RectF;FLAnyMaterial$Light;LAnyMaterial$Light;F)V
-
-    invoke-direct/range {p0 .. p0}, LAnyMenu$Stage;->writeRows()V
-
-    iget-object v3, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
-
-    move/from16 v10, v26
-
-    const/4 v11, 0x0
-
-    invoke-virtual {v3, v11, v11, v1, v10}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
-
-    iget-object v3, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v3}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
-
-    move-result-object v3
-
-    invoke-direct {v0, v3}, LAnyMenu$Stage;->along(Landroid/graphics/Canvas;)V
-
-    iget-object v4, v0, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
-
-    iget v4, v4, Landroid/graphics/RectF;->left:F
-
-    iget-object v5, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v5}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v5
-
-    iget-boolean v5, v5, LAnyNest;->both:Z
-
-    if-eqz v5, :cond_260
-
-    iget-object v5, v0, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
-
-    iget v5, v5, Landroid/graphics/RectF;->top:F
-
-    goto :goto_26d
-
-    :cond_260
-    iget-object v5, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v5}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v5
-
-    iget-object v5, v5, LAnyNest;->rest:Landroid/graphics/RectF;
-
-    iget v5, v5, Landroid/graphics/RectF;->top:F
-
-    add-float v5, v5, v16
-
-    sub-float/2addr v5, v14
-
-    :goto_26d
-    invoke-virtual {v3, v4, v5}, Landroid/graphics/RecordingCanvas;->translate(FF)V
-
-    invoke-virtual {v3, v15, v15}, Landroid/graphics/RecordingCanvas;->scale(FF)V
-
-    iget-object v4, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v4}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v4
-
-    iget-object v4, v4, LAnyNest;->rest:Landroid/graphics/RectF;
-
-    iget v4, v4, Landroid/graphics/RectF;->left:F
-
-    neg-float v4, v4
-
-    iget-object v5, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v5}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v5
-
-    iget-object v5, v5, LAnyNest;->rest:Landroid/graphics/RectF;
-
-    iget v5, v5, Landroid/graphics/RectF;->top:F
-
-    neg-float v5, v5
-
-    invoke-virtual {v3, v4, v5}, Landroid/graphics/RecordingCanvas;->translate(FF)V
-
-    iget-object v4, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v4}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v4
-
-    iget-boolean v4, v4, LAnyNest;->both:Z
-
-    if-eqz v4, :cond_298
-
-    const/4 v4, 0x0
-
-    goto :goto_2a8
-
-    :cond_298
-    iget-object v4, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v4}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v4
-
-    iget-object v4, v4, LAnyNest;->rest:Landroid/graphics/RectF;
-
-    iget v4, v4, Landroid/graphics/RectF;->left:F
-
-    sub-float/2addr v4, v13
-
-    iget-object v5, v0, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
-
-    iget v5, v5, Landroid/graphics/RectF;->left:F
-
-    sub-float/2addr v4, v5
-
-    :goto_2a8
-    const/4 v5, 0x0
-
-    invoke-virtual {v3, v4, v5}, Landroid/graphics/RecordingCanvas;->translate(FF)V
-
-    iget-object v4, v0, LAnyMenu$Stage;->list:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v3, v4}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
-
-    iget-object v3, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v3}, Landroid/graphics/RenderNode;->endRecording()V
-
-    iget-object v3, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
-
-    const/4 v4, 0x0
-
-    invoke-virtual {v3, v4}, Landroid/graphics/RenderNode;->setRenderEffect(Landroid/graphics/RenderEffect;)Z
-
-    iget-object v4, v0, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
-
-    iget-object v3, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    iget v3, v3, Landroid/graphics/RectF;->left:F
-
-    invoke-static {v3}, Ljava/lang/Math;->round(F)I
-
-    move-result v5
-
-    iget-object v3, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    iget v3, v3, Landroid/graphics/RectF;->top:F
-
-    invoke-static {v3}, Ljava/lang/Math;->round(F)I
-
-    move-result v6
-
-    iget-object v3, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    iget v3, v3, Landroid/graphics/RectF;->right:F
-
-    invoke-static {v3}, Ljava/lang/Math;->round(F)I
-
-    move-result v7
-
-    iget-object v3, v0, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    iget v3, v3, Landroid/graphics/RectF;->bottom:F
-
-    invoke-static {v3}, Ljava/lang/Math;->round(F)I
-
-    move-result v8
-
-    move/from16 v9, v17
-
-    invoke-virtual/range {v4 .. v9}, Landroid/graphics/Outline;->setRoundRect(IIIIF)V
-
-    iget-object v3, v0, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
-
-    const/high16 v4, 0x3f800000    # 1.0f
-
-    invoke-virtual {v3, v4}, Landroid/graphics/Outline;->setAlpha(F)V
-
-    iget-object v3, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
-
-    iget-object v5, v0, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
-
-    invoke-virtual {v3, v5}, Landroid/graphics/RenderNode;->setOutline(Landroid/graphics/Outline;)Z
-
-    iget-object v3, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
-
-    const/4 v5, 0x1
-
-    invoke-virtual {v3, v5}, Landroid/graphics/RenderNode;->setClipToOutline(Z)Z
-
-    iget-object v3, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
-
-    iget-object v5, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v5}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v5
-
-    invoke-virtual {v5}, LAnyNest;->items()F
-
-    move-result v5
-
-    invoke-virtual {v3, v5}, Landroid/graphics/RenderNode;->setAlpha(F)Z
-
-    iget-object v3, v0, LAnyMenu$Stage;->line:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v3, v11, v11, v1, v10}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
-
-    iget-object v1, v0, LAnyMenu$Stage;->line:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v1}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
-
-    move-result-object v1
-
-    invoke-direct {v0, v1}, LAnyMenu$Stage;->along(Landroid/graphics/Canvas;)V
-
-    iget-object v3, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v3}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
-
-    move-result-object v3
-
-    iget-boolean v3, v3, LAnyNest;->both:Z
-
-    if-eqz v3, :cond_323
-
-    iget-object v3, v0, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
-
-    iget v3, v3, Landroid/graphics/RectF;->left:F
-
-    goto :goto_32e
-
-    :cond_323
-    iget-object v3, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->nest:LAnyNest;
     invoke-static {v3}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
@@ -4023,28 +3358,36 @@
 
     iget v3, v3, Landroid/graphics/RectF;->left:F
 
-    sub-float/2addr v3, v13
+    iget-object v4, v10, LAnyMenu$Stage;->first:Landroid/graphics/RectF;
 
-    :goto_32e
-    iget-object v5, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget v4, v4, Landroid/graphics/RectF;->left:F
+
+    sub-float/2addr v3, v4
+
+    mul-float/2addr v3, v0
+
+    add-float/2addr v2, v3
+
+    iget-object v3, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    iget-object v4, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->nest:LAnyNest;
-    invoke-static {v5}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+    invoke-static {v4}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
 
-    move-result-object v5
+    move-result-object v4
 
-    iget-boolean v5, v5, LAnyNest;->both:Z
+    iget-object v4, v4, LAnyNest;->rest:Landroid/graphics/RectF;
 
-    if-eqz v5, :cond_33d
+    invoke-virtual {v4}, Landroid/graphics/RectF;->width()F
 
-    iget-object v5, v0, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+    move-result v4
 
-    iget v5, v5, Landroid/graphics/RectF;->top:F
+    mul-float/2addr v4, v0
 
-    goto :goto_34a
+    add-float/2addr v4, v2
 
-    :cond_33d
-    iget-object v5, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v5, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->nest:LAnyNest;
     invoke-static {v5}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
@@ -4053,26 +3396,436 @@
 
     iget-object v5, v5, LAnyNest;->rest:Landroid/graphics/RectF;
 
-    iget v5, v5, Landroid/graphics/RectF;->top:F
+    invoke-virtual {v5}, Landroid/graphics/RectF;->height()F
 
-    add-float v5, v5, v16
+    move-result v5
 
-    sub-float/2addr v5, v14
+    mul-float/2addr v5, v0
 
-    :goto_34a
-    invoke-virtual {v1, v3, v5}, Landroid/graphics/RecordingCanvas;->translate(FF)V
+    add-float/2addr v5, v1
 
-    invoke-virtual {v1, v15, v15}, Landroid/graphics/RecordingCanvas;->scale(FF)V
+    invoke-virtual {v3, v2, v1, v4, v5}, Landroid/graphics/RectF;->set(FFFF)V
 
-    invoke-direct {v0, v1}, LAnyMenu$Stage;->drawTitle(Landroid/graphics/Canvas;)V
+    move v13, v0
 
-    iget-object v1, v0, LAnyMenu$Stage;->line:Landroid/graphics/RenderNode;
+    move/from16 v23, v15
 
-    invoke-virtual {v1}, Landroid/graphics/RenderNode;->endRecording()V
+    goto :goto_c4
 
-    iget-object v1, v0, LAnyMenu$Stage;->line:Landroid/graphics/RenderNode;
+    :cond_c1
+    move/from16 v23, v0
 
-    iget-object v3, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+    move v13, v14
+
+    :goto_c4
+    invoke-direct/range {p0 .. p0}, LAnyMenu$Stage;->pull()V
+
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    invoke-virtual {v0}, Landroid/graphics/RectF;->height()F
+
+    move-result v0
+
+    const/high16 v1, 0x40000000    # 2.0f
+
+    div-float/2addr v0, v1
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v1}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v1
+
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->dp:F
+    invoke-static {v2}, LAnyMenu;->access$1400(LAnyMenu;)F
+
+    move-result v2
+
+    const/high16 v3, 0x41e00000    # 28.0f
+
+    mul-float/2addr v2, v3
+
+    invoke-virtual {v1, v2}, LAnyNest;->corner(F)F
+
+    move-result v1
+
+    invoke-static {v0, v1}, Ljava/lang/Math;->min(FF)F
+
+    move-result v0
+
+    mul-float v24, v0, v13
+
+    iget-object v0, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget-object v1, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    invoke-virtual {v0, v1}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->dp:F
+    invoke-static {v1}, LAnyMenu;->access$1400(LAnyMenu;)F
+
+    move-result v1
+
+    const/high16 v2, -0x3dc00000    # -48.0f
+
+    mul-float/2addr v1, v2
+
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->dp:F
+    invoke-static {v3}, LAnyMenu;->access$1400(LAnyMenu;)F
+
+    move-result v3
+
+    mul-float/2addr v3, v2
+
+    invoke-virtual {v0, v1, v3}, Landroid/graphics/RectF;->inset(FF)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget v0, v0, Landroid/graphics/RectF;->left:F
+
+    invoke-static {v15, v0}, Ljava/lang/Math;->max(FF)F
+
+    move-result v0
+
+    float-to-double v0, v0
+
+    invoke-static {v0, v1}, Ljava/lang/Math;->floor(D)D
+
+    move-result-wide v0
+
+    double-to-int v8, v0
+
+    iget-object v0, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget v0, v0, Landroid/graphics/RectF;->top:F
+
+    invoke-static {v15, v0}, Ljava/lang/Math;->max(FF)F
+
+    move-result v0
+
+    float-to-double v0, v0
+
+    invoke-static {v0, v1}, Ljava/lang/Math;->floor(D)D
+
+    move-result-wide v0
+
+    double-to-int v9, v0
+
+    invoke-virtual/range {p0 .. p0}, LAnyMenu$Stage;->getWidth()I
+
+    move-result v0
+
+    int-to-float v0, v0
+
+    iget-object v1, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget v1, v1, Landroid/graphics/RectF;->right:F
+
+    invoke-static {v0, v1}, Ljava/lang/Math;->min(FF)F
+
+    move-result v0
+
+    float-to-double v0, v0
+
+    invoke-static {v0, v1}, Ljava/lang/Math;->ceil(D)D
+
+    move-result-wide v0
+
+    double-to-int v0, v0
+
+    sub-int v12, v0, v8
+
+    invoke-virtual/range {p0 .. p0}, LAnyMenu$Stage;->getHeight()I
+
+    move-result v0
+
+    int-to-float v0, v0
+
+    iget-object v1, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget v1, v1, Landroid/graphics/RectF;->bottom:F
+
+    invoke-static {v0, v1}, Ljava/lang/Math;->min(FF)F
+
+    move-result v0
+
+    float-to-double v0, v0
+
+    invoke-static {v0, v1}, Ljava/lang/Math;->ceil(D)D
+
+    move-result-wide v0
+
+    double-to-int v0, v0
+
+    sub-int v7, v0, v9
+
+    if-lez v12, :cond_407
+
+    if-gtz v7, :cond_151
+
+    goto/16 :goto_407
+
+    :cond_151
+    iget-object v0, v10, LAnyMenu$Stage;->behind:Landroid/graphics/RenderNode;
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->root:Landroid/view/View;
+    invoke-static {v1}, LAnyMenu;->access$700(LAnyMenu;)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Landroid/view/View;->getWidth()I
+
+    move-result v1
+
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->root:Landroid/view/View;
+    invoke-static {v2}, LAnyMenu;->access$700(LAnyMenu;)Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Landroid/view/View;->getHeight()I
+
+    move-result v2
+
+    const/4 v6, 0x0
+
+    invoke-virtual {v0, v6, v6, v1, v2}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
+
+    iget-object v0, v10, LAnyMenu$Stage;->behind:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v0}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
+
+    move-result-object v0
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->above:LAnyMenu;
+    invoke-static {v1}, LAnyMenu;->access$1600(LAnyMenu;)LAnyMenu;
+
+    move-result-object v1
+
+    # getter for: LAnyMenu;->stage:LAnyMenu$Stage;
+    invoke-static {v1}, LAnyMenu;->access$000(LAnyMenu;)LAnyMenu$Stage;
+
+    move-result-object v1
+
+    iget v1, v1, LAnyMenu$Stage;->offX:F
+
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->above:LAnyMenu;
+    invoke-static {v2}, LAnyMenu;->access$1600(LAnyMenu;)LAnyMenu;
+
+    move-result-object v2
+
+    # getter for: LAnyMenu;->stage:LAnyMenu$Stage;
+    invoke-static {v2}, LAnyMenu;->access$000(LAnyMenu;)LAnyMenu$Stage;
+
+    move-result-object v2
+
+    iget v2, v2, LAnyMenu$Stage;->offY:F
+
+    invoke-virtual {v0, v1, v2}, Landroid/graphics/RecordingCanvas;->translate(FF)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->above:LAnyMenu;
+    invoke-static {v1}, LAnyMenu;->access$1600(LAnyMenu;)LAnyMenu;
+
+    move-result-object v1
+
+    # getter for: LAnyMenu;->gone:Z
+    invoke-static {v1}, LAnyMenu;->access$3000(LAnyMenu;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_1a7
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->above:LAnyMenu;
+    invoke-static {v1}, LAnyMenu;->access$1600(LAnyMenu;)LAnyMenu;
+
+    move-result-object v1
+
+    # getter for: LAnyMenu;->stage:LAnyMenu$Stage;
+    invoke-static {v1}, LAnyMenu;->access$000(LAnyMenu;)LAnyMenu$Stage;
+
+    move-result-object v1
+
+    iget-object v1, v1, LAnyMenu$Stage;->whole:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v0, v1}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+
+    :cond_1a7
+    iget-object v0, v10, LAnyMenu$Stage;->behind:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v0}, Landroid/graphics/RenderNode;->endRecording()V
+
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    neg-int v1, v8
+
+    int-to-float v1, v1
+
+    neg-int v2, v9
+
+    int-to-float v2, v2
+
+    invoke-virtual {v0, v1, v2}, Landroid/graphics/RectF;->offset(FF)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+
+    invoke-virtual {v0, v1, v2}, Landroid/graphics/RectF;->offset(FF)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v0}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, LAnyNest;->thick()F
+
+    move-result v0
+
+    iget-object v1, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+
+    const v2, 0x3f333333    # 0.7f
+
+    const/high16 v3, 0x40b00000    # 5.5f
+
+    invoke-static {v2, v3, v0}, LAnyDrop;->mix(FFF)F
+
+    move-result v2
+
+    const v3, 0x3eb33333    # 0.35f
+
+    invoke-static {v3, v14, v0}, LAnyDrop;->mix(FFF)F
+
+    move-result v3
+
+    invoke-virtual {v1, v2, v3, v14}, LAnyMaterial$Pane;->thick(FFF)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+
+    invoke-virtual {v1, v0}, LAnyMaterial$Pane;->bend(F)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+
+    int-to-float v5, v8
+
+    iget v1, v10, LAnyMenu$Stage;->offX:F
+
+    add-float v28, v5, v1
+
+    int-to-float v4, v9
+
+    iget v1, v10, LAnyMenu$Stage;->offY:F
+
+    add-float v29, v4, v1
+
+    iget-object v1, v10, LAnyMenu$Stage;->behind:Landroid/graphics/RenderNode;
+
+    const/16 v32, 0x0
+
+    const/16 v30, 0x0
+
+    move-object/from16 v25, v0
+
+    move/from16 v26, v12
+
+    move/from16 v27, v7
+
+    move-object/from16 v31, v1
+
+    invoke-virtual/range {v25 .. v32}, LAnyMaterial$Pane;->record(IIFFLAnyMaterial$Soft;Landroid/graphics/RenderNode;F)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    invoke-virtual {v0}, Landroid/graphics/RectF;->width()F
+
+    move-result v0
+
+    iget-object v1, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+
+    invoke-virtual {v1}, Landroid/graphics/RectF;->width()F
+
+    move-result v1
+
+    invoke-static {v14, v1}, Ljava/lang/Math;->max(FF)F
+
+    move-result v1
+
+    div-float/2addr v0, v1
+
+    iget-object v1, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    invoke-virtual {v1}, Landroid/graphics/RectF;->height()F
+
+    move-result v1
+
+    iget-object v2, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+
+    invoke-virtual {v2}, Landroid/graphics/RectF;->height()F
+
+    move-result v2
+
+    invoke-static {v14, v2}, Ljava/lang/Math;->max(FF)F
+
+    move-result v2
+
+    div-float/2addr v1, v2
+
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v2}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v2
+
+    iget-boolean v2, v2, LAnyNest;->both:Z
+
+    if-eqz v2, :cond_229
+
+    move v2, v15
+
+    goto :goto_239
+
+    :cond_229
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v2}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v2
+
+    iget-object v2, v2, LAnyNest;->rest:Landroid/graphics/RectF;
+
+    iget v2, v2, Landroid/graphics/RectF;->left:F
+
+    sub-float/2addr v2, v5
+
+    iget-object v3, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+
+    iget v3, v3, Landroid/graphics/RectF;->left:F
+
+    sub-float/2addr v2, v3
+
+    :goto_239
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->nest:LAnyNest;
     invoke-static {v3}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
@@ -4081,40 +3834,497 @@
 
     iget-boolean v3, v3, LAnyNest;->both:Z
 
-    if-eqz v3, :cond_365
+    if-eqz v3, :cond_245
 
-    goto :goto_366
+    move v3, v15
 
-    :cond_365
-    move v2, v4
+    goto :goto_257
 
-    :goto_366
+    :cond_245
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v3}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v3
+
+    iget-object v3, v3, LAnyNest;->rest:Landroid/graphics/RectF;
+
+    iget v3, v3, Landroid/graphics/RectF;->top:F
+
+    add-float v3, v3, v23
+
+    sub-float/2addr v3, v4
+
+    iget-object v6, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+
+    iget v6, v6, Landroid/graphics/RectF;->top:F
+
+    sub-float/2addr v3, v6
+
+    :goto_257
+    iget-object v6, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v6}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v6
+
+    iget-object v6, v6, LAnyNest;->rest:Landroid/graphics/RectF;
+
+    iget v6, v6, Landroid/graphics/RectF;->left:F
+
+    iget-object v14, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v14}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v14
+
+    iget-object v14, v14, LAnyNest;->rest:Landroid/graphics/RectF;
+
+    iget v14, v14, Landroid/graphics/RectF;->top:F
+
+    mul-float v18, v13, v0
+
+    mul-float v19, v13, v1
+
+    iget-object v15, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    iget v15, v15, Landroid/graphics/RectF;->left:F
+
+    mul-float/2addr v2, v0
+
+    add-float/2addr v15, v2
+
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    iget v0, v0, Landroid/graphics/RectF;->top:F
+
+    mul-float/2addr v3, v1
+
+    add-float v21, v0, v3
+
+    iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v0}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, LAnyNest;->items()F
+
+    move-result v25
+
+    move-object/from16 v0, p0
+
+    move v1, v6
+
+    move v2, v14
+
+    move/from16 v3, v18
+
+    move v14, v4
+
+    move/from16 v4, v19
+
+    move v6, v5
+
+    move v5, v15
+
+    move v15, v6
+
+    move/from16 v6, v21
+
+    move/from16 v33, v7
+
+    move/from16 v7, v25
+
+    invoke-direct/range {v0 .. v9}, LAnyMenu$Stage;->touched(FFFFFFFII)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+
+    iget-object v1, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    const/16 v18, 0x0
+
+    iget-object v2, v10, LAnyMenu$Stage;->none:LAnyMaterial$Light;
+
+    const/4 v3, 0x0
+
+    const/16 v16, 0x0
+
+    const/4 v4, 0x0
+
+    move v7, v12
+
+    move-object v12, v0
+
+    move v0, v13
+
+    move-object v13, v1
+
+    move v8, v14
+
+    const/high16 v9, 0x3f800000    # 1.0f
+
+    move/from16 v14, v24
+
+    move v6, v15
+
+    const/4 v1, 0x0
+
+    move-object v15, v3
+
+    move-object/from16 v17, v4
+
+    move-object/from16 v19, v2
+
+    move-object/from16 v20, v2
+
+    move/from16 v21, v22
+
+    invoke-virtual/range {v12 .. v21}, LAnyMaterial$Pane;->set(Landroid/graphics/RectF;FLandroid/graphics/RectF;FLandroid/graphics/RectF;FLAnyMaterial$Light;LAnyMaterial$Light;F)V
+
+    invoke-direct/range {p0 .. p0}, LAnyMenu$Stage;->writeRows()V
+
+    iget-object v2, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+
+    move/from16 v12, v33
+
+    const/4 v13, 0x0
+
+    invoke-virtual {v2, v13, v13, v7, v12}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
+
+    iget-object v2, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v2}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
+
+    move-result-object v2
+
+    invoke-direct {v10, v2}, LAnyMenu$Stage;->along(Landroid/graphics/Canvas;)V
+
+    iget-object v3, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+
+    iget v3, v3, Landroid/graphics/RectF;->left:F
+
+    iget-object v4, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v4}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v4
+
+    iget-boolean v4, v4, LAnyNest;->both:Z
+
+    if-eqz v4, :cond_2e5
+
+    iget-object v4, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+
+    iget v4, v4, Landroid/graphics/RectF;->top:F
+
+    goto :goto_2f2
+
+    :cond_2e5
+    iget-object v4, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v4}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v4
+
+    iget-object v4, v4, LAnyNest;->rest:Landroid/graphics/RectF;
+
+    iget v4, v4, Landroid/graphics/RectF;->top:F
+
+    add-float v4, v4, v23
+
+    sub-float/2addr v4, v8
+
+    :goto_2f2
+    invoke-virtual {v2, v3, v4}, Landroid/graphics/RecordingCanvas;->translate(FF)V
+
+    invoke-virtual {v2, v0, v0}, Landroid/graphics/RecordingCanvas;->scale(FF)V
+
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v3}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v3
+
+    iget-object v3, v3, LAnyNest;->rest:Landroid/graphics/RectF;
+
+    iget v3, v3, Landroid/graphics/RectF;->left:F
+
+    neg-float v3, v3
+
+    iget-object v4, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v4}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v4
+
+    iget-object v4, v4, LAnyNest;->rest:Landroid/graphics/RectF;
+
+    iget v4, v4, Landroid/graphics/RectF;->top:F
+
+    neg-float v4, v4
+
+    invoke-virtual {v2, v3, v4}, Landroid/graphics/RecordingCanvas;->translate(FF)V
+
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v3}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v3
+
+    iget-boolean v3, v3, LAnyNest;->both:Z
+
+    if-eqz v3, :cond_31d
+
+    move v15, v1
+
+    goto :goto_32e
+
+    :cond_31d
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v3}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v3
+
+    iget-object v3, v3, LAnyNest;->rest:Landroid/graphics/RectF;
+
+    iget v3, v3, Landroid/graphics/RectF;->left:F
+
+    sub-float/2addr v3, v6
+
+    iget-object v4, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+
+    iget v4, v4, Landroid/graphics/RectF;->left:F
+
+    sub-float v15, v3, v4
+
+    :goto_32e
+    invoke-virtual {v2, v15, v1}, Landroid/graphics/RecordingCanvas;->translate(FF)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->list:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v2, v1}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v1}, Landroid/graphics/RenderNode;->endRecording()V
+
+    iget-object v1, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v1, v2}, Landroid/graphics/RenderNode;->setRenderEffect(Landroid/graphics/RenderEffect;)Z
+
+    iget-object v1, v10, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
+
+    iget-object v2, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    iget v2, v2, Landroid/graphics/RectF;->left:F
+
+    invoke-static {v2}, Ljava/lang/Math;->round(F)I
+
+    move-result v2
+
+    iget-object v3, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    iget v3, v3, Landroid/graphics/RectF;->top:F
+
+    invoke-static {v3}, Ljava/lang/Math;->round(F)I
+
+    move-result v3
+
+    iget-object v4, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    iget v4, v4, Landroid/graphics/RectF;->right:F
+
+    invoke-static {v4}, Ljava/lang/Math;->round(F)I
+
+    move-result v4
+
+    iget-object v5, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    iget v5, v5, Landroid/graphics/RectF;->bottom:F
+
+    invoke-static {v5}, Ljava/lang/Math;->round(F)I
+
+    move-result v5
+
+    move v14, v6
+
+    move/from16 v6, v24
+
+    invoke-virtual/range {v1 .. v6}, Landroid/graphics/Outline;->setRoundRect(IIIIF)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
+
+    invoke-virtual {v1, v9}, Landroid/graphics/Outline;->setAlpha(F)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+
+    iget-object v2, v10, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
+
+    invoke-virtual {v1, v2}, Landroid/graphics/RenderNode;->setOutline(Landroid/graphics/Outline;)Z
+
+    iget-object v1, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+
+    const/4 v2, 0x1
+
+    invoke-virtual {v1, v2}, Landroid/graphics/RenderNode;->setClipToOutline(Z)Z
+
+    iget-object v1, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v2}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, LAnyNest;->items()F
+
+    move-result v2
+
     invoke-virtual {v1, v2}, Landroid/graphics/RenderNode;->setAlpha(F)Z
+
+    iget-object v1, v10, LAnyMenu$Stage;->line:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v1, v13, v13, v7, v12}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
+
+    iget-object v1, v10, LAnyMenu$Stage;->line:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v1}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
+
+    move-result-object v1
+
+    invoke-direct {v10, v1}, LAnyMenu$Stage;->along(Landroid/graphics/Canvas;)V
+
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v2}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v2
+
+    iget-boolean v2, v2, LAnyNest;->both:Z
+
+    if-eqz v2, :cond_3a7
+
+    iget-object v2, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+
+    iget v2, v2, Landroid/graphics/RectF;->left:F
+
+    goto :goto_3b2
+
+    :cond_3a7
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v2}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v2
+
+    iget-object v2, v2, LAnyNest;->rest:Landroid/graphics/RectF;
+
+    iget v2, v2, Landroid/graphics/RectF;->left:F
+
+    sub-float/2addr v2, v14
+
+    :goto_3b2
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v3}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v3
+
+    iget-boolean v3, v3, LAnyNest;->both:Z
+
+    if-eqz v3, :cond_3c1
+
+    iget-object v3, v10, LAnyMenu$Stage;->calm:Landroid/graphics/RectF;
+
+    iget v3, v3, Landroid/graphics/RectF;->top:F
+
+    goto :goto_3ce
+
+    :cond_3c1
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v3}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v3
+
+    iget-object v3, v3, LAnyNest;->rest:Landroid/graphics/RectF;
+
+    iget v3, v3, Landroid/graphics/RectF;->top:F
+
+    add-float v3, v3, v23
+
+    sub-float/2addr v3, v8
+
+    :goto_3ce
+    invoke-virtual {v1, v2, v3}, Landroid/graphics/RecordingCanvas;->translate(FF)V
+
+    invoke-virtual {v1, v0, v0}, Landroid/graphics/RecordingCanvas;->scale(FF)V
+
+    invoke-direct {v10, v1}, LAnyMenu$Stage;->drawTitle(Landroid/graphics/Canvas;)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->line:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v0}, Landroid/graphics/RenderNode;->endRecording()V
+
+    iget-object v0, v10, LAnyMenu$Stage;->line:Landroid/graphics/RenderNode;
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->nest:LAnyNest;
+    invoke-static {v1}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
+
+    move-result-object v1
+
+    iget-boolean v1, v1, LAnyNest;->both:Z
+
+    if-eqz v1, :cond_3ea
+
+    move/from16 v9, v22
+
+    :cond_3ea
+    invoke-virtual {v0, v9}, Landroid/graphics/RenderNode;->setAlpha(F)Z
 
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->save()I
 
-    move-object/from16 v1, p1
+    invoke-virtual {v11, v14, v8}, Landroid/graphics/Canvas;->translate(FF)V
 
-    invoke-virtual {v1, v13, v14}, Landroid/graphics/Canvas;->translate(FF)V
+    iget-object v0, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
 
-    iget-object v2, v0, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+    iget-object v0, v0, LAnyMaterial$Pane;->node:Landroid/graphics/RenderNode;
 
-    iget-object v2, v2, LAnyMaterial$Pane;->node:Landroid/graphics/RenderNode;
+    invoke-virtual {v11, v0}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
-    invoke-virtual {v1, v2}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
-    iget-object v2, v0, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    invoke-virtual {v11, v0}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
-    invoke-virtual {v1, v2}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+    iget-object v0, v10, LAnyMenu$Stage;->line:Landroid/graphics/RenderNode;
 
-    iget-object v2, v0, LAnyMenu$Stage;->line:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v1, v2}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+    invoke-virtual {v11, v0}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->restore()V
 
-    :cond_385
-    :goto_385
+    :cond_407
+    :goto_407
     return-void
 .end method
 
@@ -4622,179 +4832,6 @@
     invoke-virtual {p1, v2, p2, v1, v2}, LAnySpring;->go(FFFF)V
 
     return-void
-.end method
-
-.method private lit(F)Landroid/graphics/Shader;
-    .registers 13
-
-    iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->night:Z
-    invoke-static {v0}, LAnyMenu;->access$1300(LAnyMenu;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_c
-
-    const v0, 0x3dd91687    # 0.106f
-
-    goto :goto_f
-
-    :cond_c
-    const v0, 0x3db851ec    # 0.09f
-
-    :goto_f
-    iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->night:Z
-    invoke-static {v1}, LAnyMenu;->access$1300(LAnyMenu;)Z
-
-    move-result v1
-
-    if-eqz v1, :cond_1b
-
-    const v1, 0x3deb851f    # 0.115f
-
-    goto :goto_1e
-
-    :cond_1b
-    const v1, -0x4270a3d7    # -0.07f
-
-    :goto_1e
-    iget-object v2, p0, LAnyMenu$Stage;->glow:LAnyGlow;
-
-    invoke-virtual {v2}, LAnyGlow;->amount()F
-
-    move-result v2
-
-    mul-float/2addr v1, v2
-
-    iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->night:Z
-    invoke-static {v2}, LAnyMenu;->access$1300(LAnyMenu;)Z
-
-    move-result v2
-
-    const/4 v3, 0x0
-
-    if-eqz v2, :cond_32
-
-    const v2, 0xffffff
-
-    goto :goto_33
-
-    :cond_32
-    move v2, v3
-
-    :goto_33
-    iget-object v4, p0, LAnyMenu$Stage;->tints:[I
-
-    array-length v5, v4
-
-    const v6, 0x400ccccd    # 2.2f
-
-    if-ge v3, v5, :cond_65
-
-    int-to-float v5, v3
-
-    mul-float/2addr v6, v5
-
-    array-length v7, v4
-
-    add-int/lit8 v7, v7, -0x1
-
-    int-to-float v7, v7
-
-    div-float/2addr v6, v7
-
-    iget-object v7, p0, LAnyMenu$Stage;->spots:[F
-
-    array-length v8, v4
-
-    add-int/lit8 v8, v8, -0x1
-
-    int-to-float v8, v8
-
-    div-float/2addr v5, v8
-
-    aput v5, v7, v3
-
-    const/high16 v5, 0x437f0000    # 255.0f
-
-    mul-float/2addr v5, p1
-
-    neg-float v7, v6
-
-    mul-float/2addr v7, v6
-
-    float-to-double v6, v7
-
-    invoke-static {v6, v7}, Ljava/lang/Math;->exp(D)D
-
-    move-result-wide v6
-
-    double-to-float v6, v6
-
-    mul-float/2addr v6, v1
-
-    add-float/2addr v6, v0
-
-    mul-float/2addr v5, v6
-
-    invoke-static {v5}, Ljava/lang/Math;->round(F)I
-
-    move-result v5
-
-    shl-int/lit8 v5, v5, 0x18
-
-    or-int/2addr v5, v2
-
-    aput v5, v4, v3
-
-    add-int/lit8 v3, v3, 0x1
-
-    goto :goto_33
-
-    :cond_65
-    new-instance p1, Landroid/graphics/RadialGradient;
-
-    iget v5, p0, LAnyMenu$Stage;->x:F
-
-    iget v0, p0, LAnyMenu$Stage;->y:F
-
-    iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {v1}, LAnyMenu;->access$1400(LAnyMenu;)F
-
-    move-result v1
-
-    mul-float/2addr v1, v6
-
-    iget-object v2, p0, LAnyMenu$Stage;->glow:LAnyGlow;
-
-    const/high16 v3, 0x43000000    # 128.0f
-
-    invoke-virtual {v2, v3}, LAnyGlow;->reach(F)F
-
-    move-result v2
-
-    mul-float v7, v1, v2
-
-    iget-object v8, p0, LAnyMenu$Stage;->tints:[I
-
-    iget-object v9, p0, LAnyMenu$Stage;->spots:[F
-
-    sget-object v10, Landroid/graphics/Shader$TileMode;->CLAMP:Landroid/graphics/Shader$TileMode;
-
-    move-object v4, p1
-
-    move v6, v0
-
-    invoke-direct/range {v4 .. v10}, Landroid/graphics/RadialGradient;-><init>(FFF[I[FLandroid/graphics/Shader$TileMode;)V
-
-    return-object p1
 .end method
 
 .method private near(FFF)Z
@@ -5373,11 +5410,11 @@
 .method private paint(Landroid/graphics/Canvas;)V
     .registers 41
 
-    move-object/from16 v8, p0
+    move-object/from16 v10, p0
 
-    move-object/from16 v9, p1
+    move-object/from16 v11, p1
 
-    iget-object v0, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->nest:LAnyNest;
     invoke-static {v0}, LAnyMenu;->access$1500(LAnyMenu;)LAnyNest;
@@ -5391,7 +5428,7 @@
     return-void
 
     :cond_10
-    iget-object v0, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->lift:LAnyLift;
     invoke-static {v0}, LAnyMenu;->access$1800(LAnyMenu;)LAnyLift;
@@ -5407,13 +5444,13 @@
     :cond_1c
     invoke-direct/range {p0 .. p0}, LAnyMenu$Stage;->shape()V
 
-    iget-object v0, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
 
-    invoke-direct {v8, v0}, LAnyMenu$Stage;->step(Landroid/graphics/RectF;)F
+    invoke-direct {v10, v0}, LAnyMenu$Stage;->step(Landroid/graphics/RectF;)F
 
     move-result v0
 
-    iget-object v1, v8, LAnyMenu$Stage;->faint:LAnySpring;
+    iget-object v1, v10, LAnyMenu$Stage;->faint:LAnySpring;
 
     iget v1, v1, LAnySpring;->x:F
 
@@ -5421,991 +5458,750 @@
 
     mul-float/2addr v1, v2
 
-    const/high16 v2, 0x3f800000    # 1.0f
+    const/high16 v12, 0x3f800000    # 1.0f
 
-    sub-float v1, v2, v1
+    sub-float v13, v12, v1
 
-    iget-object v3, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
-
-    move-result-object v3
-
-    invoke-virtual {v3}, LAnyDrop;->melt()F
-
-    move-result v3
-
-    iget-object v4, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v4}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
 
-    move-result-object v4
+    move-result-object v1
 
-    invoke-virtual {v4}, LAnyDrop;->corner()F
+    invoke-virtual {v1}, LAnyDrop;->melt()F
 
-    move-result v6
+    move-result v1
 
-    iget-object v4, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v4}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
 
-    move-result-object v4
+    move-result-object v2
 
-    invoke-virtual {v4}, LAnyDrop;->glass()F
+    invoke-virtual {v2}, LAnyDrop;->corner()F
 
-    move-result v4
+    move-result v15
+
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, LAnyDrop;->glass()F
+
+    move-result v23
 
     invoke-direct/range {p0 .. p0}, LAnyMenu$Stage;->still()Z
 
-    move-result v5
+    move-result v24
 
-    iget-object v7, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static {v7}, LAnyMenu;->access$1400(LAnyMenu;)F
+    invoke-static {v2}, LAnyMenu;->access$1400(LAnyMenu;)F
 
-    move-result v7
+    move-result v2
 
-    const v10, 0x3e99999a    # 0.3f
+    const v3, 0x3e99999a    # 0.3f
 
-    mul-float/2addr v7, v10
+    mul-float/2addr v2, v3
 
-    cmpl-float v7, v3, v7
+    cmpl-float v2, v1, v2
 
-    const/16 v20, 0x1
+    const/16 v25, 0x1
 
-    if-gtz v7, :cond_94
+    if-gtz v2, :cond_95
 
-    iget-object v7, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v7}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
 
-    move-result-object v7
+    move-result-object v2
 
-    iget-boolean v7, v7, LAnyDrop;->glazed:Z
+    iget-boolean v2, v2, LAnyDrop;->glazed:Z
 
-    if-eqz v7, :cond_92
+    if-eqz v2, :cond_92
 
-    iget-object v7, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->closing:Z
-    invoke-static {v7}, LAnyMenu;->access$100(LAnyMenu;)Z
-
-    move-result v7
-
-    if-eqz v7, :cond_82
-
-    iget-object v7, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v7}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
-
-    move-result-object v7
-
-    invoke-virtual {v7}, LAnyDrop;->lost()Z
-
-    move-result v7
-
-    if-nez v7, :cond_92
-
-    goto :goto_94
-
-    :cond_82
-    iget-object v7, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v7}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
-
-    move-result-object v7
-
-    iget v7, v7, LAnyDrop;->t:F
-
-    const v10, 0x3d0f5c29    # 0.035f
-
-    cmpg-float v7, v7, v10
-
-    if-gez v7, :cond_92
-
-    goto :goto_94
-
-    :cond_92
-    const/4 v7, 0x0
-
-    goto :goto_96
-
-    :cond_94
-    :goto_94
-    move/from16 v7, v20
-
-    :goto_96
-    if-eqz v7, :cond_a5
-
-    iget-object v10, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {v10}, LAnyMenu;->access$1400(LAnyMenu;)F
-
-    move-result v10
-
-    const/high16 v11, 0x3f000000    # 0.5f
-
-    mul-float/2addr v10, v11
-
-    invoke-static {v3, v10}, Ljava/lang/Math;->max(FF)F
-
-    move-result v3
-
-    :cond_a5
-    iget-object v10, v8, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget-object v11, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    invoke-virtual {v10, v11}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
-
-    if-eqz v7, :cond_b5
-
-    iget-object v10, v8, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget-object v11, v8, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    invoke-virtual {v10, v11}, Landroid/graphics/RectF;->union(Landroid/graphics/RectF;)V
-
-    :cond_b5
-    iget-object v10, v8, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget-object v11, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {v11}, LAnyMenu;->access$1400(LAnyMenu;)F
-
-    move-result v11
-
-    const/high16 v12, -0x3dc00000    # -48.0f
-
-    mul-float/2addr v11, v12
-
-    iget-object v13, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {v13}, LAnyMenu;->access$1400(LAnyMenu;)F
-
-    move-result v13
-
-    mul-float/2addr v13, v12
-
-    invoke-virtual {v10, v11, v13}, Landroid/graphics/RectF;->inset(FF)V
-
-    iget-object v10, v8, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget v10, v10, Landroid/graphics/RectF;->left:F
-
-    const/4 v14, 0x0
-
-    invoke-static {v14, v10}, Ljava/lang/Math;->max(FF)F
-
-    move-result v10
-
-    float-to-double v10, v10
-
-    invoke-static {v10, v11}, Ljava/lang/Math;->floor(D)D
-
-    move-result-wide v10
-
-    double-to-int v13, v10
-
-    iget-object v10, v8, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget v10, v10, Landroid/graphics/RectF;->top:F
-
-    invoke-static {v14, v10}, Ljava/lang/Math;->max(FF)F
-
-    move-result v10
-
-    float-to-double v10, v10
-
-    invoke-static {v10, v11}, Ljava/lang/Math;->floor(D)D
-
-    move-result-wide v10
-
-    double-to-int v12, v10
-
-    invoke-virtual/range {p0 .. p0}, LAnyMenu$Stage;->getWidth()I
-
-    move-result v10
-
-    int-to-float v10, v10
-
-    iget-object v11, v8, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget v11, v11, Landroid/graphics/RectF;->right:F
-
-    invoke-static {v10, v11}, Ljava/lang/Math;->min(FF)F
-
-    move-result v10
-
-    float-to-double v10, v10
-
-    invoke-static {v10, v11}, Ljava/lang/Math;->ceil(D)D
-
-    move-result-wide v10
-
-    double-to-int v10, v10
-
-    sub-int v11, v10, v13
-
-    invoke-virtual/range {p0 .. p0}, LAnyMenu$Stage;->getHeight()I
-
-    move-result v10
-
-    int-to-float v10, v10
-
-    iget-object v15, v8, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
-
-    iget v15, v15, Landroid/graphics/RectF;->bottom:F
-
-    invoke-static {v10, v15}, Ljava/lang/Math;->min(FF)F
-
-    move-result v10
-
-    move/from16 v29, v3
-
-    float-to-double v2, v10
-
-    invoke-static {v2, v3}, Ljava/lang/Math;->ceil(D)D
-
-    move-result-wide v2
-
-    double-to-int v2, v2
-
-    sub-int v3, v2, v12
-
-    if-lez v11, :cond_46b
-
-    if-gtz v3, :cond_119
-
-    goto/16 :goto_46b
-
-    :cond_119
-    iget-object v2, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    neg-int v10, v13
-
-    int-to-float v10, v10
-
-    neg-int v15, v12
-
-    int-to-float v15, v15
-
-    invoke-virtual {v2, v10, v15}, Landroid/graphics/RectF;->offset(FF)V
-
-    iget-object v2, v8, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    invoke-virtual {v2, v10, v15}, Landroid/graphics/RectF;->offset(FF)V
-
-    iget-object v2, v8, LAnyMenu$Stage;->light:LAnyMaterial$Light;
-
-    iget v10, v8, LAnyMenu$Stage;->x:F
-
-    int-to-float v15, v13
-
-    sub-float/2addr v10, v15
-
-    iget v14, v8, LAnyMenu$Stage;->y:F
-
-    move/from16 v30, v0
-
-    int-to-float v0, v12
-
-    sub-float/2addr v14, v0
-
-    invoke-virtual {v2, v10, v14}, LAnyMaterial$Light;->at(FF)LAnyMaterial$Light;
-
-    iget-object v2, v8, LAnyMenu$Stage;->light:LAnyMaterial$Light;
-
-    iget-object v10, v8, LAnyMenu$Stage;->glow:LAnyGlow;
-
-    iget-object v14, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->material:LAnyMaterial;
-    invoke-static {v14}, LAnyMenu;->access$1100(LAnyMenu;)LAnyMaterial;
-
-    move-result-object v14
-
-    iget v14, v14, LAnyMaterial;->dark:F
-
-    invoke-virtual {v2, v10, v14}, LAnyMaterial$Light;->menu(LAnyGlow;F)LAnyMaterial$Light;
-
-    iget-object v2, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->closing:Z
     invoke-static {v2}, LAnyMenu;->access$100(LAnyMenu;)Z
 
     move-result v2
 
-    if-eqz v2, :cond_160
+    if-eqz v2, :cond_82
 
-    iget-object v2, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v2}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
-
-    move-result-object v2
-
-    if-eqz v2, :cond_160
-
-    iget-object v2, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v2}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
-
-    move-result-object v2
-
-    invoke-virtual {v2}, LAnyMenu$Anchor;->glow()F
-
-    move-result v2
-
-    goto :goto_171
-
-    :cond_160
-    iget-object v2, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->flash:F
-    invoke-static {v2}, LAnyMenu;->access$3400(LAnyMenu;)F
-
-    move-result v2
-
-    iget-object v10, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v10}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
-
-    move-result-object v10
-
-    invoke-virtual {v10}, LAnyDrop;->flash()F
-
-    move-result v10
-
-    mul-float/2addr v2, v10
-
-    :goto_171
-    iget-object v10, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v10}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
-
-    move-result-object v10
-
-    if-nez v10, :cond_180
-
-    move/from16 v18, v12
-
-    move/from16 v19, v13
-
-    const/4 v10, 0x0
-
-    const/4 v14, 0x0
-
-    goto :goto_1c3
-
-    :cond_180
-    iget-object v10, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v10}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
-
-    move-result-object v10
-
-    invoke-virtual {v10}, LAnyMenu$Anchor;->dye()F
-
-    move-result v10
-
-    iget-object v14, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->closing:Z
-    invoke-static {v14}, LAnyMenu;->access$100(LAnyMenu;)Z
-
-    move-result v14
-
-    if-eqz v14, :cond_1aa
-
-    iget-object v14, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v14}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
-
-    move-result-object v14
-
-    iget v14, v14, LAnyDrop;->t:F
-
-    move/from16 v18, v12
-
-    const v12, 0x3da3d70a    # 0.08f
-
-    move/from16 v19, v13
-
-    const v13, 0x3e851eb8    # 0.26f
-
-    invoke-static {v12, v13, v14}, LAnyDrop;->smooth(FFF)F
-
-    move-result v12
-
-    const/4 v14, 0x0
-
-    goto :goto_1c2
-
-    :cond_1aa
-    move/from16 v18, v12
-
-    move/from16 v19, v13
-
-    iget-object v12, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v12}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
-
-    move-result-object v12
-
-    iget v12, v12, LAnyDrop;->t:F
-
-    const v13, 0x3dcccccd    # 0.1f
-
-    const/4 v14, 0x0
-
-    invoke-static {v14, v13, v12}, LAnyDrop;->smooth(FFF)F
-
-    move-result v12
-
-    const/high16 v13, 0x3f800000    # 1.0f
-
-    sub-float v12, v13, v12
-
-    :goto_1c2
-    mul-float/2addr v10, v12
-
-    :goto_1c3
-    iget-object v12, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v12}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
-
-    move-result-object v12
-
-    if-nez v12, :cond_1cd
-
-    const/4 v12, 0x0
-
-    goto :goto_1d7
-
-    :cond_1cd
-    iget-object v12, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v12}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
-
-    move-result-object v12
-
-    invoke-virtual {v12}, LAnyMenu$Anchor;->colour()I
-
-    move-result v12
-
-    :goto_1d7
-    iget-object v13, v8, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
-
-    invoke-virtual {v13, v12, v10, v12, v10}, LAnyMaterial$Pane;->dye(IFIF)V
-
-    iget-object v10, v8, LAnyMenu$Stage;->light:LAnyMaterial$Light;
-
-    const v12, 0x3b83126f    # 0.004f
-
-    cmpl-float v12, v2, v12
-
-    if-lez v12, :cond_232
-
-    iget-object v10, v8, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    invoke-virtual {v10}, Landroid/graphics/RectF;->width()F
-
-    move-result v10
-
-    const/high16 v12, 0x40000000    # 2.0f
-
-    div-float/2addr v10, v12
-
-    iget-object v12, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {v12}, LAnyMenu;->access$1400(LAnyMenu;)F
-
-    move-result v12
-
-    const/high16 v13, 0x41b00000    # 22.0f
-
-    mul-float/2addr v12, v13
-
-    invoke-static {v10, v12}, Ljava/lang/Math;->min(FF)F
-
-    move-result v10
-
-    iget-object v12, v8, LAnyMenu$Stage;->flare:LAnyMaterial$Light;
-
-    iget-object v13, v8, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    iget v13, v13, Landroid/graphics/RectF;->left:F
-
-    add-float/2addr v13, v10
-
-    iget-object v14, v8, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    iget v14, v14, Landroid/graphics/RectF;->right:F
-
-    sub-float/2addr v14, v10
-
-    iget-object v10, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v10}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
-
-    move-result-object v10
-
-    iget v10, v10, LAnyDrop;->bx:F
-
-    sub-float/2addr v10, v15
-
-    invoke-static {v14, v10}, Ljava/lang/Math;->min(FF)F
-
-    move-result v10
-
-    invoke-static {v13, v10}, Ljava/lang/Math;->max(FF)F
-
-    move-result v10
-
-    iget-object v13, v8, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    invoke-virtual {v13}, Landroid/graphics/RectF;->centerY()F
-
-    move-result v13
-
-    invoke-virtual {v12, v10, v13}, LAnyMaterial$Light;->at(FF)LAnyMaterial$Light;
-
-    move-result-object v10
-
-    iget-object v12, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->material:LAnyMaterial;
-    invoke-static {v12}, LAnyMenu;->access$1100(LAnyMenu;)LAnyMaterial;
-
-    move-result-object v12
-
-    iget v12, v12, LAnyMaterial;->dark:F
-
-    const/high16 v13, 0x42180000    # 38.0f
-
-    invoke-static {v10, v2, v12, v13}, LAnyBar;->shine(LAnyMaterial$Light;FFF)V
-
-    iget-object v2, v8, LAnyMenu$Stage;->flare:LAnyMaterial$Light;
-
-    goto :goto_233
-
-    :cond_232
-    move-object v2, v10
-
-    :goto_233
-    move-object/from16 v31, v2
-
-    iget-object v10, v8, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
-
-    iget-object v12, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v12}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
-
-    move-result-object v12
-
-    invoke-virtual {v12}, LAnyDrop;->pageBlur()F
-
-    move-result v12
-
-    iget-object v13, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v13}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
-
-    move-result-object v13
-
-    invoke-virtual {v13}, LAnyDrop;->tone()F
-
-    move-result v13
-
-    iget-object v14, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v14}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
-
-    move-result-object v14
-
-    invoke-virtual {v14}, LAnyDrop;->thick()F
-
-    move-result v14
-
-    invoke-virtual {v10, v12, v13, v14}, LAnyMaterial$Pane;->thick(FFF)V
-
-    iget-object v10, v8, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
-
-    iget-object v12, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v12}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
-
-    move-result-object v12
-
-    invoke-virtual {v12}, LAnyDrop;->deep()F
-
-    move-result v12
-
-    invoke-virtual {v10, v12}, LAnyMaterial$Pane;->bend(F)V
-
-    iget-object v10, v8, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
-
-    iget v12, v8, LAnyMenu$Stage;->offX:F
-
-    add-float v24, v15, v12
-
-    iget v12, v8, LAnyMenu$Stage;->offY:F
-
-    add-float v25, v0, v12
-
-    const/16 v27, 0x0
-
-    const/16 v28, 0x0
-
-    const/16 v26, 0x0
-
-    move-object/from16 v21, v10
-
-    move/from16 v22, v11
-
-    move/from16 v23, v3
-
-    invoke-virtual/range {v21 .. v28}, LAnyMaterial$Pane;->record(IIFFLAnyMaterial$Soft;Landroid/graphics/RenderNode;F)V
-
-    iget-object v10, v8, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
-
-    iget-object v12, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    const/4 v14, 0x0
-
-    if-eqz v7, :cond_28a
-
-    iget-object v13, v8, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    goto :goto_28b
-
-    :cond_28a
-    move-object v13, v14
-
-    :goto_28b
-    const/16 v21, 0x0
-
-    const/16 v22, 0x0
-
-    move/from16 v32, v11
-
-    move-object v11, v12
-
-    move/from16 v23, v18
-
-    move v12, v6
-
-    move/from16 v24, v19
-
-    const/16 v25, 0x0
-
-    move/from16 v14, v29
-
-    move/from16 v26, v3
-
-    move v3, v15
-
-    move-object/from16 v15, v21
-
-    move/from16 v16, v22
-
-    move-object/from16 v17, v2
-
-    move-object/from16 v18, v31
-
-    move/from16 v19, v4
-
-    invoke-virtual/range {v10 .. v19}, LAnyMaterial$Pane;->set(Landroid/graphics/RectF;FLandroid/graphics/RectF;FLandroid/graphics/RectF;FLAnyMaterial$Light;LAnyMaterial$Light;F)V
-
-    iget-object v2, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
     invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
-    invoke-virtual {v2}, LAnyDrop;->rowsShown()F
+    invoke-virtual {v2}, LAnyDrop;->lost()Z
 
     move-result v2
 
-    mul-float/2addr v2, v4
+    if-nez v2, :cond_92
 
-    if-nez v5, :cond_2bd
+    goto :goto_95
 
-    cmpl-float v4, v2, v25
-
-    if-lez v4, :cond_2bd
-
-    goto :goto_2bf
-
-    :cond_2bd
-    const/16 v20, 0x0
-
-    :goto_2bf
-    if-eqz v20, :cond_328
-
-    iget-object v10, v8, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
-
-    iget-object v4, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    iget v12, v4, Landroid/graphics/RectF;->left:F
-
-    iget-object v4, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    iget v13, v4, Landroid/graphics/RectF;->top:F
-
-    iget-object v4, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    iget v14, v4, Landroid/graphics/RectF;->right:F
-
-    iget-object v4, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    iget v15, v4, Landroid/graphics/RectF;->bottom:F
-
-    const-string v11, "ra"
-
-    invoke-virtual/range {v10 .. v15}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
-
-    iget-object v4, v8, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
-
-    iget-object v10, v8, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    iget v10, v10, Landroid/graphics/RectF;->left:F
-
-    iget-object v11, v8, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    iget v11, v11, Landroid/graphics/RectF;->top:F
-
-    iget-object v12, v8, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    iget v12, v12, Landroid/graphics/RectF;->right:F
-
-    iget-object v13, v8, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
-
-    iget v13, v13, Landroid/graphics/RectF;->bottom:F
-
-    const-string v34, "rb"
-
-    move-object/from16 v33, v4
-
-    move/from16 v35, v10
-
-    move/from16 v36, v11
-
-    move/from16 v37, v12
-
-    move/from16 v38, v13
-
-    invoke-virtual/range {v33 .. v38}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
-
-    iget-object v4, v8, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
-
-    const-string v10, "rad"
-
-    invoke-virtual {v4, v10, v6}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
-
-    iget-object v4, v8, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
-
-    if-eqz v7, :cond_307
-
-    move/from16 v14, v29
-
-    goto :goto_309
-
-    :cond_307
-    move/from16 v14, v25
-
-    :goto_309
-    const-string v10, "k"
-
-    invoke-virtual {v4, v10, v14}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
-
-    iget-object v4, v8, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
-
-    iget-object v10, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    :cond_82
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v10}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
 
-    move-result-object v10
+    move-result-object v2
 
-    invoke-virtual {v10}, LAnyDrop;->bend()F
+    iget v2, v2, LAnyDrop;->t:F
 
-    move-result v10
+    const v3, 0x3d0f5c29    # 0.035f
 
-    const-string v11, "power"
+    cmpg-float v2, v2, v3
 
-    invoke-virtual {v4, v11, v10}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
+    if-gez v2, :cond_92
 
-    iget-object v4, v8, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
+    goto :goto_95
 
-    const-string v10, "vis"
+    :cond_92
+    const/16 v26, 0x0
 
-    mul-float v11, v2, v1
+    goto :goto_97
 
-    invoke-virtual {v4, v10, v11}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
+    :cond_95
+    :goto_95
+    move/from16 v26, v25
 
-    :cond_328
-    invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->save()I
+    :goto_97
+    if-eqz v26, :cond_a6
 
-    invoke-virtual {v9, v3, v0}, Landroid/graphics/Canvas;->translate(FF)V
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
-    iget-object v3, v8, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
-
-    iget-object v3, v3, LAnyMaterial$Pane;->node:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v9, v3}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
-
-    cmpl-float v2, v2, v25
-
-    if-lez v2, :cond_447
-
-    invoke-direct/range {p0 .. p0}, LAnyMenu$Stage;->writeRows()V
-
-    if-eqz v5, :cond_34e
-
-    iget-object v2, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    invoke-virtual {v2}, Landroid/graphics/RectF;->width()F
+    # getter for: LAnyMenu;->dp:F
+    invoke-static {v2}, LAnyMenu;->access$1400(LAnyMenu;)F
 
     move-result v2
 
-    iget-object v3, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    const/high16 v3, 0x3f000000    # 0.5f
+
+    mul-float/2addr v2, v3
+
+    invoke-static {v1, v2}, Ljava/lang/Math;->max(FF)F
+
+    move-result v1
+
+    :cond_a6
+    move/from16 v27, v1
+
+    iget-object v1, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget-object v2, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    invoke-virtual {v1, v2}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
+
+    if-eqz v26, :cond_b8
+
+    iget-object v1, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget-object v2, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
+
+    invoke-virtual {v1, v2}, Landroid/graphics/RectF;->union(Landroid/graphics/RectF;)V
+
+    :cond_b8
+    iget-object v1, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->dp:F
+    invoke-static {v2}, LAnyMenu;->access$1400(LAnyMenu;)F
+
+    move-result v2
+
+    const/high16 v3, -0x3dc00000    # -48.0f
+
+    mul-float/2addr v2, v3
+
+    iget-object v4, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->dp:F
+    invoke-static {v4}, LAnyMenu;->access$1400(LAnyMenu;)F
+
+    move-result v4
+
+    mul-float/2addr v4, v3
+
+    invoke-virtual {v1, v2, v4}, Landroid/graphics/RectF;->inset(FF)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget v1, v1, Landroid/graphics/RectF;->left:F
+
+    const/4 v9, 0x0
+
+    invoke-static {v9, v1}, Ljava/lang/Math;->max(FF)F
+
+    move-result v1
+
+    float-to-double v1, v1
+
+    invoke-static {v1, v2}, Ljava/lang/Math;->floor(D)D
+
+    move-result-wide v1
+
+    double-to-int v8, v1
+
+    iget-object v1, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget v1, v1, Landroid/graphics/RectF;->top:F
+
+    invoke-static {v9, v1}, Ljava/lang/Math;->max(FF)F
+
+    move-result v1
+
+    float-to-double v1, v1
+
+    invoke-static {v1, v2}, Ljava/lang/Math;->floor(D)D
+
+    move-result-wide v1
+
+    double-to-int v7, v1
+
+    invoke-virtual/range {p0 .. p0}, LAnyMenu$Stage;->getWidth()I
+
+    move-result v1
+
+    int-to-float v1, v1
+
+    iget-object v2, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget v2, v2, Landroid/graphics/RectF;->right:F
+
+    invoke-static {v1, v2}, Ljava/lang/Math;->min(FF)F
+
+    move-result v1
+
+    float-to-double v1, v1
+
+    invoke-static {v1, v2}, Ljava/lang/Math;->ceil(D)D
+
+    move-result-wide v1
+
+    double-to-int v1, v1
+
+    sub-int v6, v1, v8
+
+    invoke-virtual/range {p0 .. p0}, LAnyMenu$Stage;->getHeight()I
+
+    move-result v1
+
+    int-to-float v1, v1
+
+    iget-object v2, v10, LAnyMenu$Stage;->tmp:Landroid/graphics/RectF;
+
+    iget v2, v2, Landroid/graphics/RectF;->bottom:F
+
+    invoke-static {v1, v2}, Ljava/lang/Math;->min(FF)F
+
+    move-result v1
+
+    float-to-double v1, v1
+
+    invoke-static {v1, v2}, Ljava/lang/Math;->ceil(D)D
+
+    move-result-wide v1
+
+    double-to-int v1, v1
+
+    sub-int v5, v1, v7
+
+    if-lez v6, :cond_48a
+
+    if-gtz v5, :cond_11a
+
+    goto/16 :goto_48a
+
+    :cond_11a
+    iget-object v1, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    neg-int v2, v8
+
+    int-to-float v2, v2
+
+    neg-int v3, v7
+
+    int-to-float v3, v3
+
+    invoke-virtual {v1, v2, v3}, Landroid/graphics/RectF;->offset(FF)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
+
+    invoke-virtual {v1, v2, v3}, Landroid/graphics/RectF;->offset(FF)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->closing:Z
+    invoke-static {v1}, LAnyMenu;->access$100(LAnyMenu;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_143
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
+    invoke-static {v1}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_143
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
+    invoke-static {v1}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, LAnyMenu$Anchor;->glow()F
+
+    move-result v1
+
+    goto :goto_154
+
+    :cond_143
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->flash:F
+    invoke-static {v1}, LAnyMenu;->access$3400(LAnyMenu;)F
+
+    move-result v1
+
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, LAnyDrop;->flash()F
+
+    move-result v2
+
+    mul-float/2addr v1, v2
+
+    :goto_154
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
+    invoke-static {v2}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+
+    move-result-object v2
+
+    if-nez v2, :cond_15e
+
+    move v2, v9
+
+    goto :goto_195
+
+    :cond_15e
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
+    invoke-static {v2}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, LAnyMenu$Anchor;->dye()F
+
+    move-result v2
+
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->closing:Z
+    invoke-static {v3}, LAnyMenu;->access$100(LAnyMenu;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_183
+
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
     invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
 
     move-result-object v3
 
-    iget v3, v3, LAnyDrop;->mw:F
+    iget v3, v3, LAnyDrop;->t:F
+
+    const v4, 0x3da3d70a    # 0.08f
+
+    const v14, 0x3e851eb8    # 0.26f
+
+    invoke-static {v4, v14, v3}, LAnyDrop;->smooth(FFF)F
+
+    move-result v3
+
+    goto :goto_194
+
+    :cond_183
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v3
+
+    iget v3, v3, LAnyDrop;->t:F
+
+    const v4, 0x3dcccccd    # 0.1f
+
+    invoke-static {v9, v4, v3}, LAnyDrop;->smooth(FFF)F
+
+    move-result v3
+
+    sub-float v3, v12, v3
+
+    :goto_194
+    mul-float/2addr v2, v3
+
+    :goto_195
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
+    invoke-static {v3}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+
+    move-result-object v3
+
+    if-nez v3, :cond_19f
+
+    const/4 v3, 0x0
+
+    goto :goto_1a9
+
+    :cond_19f
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
+    invoke-static {v3}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, LAnyMenu$Anchor;->colour()I
+
+    move-result v3
+
+    :goto_1a9
+    iget-object v4, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+
+    invoke-virtual {v4, v3, v2, v3, v2}, LAnyMaterial$Pane;->dye(IFIF)V
+
+    iget-object v2, v10, LAnyMenu$Stage;->none:LAnyMaterial$Light;
+
+    const v3, 0x3b83126f    # 0.004f
+
+    cmpl-float v3, v1, v3
+
+    if-lez v3, :cond_207
+
+    iget-object v2, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
+
+    invoke-virtual {v2}, Landroid/graphics/RectF;->width()F
+
+    move-result v2
+
+    const/high16 v3, 0x40000000    # 2.0f
 
     div-float/2addr v2, v3
 
-    goto :goto_35a
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
-    :cond_34e
-    iget-object v2, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    # getter for: LAnyMenu;->dp:F
+    invoke-static {v3}, LAnyMenu;->access$1400(LAnyMenu;)F
+
+    move-result v3
+
+    const/high16 v4, 0x41b00000    # 22.0f
+
+    mul-float/2addr v3, v4
+
+    invoke-static {v2, v3}, Ljava/lang/Math;->min(FF)F
+
+    move-result v2
+
+    iget-object v3, v10, LAnyMenu$Stage;->flare:LAnyMaterial$Light;
+
+    iget-object v4, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
+
+    iget v4, v4, Landroid/graphics/RectF;->left:F
+
+    add-float/2addr v4, v2
+
+    iget-object v14, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
+
+    iget v14, v14, Landroid/graphics/RectF;->right:F
+
+    sub-float/2addr v14, v2
+
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
     invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
-    invoke-virtual {v2}, LAnyDrop;->rowsScale()F
+    iget v2, v2, LAnyDrop;->bx:F
+
+    int-to-float v9, v8
+
+    sub-float/2addr v2, v9
+
+    invoke-static {v14, v2}, Ljava/lang/Math;->min(FF)F
 
     move-result v2
 
-    mul-float v2, v2, v30
+    invoke-static {v4, v2}, Ljava/lang/Math;->max(FF)F
 
-    :goto_35a
-    if-eqz v5, :cond_36c
+    move-result v2
 
-    iget-object v3, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+    iget-object v4, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
 
-    invoke-virtual {v3}, Landroid/graphics/RectF;->height()F
+    invoke-virtual {v4}, Landroid/graphics/RectF;->centerY()F
+
+    move-result v4
+
+    invoke-virtual {v3, v2, v4}, LAnyMaterial$Light;->at(FF)LAnyMaterial$Light;
+
+    move-result-object v2
+
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->material:LAnyMaterial;
+    invoke-static {v3}, LAnyMenu;->access$1100(LAnyMenu;)LAnyMaterial;
+
+    move-result-object v3
+
+    iget v3, v3, LAnyMaterial;->dark:F
+
+    const/high16 v4, 0x42180000    # 38.0f
+
+    invoke-static {v2, v1, v3, v4}, LAnyBar;->shine(LAnyMaterial$Light;FFF)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->flare:LAnyMaterial$Light;
+
+    move-object/from16 v21, v1
+
+    goto :goto_209
+
+    :cond_207
+    move-object/from16 v21, v2
+
+    :goto_209
+    move-object/from16 v22, v21
+
+    iget-object v1, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, LAnyDrop;->pageBlur()F
+
+    move-result v2
+
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, LAnyDrop;->tone()F
 
     move-result v3
 
-    iget-object v4, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v4, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
     invoke-static {v4}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
 
     move-result-object v4
 
-    iget v4, v4, LAnyDrop;->mh:F
-
-    div-float/2addr v3, v4
-
-    goto :goto_36d
-
-    :cond_36c
-    move v3, v2
-
-    :goto_36d
-    iget-object v4, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
-
-    invoke-virtual {v4}, Landroid/graphics/RectF;->centerX()F
+    invoke-virtual {v4}, LAnyDrop;->thick()F
 
     move-result v4
 
-    if-eqz v5, :cond_37c
+    invoke-virtual {v1, v2, v3, v4}, LAnyMaterial$Pane;->thick(FFF)V
 
-    iget-object v0, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+    iget-object v1, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+
+    iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, LAnyDrop;->deep()F
+
+    move-result v2
+
+    invoke-virtual {v1, v2}, LAnyMaterial$Pane;->bend(F)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+
+    int-to-float v14, v8
+
+    iget v2, v10, LAnyMenu$Stage;->offX:F
+
+    add-float v31, v14, v2
+
+    int-to-float v9, v7
+
+    iget v2, v10, LAnyMenu$Stage;->offY:F
+
+    add-float v32, v9, v2
+
+    const/16 v34, 0x0
+
+    const/16 v35, 0x0
+
+    const/16 v33, 0x0
+
+    move-object/from16 v28, v1
+
+    move/from16 v29, v6
+
+    move/from16 v30, v5
+
+    invoke-virtual/range {v28 .. v35}, LAnyMaterial$Pane;->record(IIFFLAnyMaterial$Soft;Landroid/graphics/RenderNode;F)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, LAnyDrop;->rowsShown()F
+
+    move-result v1
+
+    mul-float v28, v1, v23
+
+    if-eqz v24, :cond_276
+
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    invoke-virtual {v0}, Landroid/graphics/RectF;->width()F
+
+    move-result v0
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v1
+
+    iget v1, v1, LAnyDrop;->mw:F
+
+    div-float/2addr v0, v1
+
+    goto :goto_281
+
+    :cond_276
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, LAnyDrop;->rowsScale()F
+
+    move-result v1
+
+    mul-float/2addr v0, v1
+
+    :goto_281
+    move v4, v0
+
+    if-eqz v24, :cond_295
+
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    invoke-virtual {v0}, Landroid/graphics/RectF;->height()F
+
+    move-result v0
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v1
+
+    iget v1, v1, LAnyDrop;->mh:F
+
+    div-float/2addr v0, v1
+
+    move v3, v0
+
+    goto :goto_296
+
+    :cond_295
+    move v3, v4
+
+    :goto_296
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    invoke-virtual {v0}, Landroid/graphics/RectF;->centerX()F
+
+    move-result v2
+
+    if-eqz v24, :cond_2a5
+
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
 
     invoke-virtual {v0}, Landroid/graphics/RectF;->centerY()F
 
     move-result v0
 
-    goto :goto_38d
+    goto :goto_2b5
 
-    :cond_37c
-    iget-object v5, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    :cond_2a5
+    iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v5}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
 
-    move-result-object v5
+    move-result-object v0
 
-    invoke-virtual {v5}, LAnyDrop;->rowsAt()F
+    invoke-virtual {v0}, LAnyDrop;->rowsAt()F
 
-    move-result v5
+    move-result v0
 
-    iget-object v10, v8, LAnyMenu$Stage;->pullY:LAnySpring;
+    iget-object v1, v10, LAnyMenu$Stage;->pullY:LAnySpring;
 
-    iget v10, v10, LAnySpring;->x:F
+    iget v1, v1, LAnySpring;->x:F
 
-    add-float/2addr v5, v10
+    add-float/2addr v0, v1
 
-    sub-float v0, v5, v0
+    sub-float/2addr v0, v9
 
-    :goto_38d
-    iget-object v5, v8, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    :goto_2b5
+    move v1, v0
 
-    move/from16 v14, v26
-
-    move/from16 v15, v32
-
-    const/4 v10, 0x0
-
-    invoke-virtual {v5, v10, v10, v15, v14}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
-
-    iget-object v5, v8, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v5}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
-
-    move-result-object v5
-
-    invoke-virtual {v5, v4, v0}, Landroid/graphics/RecordingCanvas;->translate(FF)V
-
-    invoke-virtual {v5, v2, v3}, Landroid/graphics/RecordingCanvas;->scale(FF)V
-
-    iget-object v0, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
     invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
@@ -6414,213 +6210,491 @@
 
     iget v0, v0, LAnyDrop;->mx:F
 
-    neg-float v0, v0
-
-    iget-object v2, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    iget-object v12, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v12}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
 
-    move-result-object v2
+    move-result-object v12
 
-    iget v2, v2, LAnyDrop;->my:F
+    iget v12, v12, LAnyDrop;->my:F
 
-    neg-float v2, v2
+    move/from16 v18, v0
 
-    invoke-virtual {v5, v0, v2}, Landroid/graphics/RecordingCanvas;->translate(FF)V
+    iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
-    iget-object v0, v8, LAnyMenu$Stage;->list:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v5, v0}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
-
-    iget-object v0, v8, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v0}, Landroid/graphics/RenderNode;->endRecording()V
-
-    if-eqz v20, :cond_3f5
-
-    iget-object v0, v8, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
-
-    const-string v2, "content"
-
-    invoke-static {v0, v2}, Landroid/graphics/RenderEffect;->createRuntimeShaderEffect(Landroid/graphics/RuntimeShader;Ljava/lang/String;)Landroid/graphics/RenderEffect;
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
-    iget-object v2, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    invoke-virtual {v0}, LAnyDrop;->rowsShown()F
 
-    # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    move-result v0
 
-    move-result-object v2
+    mul-float v19, v0, v13
 
-    invoke-virtual {v2}, LAnyDrop;->rowsBlur()F
+    move-object/from16 v0, p0
 
-    move-result v2
+    move/from16 v30, v1
 
-    iget-object v3, v8, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    move/from16 v1, v18
 
-    const/high16 v4, 0x3e800000    # 0.25f
+    move/from16 v31, v2
 
-    cmpl-float v4, v2, v4
+    move v2, v12
 
-    if-lez v4, :cond_3ed
+    move v12, v3
 
-    iget-object v4, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    move v3, v4
 
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {v4}, LAnyMenu;->access$1400(LAnyMenu;)F
+    move/from16 v36, v4
 
-    move-result v4
+    move v4, v12
 
-    mul-float/2addr v2, v4
+    move/from16 v32, v12
 
-    invoke-static {v2}, LAnyMaterial;->blur(F)Landroid/graphics/RenderEffect;
+    move v12, v5
 
-    move-result-object v2
+    move/from16 v5, v31
 
-    invoke-static {v0, v2}, Landroid/graphics/RenderEffect;->createChainEffect(Landroid/graphics/RenderEffect;Landroid/graphics/RenderEffect;)Landroid/graphics/RenderEffect;
+    move/from16 v37, v6
 
-    move-result-object v0
+    move/from16 v6, v30
 
-    :cond_3ed
-    invoke-virtual {v3, v0}, Landroid/graphics/RenderNode;->setRenderEffect(Landroid/graphics/RenderEffect;)Z
+    move/from16 v33, v7
 
-    move v3, v14
+    move/from16 v7, v19
 
-    move v2, v15
+    move/from16 v34, v8
 
-    const/high16 v4, 0x3f800000    # 1.0f
+    move/from16 v38, v12
 
-    goto :goto_432
+    const/16 v35, 0x0
 
-    :cond_3f5
-    iget-object v0, v8, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    move v12, v9
+
+    move/from16 v9, v33
+
+    invoke-direct/range {v0 .. v9}, LAnyMenu$Stage;->touched(FFFFFFFII)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+
+    iget-object v1, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
 
     const/4 v2, 0x0
 
+    if-eqz v26, :cond_307
+
+    iget-object v3, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
+
+    move-object/from16 v17, v3
+
+    goto :goto_309
+
+    :cond_307
+    move-object/from16 v17, v2
+
+    :goto_309
+    const/16 v19, 0x0
+
+    const/16 v20, 0x0
+
+    move v3, v14
+
+    const/4 v4, 0x0
+
+    move-object v14, v0
+
+    move v9, v15
+
+    move-object v15, v1
+
+    move/from16 v16, v9
+
+    move/from16 v18, v27
+
+    invoke-virtual/range {v14 .. v23}, LAnyMaterial$Pane;->set(Landroid/graphics/RectF;FLandroid/graphics/RectF;FLandroid/graphics/RectF;FLAnyMaterial$Light;LAnyMaterial$Light;F)V
+
+    if-nez v24, :cond_320
+
+    cmpl-float v0, v28, v35
+
+    if-lez v0, :cond_320
+
+    goto :goto_322
+
+    :cond_320
+    move/from16 v25, v4
+
+    :goto_322
+    if-eqz v25, :cond_393
+
+    iget-object v14, v10, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
+
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    iget v0, v0, Landroid/graphics/RectF;->left:F
+
+    iget-object v1, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    iget v1, v1, Landroid/graphics/RectF;->top:F
+
+    iget-object v5, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    iget v5, v5, Landroid/graphics/RectF;->right:F
+
+    iget-object v6, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+
+    iget v6, v6, Landroid/graphics/RectF;->bottom:F
+
+    const-string v15, "ra"
+
+    move/from16 v16, v0
+
+    move/from16 v17, v1
+
+    move/from16 v18, v5
+
+    move/from16 v19, v6
+
+    invoke-virtual/range {v14 .. v19}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
+
+    iget-object v1, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
+
+    iget v1, v1, Landroid/graphics/RectF;->left:F
+
+    iget-object v5, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
+
+    iget v5, v5, Landroid/graphics/RectF;->top:F
+
+    iget-object v6, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
+
+    iget v6, v6, Landroid/graphics/RectF;->right:F
+
+    iget-object v7, v10, LAnyMenu$Stage;->b:Landroid/graphics/RectF;
+
+    iget v7, v7, Landroid/graphics/RectF;->bottom:F
+
+    const-string v17, "rb"
+
+    move-object/from16 v16, v0
+
+    move/from16 v18, v1
+
+    move/from16 v19, v5
+
+    move/from16 v20, v6
+
+    move/from16 v21, v7
+
+    invoke-virtual/range {v16 .. v21}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
+
+    const-string v1, "rad"
+
+    invoke-virtual {v0, v1, v9}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
+
+    if-eqz v26, :cond_372
+
+    move/from16 v1, v27
+
+    goto :goto_374
+
+    :cond_372
+    move/from16 v1, v35
+
+    :goto_374
+    const-string v5, "k"
+
+    invoke-virtual {v0, v5, v1}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, LAnyDrop;->bend()F
+
+    move-result v1
+
+    const-string v5, "power"
+
+    invoke-virtual {v0, v5, v1}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
+
+    const-string v1, "vis"
+
+    mul-float v5, v28, v13
+
+    invoke-virtual {v0, v1, v5}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
+
+    :cond_393
+    invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->save()I
+
+    invoke-virtual {v11, v3, v12}, Landroid/graphics/Canvas;->translate(FF)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+
+    iget-object v0, v0, LAnyMaterial$Pane;->node:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v11, v0}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+
+    cmpl-float v0, v28, v35
+
+    if-lez v0, :cond_463
+
+    invoke-direct/range {p0 .. p0}, LAnyMenu$Stage;->writeRows()V
+
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+
+    move/from16 v12, v37
+
+    move/from16 v14, v38
+
+    invoke-virtual {v0, v4, v4, v12, v14}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
+
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v0}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
+
+    move-result-object v0
+
+    move/from16 v3, v30
+
+    move/from16 v1, v31
+
+    invoke-virtual {v0, v1, v3}, Landroid/graphics/RecordingCanvas;->translate(FF)V
+
+    move/from16 v4, v32
+
+    move/from16 v1, v36
+
+    invoke-virtual {v0, v1, v4}, Landroid/graphics/RecordingCanvas;->scale(FF)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v1
+
+    iget v1, v1, LAnyDrop;->mx:F
+
+    neg-float v1, v1
+
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v3
+
+    iget v3, v3, LAnyDrop;->my:F
+
+    neg-float v3, v3
+
+    invoke-virtual {v0, v1, v3}, Landroid/graphics/RecordingCanvas;->translate(FF)V
+
+    iget-object v1, v10, LAnyMenu$Stage;->list:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v0, v1}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v0}, Landroid/graphics/RenderNode;->endRecording()V
+
+    if-eqz v25, :cond_414
+
+    iget-object v0, v10, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
+
+    const-string v1, "content"
+
+    invoke-static {v0, v1}, Landroid/graphics/RenderEffect;->createRuntimeShaderEffect(Landroid/graphics/RuntimeShader;Ljava/lang/String;)Landroid/graphics/RenderEffect;
+
+    move-result-object v0
+
+    iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, LAnyDrop;->rowsBlur()F
+
+    move-result v1
+
+    iget-object v2, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+
+    const/high16 v3, 0x3e800000    # 0.25f
+
+    cmpl-float v3, v1, v3
+
+    if-lez v3, :cond_40e
+
+    iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->dp:F
+    invoke-static {v3}, LAnyMenu;->access$1400(LAnyMenu;)F
+
+    move-result v3
+
+    mul-float/2addr v1, v3
+
+    invoke-static {v1}, LAnyMaterial;->blur(F)Landroid/graphics/RenderEffect;
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Landroid/graphics/RenderEffect;->createChainEffect(Landroid/graphics/RenderEffect;Landroid/graphics/RenderEffect;)Landroid/graphics/RenderEffect;
+
+    move-result-object v0
+
+    :cond_40e
+    invoke-virtual {v2, v0}, Landroid/graphics/RenderNode;->setRenderEffect(Landroid/graphics/RenderEffect;)Z
+
+    const/high16 v1, 0x3f800000    # 1.0f
+
+    goto :goto_44d
+
+    :cond_414
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+
     invoke-virtual {v0, v2}, Landroid/graphics/RenderNode;->setRenderEffect(Landroid/graphics/RenderEffect;)Z
 
-    iget-object v10, v8, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
+    iget-object v3, v10, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
 
-    iget-object v0, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
 
     iget v0, v0, Landroid/graphics/RectF;->left:F
 
     invoke-static {v0}, Ljava/lang/Math;->round(F)I
 
-    move-result v11
+    move-result v4
 
-    iget-object v0, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
 
     iget v0, v0, Landroid/graphics/RectF;->top:F
 
     invoke-static {v0}, Ljava/lang/Math;->round(F)I
 
-    move-result v12
+    move-result v5
 
-    iget-object v0, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
 
     iget v0, v0, Landroid/graphics/RectF;->right:F
 
     invoke-static {v0}, Ljava/lang/Math;->round(F)I
 
-    move-result v13
+    move-result v6
 
-    iget-object v0, v8, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
+    iget-object v0, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
 
     iget v0, v0, Landroid/graphics/RectF;->bottom:F
 
     invoke-static {v0}, Ljava/lang/Math;->round(F)I
 
-    move-result v0
+    move-result v7
 
-    move v3, v14
+    move v8, v9
 
-    move v14, v0
+    invoke-virtual/range {v3 .. v8}, Landroid/graphics/Outline;->setRoundRect(IIIIF)V
 
-    move v2, v15
+    iget-object v0, v10, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
 
-    move v15, v6
+    const/high16 v1, 0x3f800000    # 1.0f
 
-    invoke-virtual/range {v10 .. v15}, Landroid/graphics/Outline;->setRoundRect(IIIIF)V
+    invoke-virtual {v0, v1}, Landroid/graphics/Outline;->setAlpha(F)V
 
-    iget-object v0, v8, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
-    const/high16 v4, 0x3f800000    # 1.0f
+    iget-object v2, v10, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
 
-    invoke-virtual {v0, v4}, Landroid/graphics/Outline;->setAlpha(F)V
+    invoke-virtual {v0, v2}, Landroid/graphics/RenderNode;->setOutline(Landroid/graphics/Outline;)Z
 
-    iget-object v0, v8, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    :goto_44d
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
-    iget-object v5, v8, LAnyMenu$Stage;->outline:Landroid/graphics/Outline;
+    xor-int/lit8 v2, v25, 0x1
 
-    invoke-virtual {v0, v5}, Landroid/graphics/RenderNode;->setOutline(Landroid/graphics/Outline;)Z
+    invoke-virtual {v0, v2}, Landroid/graphics/RenderNode;->setClipToOutline(Z)Z
 
-    :goto_432
-    iget-object v0, v8, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
-    xor-int/lit8 v5, v20, 0x1
+    if-eqz v25, :cond_459
 
-    invoke-virtual {v0, v5}, Landroid/graphics/RenderNode;->setClipToOutline(Z)Z
+    goto :goto_45a
 
-    iget-object v0, v8, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    :cond_459
+    move v1, v13
 
-    if-eqz v20, :cond_43e
-
-    move v1, v4
-
-    :cond_43e
+    :goto_45a
     invoke-virtual {v0, v1}, Landroid/graphics/RenderNode;->setAlpha(F)Z
 
-    iget-object v0, v8, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
+    iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
-    invoke-virtual {v9, v0}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+    invoke-virtual {v11, v0}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
-    goto :goto_44b
+    goto :goto_467
 
-    :cond_447
-    move/from16 v3, v26
+    :cond_463
+    move/from16 v12, v37
 
-    move/from16 v2, v32
+    move/from16 v14, v38
 
-    :goto_44b
-    iget-object v0, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
+    :goto_467
+    iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
     invoke-static {v0}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object v0
 
-    if-eqz v0, :cond_465
+    if-eqz v0, :cond_484
 
-    if-eqz v7, :cond_458
+    if-eqz v26, :cond_474
 
-    move/from16 v7, v29
+    move/from16 v7, v27
 
-    goto :goto_45a
+    goto :goto_476
 
-    :cond_458
-    move/from16 v7, v25
+    :cond_474
+    move/from16 v7, v35
 
-    :goto_45a
+    :goto_476
     move-object/from16 v0, p0
 
     move-object/from16 v1, p1
 
-    move/from16 v4, v24
+    move v2, v12
 
-    move/from16 v5, v23
+    move v3, v14
+
+    move/from16 v4, v34
+
+    move/from16 v5, v33
+
+    move v6, v9
 
     invoke-direct/range {v0 .. v7}, LAnyMenu$Stage;->drawIcons(Landroid/graphics/Canvas;IIIIFF)V
 
-    :cond_465
+    :cond_484
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->restore()V
 
     invoke-direct/range {p0 .. p1}, LAnyMenu$Stage;->drawIcon(Landroid/graphics/Canvas;)V
 
-    :cond_46b
-    :goto_46b
+    :cond_48a
+    :goto_48a
     return-void
 .end method
 
@@ -7772,8 +7846,155 @@
     return v0
 .end method
 
+.method private touched(FFFFFFFII)V
+    .registers 19
+
+    move-object v0, p0
+
+    iget-object v1, v0, LAnyMenu$Stage;->lw:LAnySpring;
+
+    iget v1, v1, LAnySpring;->x:F
+
+    const/high16 v2, 0x40000000    # 2.0f
+
+    div-float/2addr v1, v2
+
+    iget-object v3, v0, LAnyMenu$Stage;->lh:LAnySpring;
+
+    iget v3, v3, LAnySpring;->x:F
+
+    div-float/2addr v3, v2
+
+    iget-object v4, v0, LAnyMenu$Stage;->row:Landroid/graphics/RectF;
+
+    iget-object v5, v0, LAnyMenu$Stage;->lx:LAnySpring;
+
+    iget v5, v5, LAnySpring;->x:F
+
+    sub-float/2addr v5, v1
+
+    sub-float/2addr v5, p1
+
+    mul-float/2addr v5, p3
+
+    add-float/2addr v5, p5
+
+    iget-object v6, v0, LAnyMenu$Stage;->ly:LAnySpring;
+
+    iget v6, v6, LAnySpring;->x:F
+
+    sub-float/2addr v6, v3
+
+    sub-float/2addr v6, p2
+
+    mul-float/2addr v6, p4
+
+    add-float/2addr v6, p6
+
+    iget-object v7, v0, LAnyMenu$Stage;->lx:LAnySpring;
+
+    iget v7, v7, LAnySpring;->x:F
+
+    add-float/2addr v7, v1
+
+    sub-float/2addr v7, p1
+
+    mul-float v1, p3, v7
+
+    add-float/2addr v1, p5
+
+    iget-object v7, v0, LAnyMenu$Stage;->ly:LAnySpring;
+
+    iget v7, v7, LAnySpring;->x:F
+
+    add-float/2addr v7, v3
+
+    sub-float/2addr v7, p2
+
+    mul-float v3, p4, v7
+
+    add-float/2addr v3, p6
+
+    invoke-virtual {v4, v5, v6, v1, v3}, Landroid/graphics/RectF;->set(FFFF)V
+
+    iget-object v1, v0, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
+
+    iget-object v3, v0, LAnyMenu$Stage;->glow:LAnyGlow;
+
+    iget v4, v0, LAnyMenu$Stage;->x:F
+
+    move/from16 v5, p8
+
+    int-to-float v5, v5
+
+    sub-float/2addr v4, v5
+
+    iget v5, v0, LAnyMenu$Stage;->y:F
+
+    move/from16 v6, p9
+
+    int-to-float v6, v6
+
+    sub-float/2addr v5, v6
+
+    iget-object v6, v0, LAnyMenu$Stage;->row:Landroid/graphics/RectF;
+
+    iget-object v7, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->dp:F
+    invoke-static {v7}, LAnyMenu;->access$1400(LAnyMenu;)F
+
+    move-result v7
+
+    const/high16 v8, 0x41a80000    # 21.0f
+
+    mul-float/2addr v7, v8
+
+    invoke-static {p3, p4}, Ljava/lang/Math;->min(FF)F
+
+    move-result v8
+
+    mul-float/2addr v7, v8
+
+    iget-object v8, v0, LAnyMenu$Stage;->row:Landroid/graphics/RectF;
+
+    invoke-virtual {v8}, Landroid/graphics/RectF;->height()F
+
+    move-result v8
+
+    div-float/2addr v8, v2
+
+    invoke-static {v7, v8}, Ljava/lang/Math;->min(FF)F
+
+    move-result v2
+
+    iget-object v7, v0, LAnyMenu$Stage;->shown:LAnySpring;
+
+    iget v7, v7, LAnySpring;->x:F
+
+    mul-float v7, v7, p7
+
+    move-object p1, v1
+
+    move-object p2, v3
+
+    move p3, v4
+
+    move p4, v5
+
+    move-object p5, v6
+
+    move p6, v2
+
+    move/from16 p7, v7
+
+    invoke-virtual/range {p1 .. p7}, LAnyMaterial$Pane;->finger(LAnyGlow;FFLandroid/graphics/RectF;FF)V
+
+    return-void
+.end method
+
 .method private writeRows()V
-    .registers 10
+    .registers 5
 
     iget-object v0, p0, LAnyMenu$Stage;->list:Landroid/graphics/RenderNode;
 
@@ -7795,135 +8016,18 @@
 
     move-result-object v0
 
-    iget-object v1, p0, LAnyMenu$Stage;->shown:LAnySpring;
-
-    iget v1, v1, LAnySpring;->x:F
-
-    const v2, 0x3b83126f    # 0.004f
-
-    cmpl-float v1, v1, v2
-
-    if-lez v1, :cond_7b
-
-    iget-object v1, p0, LAnyMenu$Stage;->paint:Landroid/graphics/Paint;
-
-    iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->night:Z
-    invoke-static {v2}, LAnyMenu;->access$1300(LAnyMenu;)Z
-
-    move-result v2
-
-    if-eqz v2, :cond_2b
-
-    const/4 v2, -0x1
-
-    goto :goto_2d
-
-    :cond_2b
-    const/high16 v2, -0x1000000
-
-    :goto_2d
-    invoke-virtual {v1, v2}, Landroid/graphics/Paint;->setColor(I)V
-
-    iget-object v1, p0, LAnyMenu$Stage;->paint:Landroid/graphics/Paint;
-
-    iget-object v2, p0, LAnyMenu$Stage;->shown:LAnySpring;
-
-    iget v2, v2, LAnySpring;->x:F
-
-    const/high16 v3, 0x3f800000    # 1.0f
-
-    invoke-static {v3, v2}, Ljava/lang/Math;->min(FF)F
-
-    move-result v2
-
-    invoke-direct {p0, v2}, LAnyMenu$Stage;->lit(F)Landroid/graphics/Shader;
-
-    move-result-object v2
-
-    invoke-virtual {v1, v2}, Landroid/graphics/Paint;->setShader(Landroid/graphics/Shader;)Landroid/graphics/Shader;
-
-    iget-object v1, p0, LAnyMenu$Stage;->lw:LAnySpring;
-
-    iget v1, v1, LAnySpring;->x:F
-
-    const/high16 v2, 0x40000000    # 2.0f
-
-    div-float/2addr v1, v2
-
-    iget-object v3, p0, LAnyMenu$Stage;->lh:LAnySpring;
-
-    iget v3, v3, LAnySpring;->x:F
-
-    div-float/2addr v3, v2
-
-    iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
-
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {v2}, LAnyMenu;->access$1400(LAnyMenu;)F
-
-    move-result v2
-
-    const/high16 v4, 0x41a80000    # 21.0f
-
-    mul-float/2addr v2, v4
-
-    invoke-static {v2, v3}, Ljava/lang/Math;->min(FF)F
-
-    move-result v7
-
-    iget-object v2, p0, LAnyMenu$Stage;->lx:LAnySpring;
-
-    iget v2, v2, LAnySpring;->x:F
-
-    sub-float/2addr v2, v1
-
-    iget-object v4, p0, LAnyMenu$Stage;->ly:LAnySpring;
-
-    iget v4, v4, LAnySpring;->x:F
-
-    sub-float/2addr v4, v3
-
-    iget-object v5, p0, LAnyMenu$Stage;->lx:LAnySpring;
-
-    iget v5, v5, LAnySpring;->x:F
-
-    add-float/2addr v5, v1
-
-    iget-object v1, p0, LAnyMenu$Stage;->ly:LAnySpring;
-
-    iget v1, v1, LAnySpring;->x:F
-
-    add-float v6, v1, v3
-
-    iget-object v8, p0, LAnyMenu$Stage;->paint:Landroid/graphics/Paint;
-
-    move-object v1, v0
-
-    move v3, v4
-
-    move v4, v5
-
-    move v5, v6
-
-    move v6, v7
-
-    invoke-virtual/range {v1 .. v8}, Landroid/graphics/RecordingCanvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V
-
-    :cond_7b
     iget-object v1, p0, LAnyMenu$Stage;->kept:Landroid/graphics/Picture;
 
-    if-eqz v1, :cond_83
+    if-eqz v1, :cond_1c
 
     invoke-virtual {v0, v1}, Landroid/graphics/RecordingCanvas;->drawPicture(Landroid/graphics/Picture;)V
 
-    goto :goto_86
+    goto :goto_1f
 
-    :cond_83
+    :cond_1c
     invoke-direct {p0, v0}, LAnyMenu$Stage;->drawRows(Landroid/graphics/Canvas;)V
 
-    :goto_86
+    :goto_1f
     iget-object v0, p0, LAnyMenu$Stage;->list:Landroid/graphics/RenderNode;
 
     invoke-virtual {v0}, Landroid/graphics/RenderNode;->endRecording()V

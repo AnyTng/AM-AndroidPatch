@@ -311,6 +311,11 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
     }
 
     /** The player lies over the whole page. */
+    /** The player lies over everything else. It is dark in both looks. */
+    boolean playing() {
+        return open > 0.5f;
+    }
+
     @Override public boolean covered() {
         return open >= 1f;
     }
@@ -1133,7 +1138,7 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
             int h = height - top;
             r.offset(0f, -top);
             pane.record(width, h, 0f, top, over ? frost : material.soft, over ? bar.layer : null, AnyMaterial.mix(material.haze(), 0.97f, clamp(open * 4f)));
-            pane.set(r, open > 0f ? openingRadius() : 9999f, null, 0f, null, 0f, light.at(r.left + pressX, r.centerY()).pressed(press.x, lamp, material.dark), dim, 1f);
+            pane.set(r, open > 0f ? openingRadius() : 9999f, null, 0f, null, 0f, light.at(r.left + pressX, r.centerY()).pressed(press.x, lamp), dim, 1f);
             c.save();
             c.translate(0f, top);
             c.drawRenderNode(pane.node);
@@ -1191,10 +1196,11 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
         /** The light under a finger that moves along the tabs, or on the circle they become. */
         private AnyMaterial.Light barLight(RectF a, float cy) {
             float s = Math.max(0f, shine.x);
-            if (s <= 0.002f) return light.at(a.centerX(), cy).pressed(dots[0].x * split.x, material.dark);
+            if (s <= 0.002f) return light.at(a.centerX(), cy).pressed(dots[0].x * split.x);
             float t = Math.max(0f, Math.min(1f, settled.x));
             light.at(shineX.x, cy);
-            light.shine(s, AnyMaterial.mix(0.10f, 0.14f, t), AnyMaterial.mix(0.42f, 0.22f, t), material.dark);
+            light.all = s * AnyMaterial.mix(0.10f, 0.14f, t);
+            light.spot = s * AnyMaterial.mix(0.42f, 0.22f, t);
             light.reach = beam.reach(AnyMaterial.mix(100f, 150f, t));
             return light;
         }
@@ -1228,7 +1234,7 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
                 pill.left = Math.max(a.left + PILL_INSET * dp, Math.min(pill.right - 1, pill.left));
             }
             pane.record(width, h, 0f, top, material.soft, null, material.haze());
-            pane.set(a, 9999f, split.x > 0f ? b : null, 8 * dp * ease(split.x / 0.5f), pill, rest * Math.max(0f, 1f - split.x * (selected == search ? 6f : 2f)), barLight(a, cy), searchLight.at(b.centerX(), cy).pressed(dots[1].x * split.x, material.dark), 1f);
+            pane.set(a, 9999f, split.x > 0f ? b : null, 8 * dp * ease(split.x / 0.5f), pill, rest * Math.max(0f, 1f - split.x * (selected == search ? 6f : 2f)), barLight(a, cy), searchLight.at(b.centerX(), cy).pressed(dots[1].x * split.x), 1f);
             c.save();
             c.translate(0f, top);
             c.drawRenderNode(pane.node);

@@ -780,6 +780,21 @@
 
     iput v2, p0, LAnyMenu;->dp:F
 
+    invoke-static {}, LAnyGlass;->live()LAnyGlass;
+
+    move-result-object v3
+
+    const/4 v4, 0x0
+
+    const/4 v5, 0x1
+
+    if-eqz p6, :cond_60
+
+    iget-boolean v0, p6, LAnyMenu;->night:Z
+
+    goto :goto_84
+
+    :cond_60
     invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
 
     move-result-object v0
@@ -788,22 +803,42 @@
 
     and-int/lit8 v0, v0, 0x30
 
-    const/16 v3, 0x20
+    const/16 v6, 0x20
 
-    const/4 v4, 0x1
+    if-eq v0, v6, :cond_83
 
-    const/4 v5, 0x0
+    if-eqz v3, :cond_81
 
-    if-ne v0, v3, :cond_65
+    invoke-virtual {v3}, LAnyGlass;->playing()Z
 
+    move-result v0
+
+    if-eqz v0, :cond_81
+
+    iget-object v0, v3, LAnyGlass;->root:Landroid/view/ViewGroup;
+
+    invoke-virtual {v0}, Landroid/view/ViewGroup;->getRootView()Landroid/view/View;
+
+    move-result-object v0
+
+    invoke-virtual {p3}, Landroid/view/View;->getRootView()Landroid/view/View;
+
+    move-result-object v3
+
+    if-ne v0, v3, :cond_81
+
+    goto :goto_83
+
+    :cond_81
     move v0, v4
 
-    goto :goto_66
+    goto :goto_84
 
-    :cond_65
+    :cond_83
+    :goto_83
     move v0, v5
 
-    :goto_66
+    :goto_84
     iput-boolean v0, p0, LAnyMenu;->night:Z
 
     new-instance v3, LAnyDrop;
@@ -822,56 +857,56 @@
 
     const/4 v7, 0x0
 
-    if-eqz v0, :cond_7d
+    if-eqz v0, :cond_9b
 
     move v8, p2
 
-    goto :goto_7e
+    goto :goto_9c
 
-    :cond_7d
+    :cond_9b
     move v8, v7
 
-    :goto_7e
+    :goto_9c
     iput v8, v6, LAnyMaterial;->dark:F
 
-    if-eqz v0, :cond_85
+    if-eqz v0, :cond_a3
 
     const/high16 v0, -0x1000000
 
-    goto :goto_86
+    goto :goto_a4
 
-    :cond_85
+    :cond_a3
     const/4 v0, -0x1
 
-    :goto_86
+    :goto_a4
     iput v0, v6, LAnyMaterial;->backdrop:I
 
-    if-nez p5, :cond_8b
+    if-nez p5, :cond_a9
 
-    goto :goto_8f
+    goto :goto_ad
 
-    :cond_8b
+    :cond_a9
     invoke-virtual {p5}, LAnyMenu$Anchor;->glow()F
 
     move-result v7
 
-    :goto_8f
+    :goto_ad
     iput v7, p0, LAnyMenu;->flash:F
 
-    if-nez p5, :cond_a3
+    if-nez p5, :cond_c1
 
-    if-eqz p6, :cond_96
+    if-eqz p6, :cond_b4
 
-    goto :goto_a3
+    goto :goto_c1
 
-    :cond_96
-    if-eqz p4, :cond_9a
+    :cond_b4
+    if-eqz p4, :cond_b8
 
     move-object p3, p4
 
-    goto :goto_a4
+    goto :goto_c2
 
-    :cond_9a
+    :cond_b8
     sget v0, LAnyMenu;->downX:F
 
     sget v6, LAnyMenu;->downY:F
@@ -880,18 +915,18 @@
 
     move-result-object p3
 
-    goto :goto_a4
+    goto :goto_c2
 
-    :cond_a3
-    :goto_a3
+    :cond_c1
+    :goto_c1
     move-object p3, v1
 
-    :goto_a4
+    :goto_c2
     const/high16 v0, 0x42900000    # 72.0f
 
     mul-float/2addr v2, v0
 
-    if-eqz p3, :cond_c2
+    if-eqz p3, :cond_e0
 
     invoke-virtual {p3}, Landroid/view/View;->getWidth()I
 
@@ -901,7 +936,7 @@
 
     cmpl-float v0, v0, v2
 
-    if-gtz v0, :cond_c1
+    if-gtz v0, :cond_df
 
     invoke-virtual {p3}, Landroid/view/View;->getHeight()I
 
@@ -911,60 +946,60 @@
 
     cmpl-float v0, v0, v2
 
-    if-gtz v0, :cond_c1
+    if-gtz v0, :cond_df
 
     invoke-virtual {p3}, Landroid/view/View;->getWidth()I
 
     move-result v0
 
-    if-nez v0, :cond_c2
+    if-nez v0, :cond_e0
 
-    :cond_c1
+    :cond_df
     move-object p3, v1
 
-    :cond_c2
+    :cond_e0
     iput-object p3, p0, LAnyMenu;->button:Landroid/view/View;
 
-    if-nez p3, :cond_de
+    if-nez p3, :cond_fc
 
-    if-eqz p5, :cond_cb
+    if-eqz p5, :cond_e9
 
     iget v0, p5, LAnyMenu$Anchor;->x:F
 
-    goto :goto_cd
+    goto :goto_eb
 
-    :cond_cb
+    :cond_e9
     sget v0, LAnyMenu;->downX:F
 
-    :goto_cd
+    :goto_eb
     iput v0, p0, LAnyMenu;->iconX:F
 
-    if-eqz p5, :cond_d4
+    if-eqz p5, :cond_f2
 
     iget v0, p5, LAnyMenu$Anchor;->y:F
 
-    goto :goto_d6
+    goto :goto_f4
 
-    :cond_d4
+    :cond_f2
     sget v0, LAnyMenu;->downY:F
 
-    :goto_d6
+    :goto_f4
     iput v0, p0, LAnyMenu;->iconY:F
 
     iput-object v1, p0, LAnyMenu;->icon:Landroid/graphics/Picture;
 
     iput p2, p0, LAnyMenu;->iconAlpha:F
 
-    goto/16 :goto_160
+    goto/16 :goto_17e
 
-    :cond_de
+    :cond_fc
     const/4 p2, 0x2
 
     new-array p2, p2, [I
 
     invoke-virtual {p3, p2}, Landroid/view/View;->getLocationInWindow([I)V
 
-    aget v0, p2, v5
+    aget v0, p2, v4
 
     invoke-virtual {p3}, Landroid/view/View;->getPaddingLeft()I
 
@@ -1000,7 +1035,7 @@
 
     iput v0, p0, LAnyMenu;->iconX:F
 
-    aget v0, p2, v4
+    aget v0, p2, v5
 
     invoke-virtual {p3}, Landroid/view/View;->getPaddingTop()I
 
@@ -1036,22 +1071,22 @@
 
     iget-object v0, p0, LAnyMenu;->old:LAnyMenu;
 
-    if-eqz v0, :cond_127
+    if-eqz v0, :cond_145
 
     iget-object v2, v0, LAnyMenu;->button:Landroid/view/View;
 
-    if-ne v2, p3, :cond_127
+    if-ne v2, p3, :cond_145
 
     iget v0, v0, LAnyMenu;->iconAlpha:F
 
-    goto :goto_12b
+    goto :goto_149
 
-    :cond_127
+    :cond_145
     invoke-virtual {p3}, Landroid/view/View;->getAlpha()F
 
     move-result v0
 
-    :goto_12b
+    :goto_149
     iput v0, p0, LAnyMenu;->iconAlpha:F
 
     invoke-static {p3}, LAnyMenu;->hush(Landroid/view/View;)V
@@ -1076,13 +1111,13 @@
 
     move-result-object v2
 
-    aget v6, p2, v5
+    aget v6, p2, v4
 
     neg-int v6, v6
 
     int-to-float v6, v6
 
-    aget v7, p2, v4
+    aget v7, p2, v5
 
     neg-int v7, v7
 
@@ -1090,11 +1125,11 @@
 
     invoke-virtual {v2, v6, v7}, Landroid/graphics/Canvas;->translate(FF)V
 
-    aget v6, p2, v5
+    aget v6, p2, v4
 
     int-to-float v6, v6
 
-    aget p2, p2, v4
+    aget p2, p2, v5
 
     int-to-float p2, p2
 
@@ -1104,52 +1139,52 @@
 
     invoke-virtual {v0}, Landroid/graphics/Picture;->endRecording()V
 
-    :goto_160
-    if-nez p5, :cond_16c
+    :goto_17e
+    if-nez p5, :cond_18a
 
-    if-nez p4, :cond_16c
+    if-nez p4, :cond_18a
 
     invoke-static {p3}, LAnyMenu;->inBar(Landroid/view/View;)Z
 
     move-result p2
 
-    if-nez p2, :cond_16c
+    if-nez p2, :cond_18a
 
-    move p2, v4
-
-    goto :goto_16d
-
-    :cond_16c
     move p2, v5
 
-    :goto_16d
+    goto :goto_18b
+
+    :cond_18a
+    move p2, v4
+
+    :goto_18b
     iput-boolean p2, v3, LAnyDrop;->plain:Z
 
-    if-eqz p5, :cond_173
+    if-eqz p5, :cond_191
 
-    move p2, v4
-
-    goto :goto_174
-
-    :cond_173
     move p2, v5
 
-    :goto_174
+    goto :goto_192
+
+    :cond_191
+    move p2, v4
+
+    :goto_192
     iput-boolean p2, v3, LAnyDrop;->glazed:Z
 
-    if-nez p6, :cond_193
+    if-nez p6, :cond_1b1
 
-    if-nez p5, :cond_193
+    if-nez p5, :cond_1b1
 
-    if-nez p3, :cond_193
+    if-nez p3, :cond_1b1
 
     sget-boolean p2, LAnyMenu;->down:Z
 
-    if-nez p2, :cond_191
+    if-nez p2, :cond_1af
 
     sget-boolean p2, LAnyMenu;->heldLong:Z
 
-    if-eqz p2, :cond_193
+    if-eqz p2, :cond_1b1
 
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
@@ -1163,26 +1198,26 @@
 
     cmp-long p2, p2, v2
 
-    if-gez p2, :cond_193
+    if-gez p2, :cond_1b1
 
-    :cond_191
-    move p2, v4
-
-    goto :goto_194
-
-    :cond_193
+    :cond_1af
     move p2, v5
 
-    :goto_194
+    goto :goto_1b2
+
+    :cond_1b1
+    move p2, v4
+
+    :goto_1b2
     iput-boolean p2, p0, LAnyMenu;->lifts:Z
 
-    if-eqz p2, :cond_19c
+    if-eqz p2, :cond_1ba
 
     invoke-direct {p0}, LAnyMenu;->taken()LAnyHold;
 
     move-result-object v1
 
-    :cond_19c
+    :cond_1ba
     iput-object v1, p0, LAnyMenu;->hold:LAnyHold;
 
     new-instance p2, LAnyMenu$Stage;
@@ -1191,27 +1226,24 @@
 
     iput-object p2, p0, LAnyMenu;->stage:LAnyMenu$Stage;
 
-    if-nez p6, :cond_1ae
+    if-nez p6, :cond_1cc
 
     sget-boolean p1, LAnyMenu;->down:Z
 
-    if-eqz p1, :cond_1ae
+    if-eqz p1, :cond_1cc
 
-    if-nez p4, :cond_1ae
+    if-nez p4, :cond_1cc
 
-    goto :goto_1af
-
-    :cond_1ae
     move v4, v5
 
-    :goto_1af
+    :cond_1cc
     iput-boolean v4, p0, LAnyMenu;->held:Z
 
-    if-nez p6, :cond_1b5
+    if-nez p6, :cond_1d2
 
     sput-object p0, LAnyMenu;->open:LAnyMenu;
 
-    :cond_1b5
+    :cond_1d2
     return-void
 .end method
 
@@ -4832,17 +4864,17 @@
 
     move-result-object v1
 
-    if-ne v0, v1, :cond_a0
+    if-ne v0, v1, :cond_b4
 
     iget-boolean v0, p0, LAnyMenu;->moves:Z
 
-    if-eqz v0, :cond_a0
+    if-eqz v0, :cond_b4
 
     iget-boolean v0, p0, LAnyMenu;->gone:Z
 
     if-eqz v0, :cond_14
 
-    goto/16 :goto_a0
+    goto/16 :goto_b4
 
     :cond_14
     iget-boolean v0, p0, LAnyMenu;->closing:Z
@@ -4860,19 +4892,25 @@
 
     move-result-object v0
 
-    if-eqz v0, :cond_9c
+    if-eqz v0, :cond_b0
 
     invoke-virtual {v0}, Landroid/app/Activity;->isFinishing()Z
 
     move-result v1
 
-    if-nez v1, :cond_9c
+    if-nez v1, :cond_b0
 
     invoke-virtual {v0}, Landroid/app/Activity;->isDestroyed()Z
 
+    move-result v1
+
+    if-nez v1, :cond_b0
+
+    invoke-virtual {v0}, Landroid/app/Activity;->isChangingConfigurations()Z
+
     move-result v0
 
-    if-nez v0, :cond_9c
+    if-nez v0, :cond_b0
 
     iget-object v0, p0, LAnyMenu;->root:Landroid/view/View;
 
@@ -4880,11 +4918,11 @@
 
     move-result v0
 
-    if-nez v0, :cond_38
+    if-nez v0, :cond_3f
 
-    goto :goto_9c
+    goto/16 :goto_b0
 
-    :cond_38
+    :cond_3f
     const/4 v0, 0x1
 
     iput-boolean v0, p0, LAnyMenu;->closing:Z
@@ -4893,6 +4931,19 @@
 
     iput-boolean v1, p0, LAnyMenu;->held:Z
 
+    invoke-virtual {p0}, LAnyMenu;->getWindow()Landroid/view/Window;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Landroid/view/Window;->peekDecorView()Landroid/view/View;
+
+    move-result-object v2
+
+    if-eqz v2, :cond_52
+
+    invoke-virtual {v2, v1}, Landroid/view/View;->setVisibility(I)V
+
+    :cond_52
     invoke-virtual {p0}, LAnyMenu;->getWindow()Landroid/view/Window;
 
     move-result-object v2
@@ -4911,18 +4962,18 @@
 
     iget-object v2, p0, LAnyMenu;->inner:LAnyMenu;
 
-    if-eqz v2, :cond_5c
+    if-eqz v2, :cond_70
 
     iget-boolean v3, v2, LAnyMenu;->closing:Z
 
-    if-nez v3, :cond_5c
+    if-nez v3, :cond_70
 
     invoke-virtual {v2}, LAnyMenu;->dismiss()V
 
-    :cond_5c
+    :cond_70
     iget-object v2, p0, LAnyMenu;->nest:LAnyNest;
 
-    if-eqz v2, :cond_6e
+    if-eqz v2, :cond_82
 
     iget-boolean v1, p0, LAnyMenu;->back:Z
 
@@ -4936,16 +4987,16 @@
 
     invoke-direct {v0, v1}, LAnyMenu;->release(Z)V
 
-    goto :goto_98
+    goto :goto_ac
 
-    :cond_6e
+    :cond_82
     iget-object v2, p0, LAnyMenu;->lift:LAnyLift;
 
-    if-eqz v2, :cond_93
+    if-eqz v2, :cond_a7
 
     iget-object v3, p0, LAnyMenu;->hold:LAnyHold;
 
-    if-eqz v3, :cond_7f
+    if-eqz v3, :cond_93
 
     iget-object v3, v3, LAnyHold;->view:Landroid/view/View;
 
@@ -4953,51 +5004,51 @@
 
     move-result v3
 
-    if-eqz v3, :cond_7f
+    if-eqz v3, :cond_93
 
-    goto :goto_80
+    goto :goto_94
 
-    :cond_7f
+    :cond_93
     move v0, v1
 
-    :goto_80
+    :goto_94
     iput-boolean v0, v2, LAnyLift;->cover:Z
 
     iget-object v0, p0, LAnyMenu;->lift:LAnyLift;
 
     iget-boolean v0, v0, LAnyLift;->cover:Z
 
-    if-eqz v0, :cond_8d
+    if-eqz v0, :cond_a1
 
     iget-object v0, p0, LAnyMenu;->stage:LAnyMenu$Stage;
 
     invoke-virtual {v0}, LAnyMenu$Stage;->whereCover()V
 
-    :cond_8d
+    :cond_a1
     iget-object v0, p0, LAnyMenu;->lift:LAnyLift;
 
     invoke-virtual {v0}, LAnyLift;->close()V
 
-    goto :goto_98
+    goto :goto_ac
 
-    :cond_93
+    :cond_a7
     iget-object v0, p0, LAnyMenu;->drop:LAnyDrop;
 
     invoke-virtual {v0}, LAnyDrop;->close()V
 
-    :goto_98
+    :goto_ac
     invoke-direct {p0}, LAnyMenu;->kick()V
 
     return-void
 
-    :cond_9c
-    :goto_9c
+    :cond_b0
+    :goto_b0
     invoke-direct {p0}, LAnyMenu;->finish()V
 
     return-void
 
-    :cond_a0
-    :goto_a0
+    :cond_b4
+    :goto_b4
     invoke-static {}, Landroid/os/Looper;->myLooper()Landroid/os/Looper;
 
     move-result-object v0
@@ -5006,16 +5057,16 @@
 
     move-result-object v1
 
-    if-ne v0, v1, :cond_ae
+    if-ne v0, v1, :cond_c2
 
     invoke-direct {p0}, LAnyMenu;->finish()V
 
-    goto :goto_b1
+    goto :goto_c5
 
-    :cond_ae
+    :cond_c2
     invoke-super {p0}, Landroid/app/Dialog;->dismiss()V
 
-    :goto_b1
+    :goto_c5
     return-void
 .end method
 
@@ -5507,6 +5558,24 @@
 
     :cond_1b2
     :goto_1b2
+    return-void
+.end method
+
+.method public hide()V
+    .registers 2
+
+    iget-boolean v0, p0, LAnyMenu;->closing:Z
+
+    if-eqz v0, :cond_8
+
+    iget-boolean v0, p0, LAnyMenu;->gone:Z
+
+    if-eqz v0, :cond_b
+
+    :cond_8
+    invoke-super {p0}, Landroid/app/Dialog;->hide()V
+
+    :cond_b
     return-void
 .end method
 

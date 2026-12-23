@@ -14,6 +14,10 @@
 .end annotation
 
 
+# static fields
+.field private static final NEAR:F = 127.0f
+
+
 # instance fields
 .field backdrop:I
 

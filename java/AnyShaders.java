@@ -38,7 +38,9 @@ final class AnyShaders {
         "uniform float3 glowB;\n" +
         "uniform float2 limit;\n" +
         "uniform float tone;\n" +
-        "uniform float2 day;\n" +
+        "uniform float4 beam;\n" +
+        "uniform float2 bright;\n" +
+        "uniform float3 mark;\n" +
         "uniform float3 deep;\n" +
         "uniform float4 dyea;\n" +
         "uniform float4 dyeb;\n" +
@@ -96,11 +98,15 @@ final class AnyShaders {
         "    float4 dye = mix(dyeb, dyea, own);\n" +
         "    if (dye.a > 0.0) c = mix(c, dye.rgb / dye.a + (c - l) * 0.15, dye.a);\n" +
         "    float e = mix(shine(p, glow.zw, glowB), shine(p, glow.xy, glowA), own);\n" +
-        "    float now = dot(c, float3(0.299, 0.587, 0.114));\n" +
-        "    e *= 1.0 - 0.5 * day.y * smoothstep(0.25, 0.46, now);\n" +
-        "    float3 g = c * (1.0 + e) + 0.066 * e;\n" +
-        "    if (day.x > 0.0) g = mix(g, e < 0.0 ? c * (1.0 + e) : 1.0 - (1.0 - c) * (1.0 - min(e, 1.0)), day.x);\n" +
-        "    c = mix(g, mix(c, float3(1.0), clamp(0.17 * e, 0.0, 0.6)), min(dye.a * 4.0, 1.0));\n" +
+        "    c = mix(c * (1.0 + e) + 0.066 * e, mix(c, float3(1.0), min(0.17 * e, 0.6)), min(dye.a * 4.0, 1.0));\n" +
+        "    if (beam.w > 0.0 || mark.x != 0.0) {\n" +
+        "        float2 w = (p - beam.xy) / max(beam.z, 1.0);\n" +
+        "        float g = beam.w * exp(-dot(w, w));\n" +
+        "        float now = dot(c, float3(0.299, 0.587, 0.114));\n" +
+        "        float more = g * (bright.x + bright.y * now);\n" +
+        "        c = now + more + (c - now) * (1.0 + 3.0 * more);\n" +
+        "        c += mark.x * (1.0 + mark.y * g) * clamp(0.5 - cap(p, pill, mark.z).x, 0.0, 1.0);\n" +
+        "    }\n" +
         "    c = mix(raw, c, tone);\n" +
         "    float ny = n.y * n.y;\n" +
         "    float lit = ny * (0.75 + 0.25 * n.x * sign(n.y));\n" +

@@ -15,13 +15,11 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Picture;
 import android.graphics.PixelFormat;
-import android.graphics.RadialGradient;
 import android.graphics.RecordingCanvas;
 import android.graphics.RectF;
 import android.graphics.RenderEffect;
 import android.graphics.RenderNode;
 import android.graphics.RuntimeShader;
-import android.graphics.Shader;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -396,7 +394,10 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         anchor = from;
         old = above == null && open != null && open.closing && !open.gone ? open : null;
         dp = r.getDisplayMetrics().density;
-        night = (r.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        AnyGlass g = AnyGlass.live();
+        // The player is dark even if the rest isn't, and iOS gives its menus dark glass too.
+        night = above != null ? above.night : (r.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            || g != null && g.playing() && g.root.getRootView() == root.getRootView();
         drop = new AnyDrop(dp);
         material = new AnyMaterial(page, dp);
         material.dark = night ? 1f : 0f;
@@ -720,12 +721,15 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         }
         if (closing) return;
         Activity a = AnyGlass.activity(getContext());
-        if (a == null || a.isFinishing() || a.isDestroyed() || !root.isAttachedToWindow()) {
+        if (a == null || a.isFinishing() || a.isDestroyed() || a.isChangingConfigurations() || !root.isAttachedToWindow()) {
             finish();
             return;
         }
         closing = true;
         held = false;
+        // It may have been hidden just before.
+        View all = getWindow().peekDecorView();
+        if (all != null) all.setVisibility(View.VISIBLE);
         // The page can be used again while the glass is still on its way.
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         stage.keepRows();
@@ -743,6 +747,11 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             drop.close();
         }
         kick();
+    }
+
+    /** The app takes its sheet away as soon as an option is chosen, and Android hides the window with it. */
+    @Override public void hide() {
+        if (!closing || gone) super.hide();
     }
 
     /** The second menu is closing. If something was chosen in it, this one goes too. */
@@ -987,7 +996,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         private final RenderNode list = new RenderNode("menu rows");
         private final RenderNode bent = new RenderNode("menu rows bent");
         private final RenderNode ghost = new RenderNode("menu icon");
-        private final AnyMaterial.Light light = new AnyMaterial.Light();
+        private final AnyMaterial.Light none = new AnyMaterial.Light();
         private final AnyMaterial.Light flare = new AnyMaterial.Light();
         private final RuntimeShader iconBend = AnyShaders.take(AnyShaders.ROWS);
         private final RenderNode cover = new RenderNode("menu cover");
@@ -995,7 +1004,6 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         private final RenderNode lifted = new RenderNode("menu cover and card");
         private Card face;
         private final Outline outline = new Outline();
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF a = new RectF();
         private final RectF b = new RectF();
         private final RectF tmp = new RectF();
@@ -1042,10 +1050,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         private long lastAt;
         private View lit;
         private final AnyGlow glow = new AnyGlow();
-        /** The light has gone this many times its reach away from the finger. */
-        private static final float LIT = 2.2f;
-        private final int[] tints = new int[12];
-        private final float[] spots = new float[12];
+        private final RectF row = new RectF();
         private final AnySpring pullX = new AnySpring(0f);
         private final AnySpring pullY = new AnySpring(0f);
         private final AnySpring shown = new AnySpring(0f);
@@ -1363,13 +1368,11 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
             a.offset(-left, -top);
             b.offset(-left, -top);
-            light.at(x - left, y - top);
-            light.menu(glow, material.dark);
             float bright = closing && anchor != null ? anchor.glow() : flash * drop.flash();
             float dye = anchor == null ? 0f : anchor.dye() * (closing ? AnyDrop.smooth(0.08f, 0.26f, drop.t) : 1f - AnyDrop.smooth(0f, 0.10f, drop.t));
             int colour = anchor == null ? 0 : anchor.colour();
             pane.dye(colour, dye, colour, dye);
-            AnyMaterial.Light one = light, other = light;
+            AnyMaterial.Light one = none, other = none;
             if (bright > 0.004f) {
                 // The light that a finger has left in the button goes into the menu with it and fades there.
                 float in = Math.min(b.width() / 2f, 22f * dp);
@@ -1379,9 +1382,12 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             pane.thick(drop.pageBlur(), drop.tone(), drop.thick());
             pane.bend(drop.deep());
             pane.record(w, h, left + offX, top + offY, null, null, 0f);
+            float seen = drop.rowsShown() * shows;
+            float sx = still ? a.width() / drop.mw : drop.rowsScale() * small, sy = still ? a.height() / drop.mh : sx;
+            float mx = a.centerX(), my = still ? a.centerY() : drop.rowsAt() + pullY.x - top;
+            touched(drop.mx, drop.my, sx, sy, mx, my, drop.rowsShown() * fade, left, top);
             pane.set(a, corner, two ? b : null, melt, null, 0f, one, other, shows);
 
-            float seen = drop.rowsShown() * shows;
             boolean bends = !still && seen > 0f;
             if (bends) {
                 bend.setFloatUniform("ra", a.left, a.top, a.right, a.bottom);
@@ -1397,8 +1403,6 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             c.drawRenderNode(pane.node);
             if (seen > 0f) {
                 writeRows();
-                float sx = still ? a.width() / drop.mw : drop.rowsScale() * small, sy = still ? a.height() / drop.mh : sx;
-                float mx = a.centerX(), my = still ? a.centerY() : drop.rowsAt() + pullY.x - top;
                 bent.setPosition(0, 0, w, h);
                 RecordingCanvas r = bent.beginRecording();
                 r.translate(mx, my);
@@ -1458,12 +1462,12 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             if (w <= 0 || h <= 0) return;
             a.offset(-left, -top);
             calm.offset(-left, -top);
-            light.at(x - left, y - top);
-            light.menu(glow, material.dark);
             pane.thick(AnyDrop.HAZE, 1f, 1f);
             pane.bend(lift.deep());
             pane.record(w, h, left + offX, top + offY, null, null, 0f);
-            pane.set(a, corner, null, 0f, null, 0f, light, light, shown);
+            float wide = a.width() / Math.max(1f, calm.width()), high = a.height() / Math.max(1f, calm.height());
+            touched(lift.menu.left, lift.menu.top, s * wide, s * high, a.left, a.top, 1f - 0.38f * faint.x, left, top);
+            pane.set(a, corner, null, 0f, null, 0f, none, none, shown);
             writeRows();
             bent.setPosition(0, 0, w, h);
             RecordingCanvas r = bent.beginRecording();
@@ -1512,13 +1516,14 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             behind.endRecording();
             a.offset(-left, -top);
             calm.offset(-left, -top);
-            light.at(x - left, y - top);
-            light.menu(glow, material.dark);
             float thick = nest.thick();
             pane.thick(AnyDrop.mix(0.7f, AnyDrop.HAZE, thick), AnyDrop.mix(0.35f, 1f, thick), 1f);
             pane.bend(thick);
             pane.record(w, h, left + offX, top + offY, null, behind, 0f);
-            pane.set(a, corner, null, 0f, null, 0f, light, light, shown);
+            float wide = a.width() / Math.max(1f, calm.width()), high = a.height() / Math.max(1f, calm.height());
+            float shift = nest.both ? 0f : nest.rest.left - left - calm.left, down = nest.both ? 0f : nest.rest.top + dy - top - calm.top;
+            touched(nest.rest.left, nest.rest.top, s * wide, s * high, a.left + shift * wide, a.top + down * high, nest.items(), left, top);
+            pane.set(a, corner, null, 0f, null, 0f, none, none, shown);
             writeRows();
             bent.setPosition(0, 0, w, h);
             RecordingCanvas r = bent.beginRecording();
@@ -1698,27 +1703,19 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             if (alpha < 1f) c.restore();
         }
 
-        /** The option under the finger is lit too, and most where the finger is. On white glass its shade gives way there. */
-        private Shader lit(float shown) {
-            float base = night ? 0.106f : 0.09f, more = (night ? 0.115f : -0.07f) * glow.amount();
-            int white = night ? 0xFFFFFF : 0;
-            for (int i = 0; i < tints.length; i++) {
-                float r = LIT * i / (tints.length - 1);
-                spots[i] = (float) i / (tints.length - 1);
-                tints[i] = Math.round(255 * shown * (base + more * (float) Math.exp(-r * r))) << 24 | white;
-            }
-            return new RadialGradient(x, y, LIT * dp * glow.reach(AnyMaterial.Light.NEAR), tints, spots, Shader.TileMode.CLAMP);
+        /**
+         * The option under the finger, as the glass shows it: the rows move by [dx, dy] and grow by [sx, sy] around
+         * [ox, oy], all in the glass's own pixels.
+         */
+        private void touched(float ox, float oy, float sx, float sy, float dx, float dy, float seen, int left, int top) {
+            float hw = lw.x / 2f, hh = lh.x / 2f;
+            row.set(dx + sx * (lx.x - hw - ox), dy + sy * (ly.x - hh - oy), dx + sx * (lx.x + hw - ox), dy + sy * (ly.x + hh - oy));
+            pane.finger(glow, x - left, y - top, row, Math.min(21f * dp * Math.min(sx, sy), row.height() / 2f), shown.x * seen);
         }
 
         private void writeRows() {
             list.setPosition(0, 0, getWidth(), getHeight());
             RecordingCanvas r = list.beginRecording();
-            if (shown.x > 0.004f) {
-                paint.setColor(night ? Color.WHITE : Color.BLACK);
-                paint.setShader(lit(Math.min(1f, shown.x)));
-                float hw = lw.x / 2f, hh = lh.x / 2f, round = Math.min(21f * dp, hh);
-                r.drawRoundRect(lx.x - hw, ly.x - hh, lx.x + hw, ly.x + hh, round, round, paint);
-            }
             if (kept != null) r.drawPicture(kept);
             else drawRows(r);
             list.endRecording();

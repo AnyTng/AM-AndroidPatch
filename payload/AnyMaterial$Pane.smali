@@ -23,6 +23,8 @@
 
 .field final node:Landroid/graphics/RenderNode;
 
+.field private option:Landroid/graphics/RectF;
+
 .field final shader:Landroid/graphics/RuntimeShader;
 
 .field final synthetic this$0:LAnyMaterial;
@@ -54,7 +56,7 @@
 
     iput-object v0, p0, LAnyMaterial$Pane;->node:Landroid/graphics/RenderNode;
 
-    const-string v0, "uniform shader content;\nuniform float4 ra;\nuniform float4 rb;\nuniform float4 pill;\nuniform float rad;\nuniform float k;\nuniform float u;\nuniform float2 mixl;\nuniform float lift;\nuniform float4 edge;\nuniform float2 shade;\nuniform float4 glow;\nuniform float3 glowA;\nuniform float3 glowB;\nuniform float2 limit;\nuniform float tone;\nuniform float2 day;\nuniform float3 deep;\nuniform float4 dyea;\nuniform float4 dyeb;\nuniform float vis;\n\nfloat3 cap(float2 p, float4 r, float m) {\n    float2 c = (r.xy + r.zw) * 0.5;\n    float2 h = max((r.zw - r.xy) * 0.5, float2(0.01));\n    m = min(m, min(h.x, h.y));\n    float2 q = p - c;\n    q = sign(q) * max(abs(q) - (h - m), float2(0.0));\n    float l = length(q);\n    return float3(l - m, q / max(l, 0.001));\n}\n\nfloat shine(float2 p, float2 at, float3 g) {\n    float2 d = (p - at) / max(g.z, 1.0);\n    return g.y + g.x * exp(-dot(d, d));\n}\n\nhalf4 main(float2 p) {\n    float own = 1.0;\n    float3 a = cap(p, ra, rad);\n    float ma = min(rad, min(ra.z - ra.x, ra.w - ra.y) * 0.5);\n    if (k > 0.0) {\n        float3 b = cap(p, rb, 9999.0);\n        float mb = min(rb.z - rb.x, rb.w - rb.y) * 0.5;\n        float w = clamp(0.5 + 0.5 * (b.x - a.x) / k, 0.0, 1.0);\n        a = float3(mix(b.x, a.x, w) - k * w * (1.0 - w), mix(b.yz, a.yz, w));\n        ma = mix(mb, ma, w);\n        own = w;\n    }\n    float sd = a.x;\n    float cov = clamp(0.5 - sd, 0.0, 1.0);\n    float sh = edge.z * exp(-max(sd, 0.0) / (edge.w * u)) * clamp(sd + 0.5, 0.0, 1.0);\n    if (cov <= 0.0) return half4(0.0, 0.0, 0.0, sh * tone * vis);\n    float2 n = a.yz / max(length(a.yz), 0.001);\n    float d = max(-sd, 0.0);\n    float t = clamp(1.0 - d / mix(ma * 0.5, deep.x, deep.z), 0.0, 1.0);\n    float2 q = p - n * (mix(ma, deep.y, deep.z) * (1.0 - sqrt(max(1.0 - t * t, 0.0))));\n    float3 c = float3(content.eval(q).rgb);\n    float3 raw = c;\n    float l = dot(c, float3(0.299, 0.587, 0.114));\n    c = float3(l * mixl.x + lift) + (c - l) * mixl.y;\n    c -= 0.035 * smoothstep(0.9, 1.0, c);\n    float y = dot(pow(max(c, float3(0.0)), float3(2.2)), float3(0.2126, 0.7152, 0.0722));\n    if (y > limit.x) {\n        float room = limit.y - limit.x;\n        c *= pow((limit.x + room * (1.0 - exp((limit.x - y) / room))) / y, 1.0 / 2.2);\n    }\n    if (shade.x + shade.y > 0.0) {\n        float pc = clamp(0.5 - cap(p, pill, 9999.0).x, 0.0, 1.0);\n        c *= 1.0 - pc * (shade.x + shade.y * (1.0 - clamp(l * mixl.x + lift, 0.0, 1.0)));\n    }\n    float4 dye = mix(dyeb, dyea, own);\n    if (dye.a > 0.0) c = mix(c, dye.rgb / dye.a + (c - l) * 0.15, dye.a);\n    float e = mix(shine(p, glow.zw, glowB), shine(p, glow.xy, glowA), own);\n    float now = dot(c, float3(0.299, 0.587, 0.114));\n    e *= 1.0 - 0.5 * day.y * smoothstep(0.25, 0.46, now);\n    float3 g = c * (1.0 + e) + 0.066 * e;\n    if (day.x > 0.0) g = mix(g, e < 0.0 ? c * (1.0 + e) : 1.0 - (1.0 - c) * (1.0 - min(e, 1.0)), day.x);\n    c = mix(g, mix(c, float3(1.0), clamp(0.17 * e, 0.0, 0.6)), min(dye.a * 4.0, 1.0));\n    c = mix(raw, c, tone);\n    float ny = n.y * n.y;\n    float lit = ny * (0.75 + 0.25 * n.x * sign(n.y));\n    c *= 1.0 - (edge.y * (1.0 - ny) + 0.06) * clamp(1.0 - d / (0.55 * u), 0.0, 1.0);\n    c += edge.x * lit * exp(-d / (0.75 * u));\n    c = clamp(c, 0.0, 1.0);\n    return half4(half3(c), 1.0) * half(cov * vis);\n}\n"
+    const-string v0, "uniform shader content;\nuniform float4 ra;\nuniform float4 rb;\nuniform float4 pill;\nuniform float rad;\nuniform float k;\nuniform float u;\nuniform float2 mixl;\nuniform float lift;\nuniform float4 edge;\nuniform float2 shade;\nuniform float4 glow;\nuniform float3 glowA;\nuniform float3 glowB;\nuniform float2 limit;\nuniform float tone;\nuniform float4 beam;\nuniform float2 bright;\nuniform float3 mark;\nuniform float3 deep;\nuniform float4 dyea;\nuniform float4 dyeb;\nuniform float vis;\n\nfloat3 cap(float2 p, float4 r, float m) {\n    float2 c = (r.xy + r.zw) * 0.5;\n    float2 h = max((r.zw - r.xy) * 0.5, float2(0.01));\n    m = min(m, min(h.x, h.y));\n    float2 q = p - c;\n    q = sign(q) * max(abs(q) - (h - m), float2(0.0));\n    float l = length(q);\n    return float3(l - m, q / max(l, 0.001));\n}\n\nfloat shine(float2 p, float2 at, float3 g) {\n    float2 d = (p - at) / max(g.z, 1.0);\n    return g.y + g.x * exp(-dot(d, d));\n}\n\nhalf4 main(float2 p) {\n    float own = 1.0;\n    float3 a = cap(p, ra, rad);\n    float ma = min(rad, min(ra.z - ra.x, ra.w - ra.y) * 0.5);\n    if (k > 0.0) {\n        float3 b = cap(p, rb, 9999.0);\n        float mb = min(rb.z - rb.x, rb.w - rb.y) * 0.5;\n        float w = clamp(0.5 + 0.5 * (b.x - a.x) / k, 0.0, 1.0);\n        a = float3(mix(b.x, a.x, w) - k * w * (1.0 - w), mix(b.yz, a.yz, w));\n        ma = mix(mb, ma, w);\n        own = w;\n    }\n    float sd = a.x;\n    float cov = clamp(0.5 - sd, 0.0, 1.0);\n    float sh = edge.z * exp(-max(sd, 0.0) / (edge.w * u)) * clamp(sd + 0.5, 0.0, 1.0);\n    if (cov <= 0.0) return half4(0.0, 0.0, 0.0, sh * tone * vis);\n    float2 n = a.yz / max(length(a.yz), 0.001);\n    float d = max(-sd, 0.0);\n    float t = clamp(1.0 - d / mix(ma * 0.5, deep.x, deep.z), 0.0, 1.0);\n    float2 q = p - n * (mix(ma, deep.y, deep.z) * (1.0 - sqrt(max(1.0 - t * t, 0.0))));\n    float3 c = float3(content.eval(q).rgb);\n    float3 raw = c;\n    float l = dot(c, float3(0.299, 0.587, 0.114));\n    c = float3(l * mixl.x + lift) + (c - l) * mixl.y;\n    c -= 0.035 * smoothstep(0.9, 1.0, c);\n    float y = dot(pow(max(c, float3(0.0)), float3(2.2)), float3(0.2126, 0.7152, 0.0722));\n    if (y > limit.x) {\n        float room = limit.y - limit.x;\n        c *= pow((limit.x + room * (1.0 - exp((limit.x - y) / room))) / y, 1.0 / 2.2);\n    }\n    if (shade.x + shade.y > 0.0) {\n        float pc = clamp(0.5 - cap(p, pill, 9999.0).x, 0.0, 1.0);\n        c *= 1.0 - pc * (shade.x + shade.y * (1.0 - clamp(l * mixl.x + lift, 0.0, 1.0)));\n    }\n    float4 dye = mix(dyeb, dyea, own);\n    if (dye.a > 0.0) c = mix(c, dye.rgb / dye.a + (c - l) * 0.15, dye.a);\n    float e = mix(shine(p, glow.zw, glowB), shine(p, glow.xy, glowA), own);\n    c = mix(c * (1.0 + e) + 0.066 * e, mix(c, float3(1.0), min(0.17 * e, 0.6)), min(dye.a * 4.0, 1.0));\n    if (beam.w > 0.0 || mark.x != 0.0) {\n        float2 w = (p - beam.xy) / max(beam.z, 1.0);\n        float g = beam.w * exp(-dot(w, w));\n        float now = dot(c, float3(0.299, 0.587, 0.114));\n        float more = g * (bright.x + bright.y * now);\n        c = now + more + (c - now) * (1.0 + 3.0 * more);\n        c += mark.x * (1.0 + mark.y * g) * clamp(0.5 - cap(p, pill, mark.z).x, 0.0, 1.0);\n    }\n    c = mix(raw, c, tone);\n    float ny = n.y * n.y;\n    float lit = ny * (0.75 + 0.25 * n.x * sign(n.y));\n    c *= 1.0 - (edge.y * (1.0 - ny) + 0.06) * clamp(1.0 - d / (0.55 * u), 0.0, 1.0);\n    c += edge.x * lit * exp(-d / (0.75 * u));\n    c = clamp(c, 0.0, 1.0);\n    return half4(half3(c), 1.0) * half(cov * vis);\n}\n"
 
     invoke-static {v0}, LAnyShaders;->take(Ljava/lang/String;)Landroid/graphics/RuntimeShader;
 
@@ -195,14 +197,145 @@
     return-void
 .end method
 
+.method finger(LAnyGlow;FFLandroid/graphics/RectF;FF)V
+    .registers 14
+
+    iget-object v0, p0, LAnyMaterial$Pane;->this$0:LAnyMaterial;
+
+    iget v0, v0, LAnyMaterial;->dark:F
+
+    const v1, 0x3b83126f    # 0.004f
+
+    cmpl-float v1, p6, v1
+
+    if-lez v1, :cond_c
+
+    goto :goto_d
+
+    :cond_c
+    const/4 p4, 0x0
+
+    :goto_d
+    iput-object p4, p0, LAnyMaterial$Pane;->option:Landroid/graphics/RectF;
+
+    iget-object v1, p0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+
+    const/high16 p4, 0x42fe0000    # 127.0f
+
+    invoke-virtual {p1, p4}, LAnyGlow;->reach(F)F
+
+    move-result p4
+
+    iget-object v2, p0, LAnyMaterial$Pane;->this$0:LAnyMaterial;
+
+    iget v2, v2, LAnyMaterial;->dp:F
+
+    mul-float v5, p4, v2
+
+    invoke-virtual {p1}, LAnyGlow;->amount()F
+
+    move-result v6
+
+    const-string v2, "beam"
+
+    move v3, p2
+
+    move v4, p3
+
+    invoke-virtual/range {v1 .. v6}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
+
+    iget-object p1, p0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+
+    const p2, 0x3ca3d70a    # 0.02f
+
+    const p3, 0x3d48b439    # 0.049f
+
+    invoke-static {p2, p3, v0}, LAnyMaterial;->mix(FFF)F
+
+    move-result p2
+
+    const p3, 0x3dd4fdf4    # 0.104f
+
+    const-string p4, "bright"
+
+    invoke-virtual {p1, p4, p2, p3}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FF)V
+
+    iget-object p1, p0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+
+    iget-object p2, p0, LAnyMaterial$Pane;->option:Landroid/graphics/RectF;
+
+    const/4 p3, 0x0
+
+    const/high16 p4, 0x3f000000    # 0.5f
+
+    if-nez p2, :cond_47
+
+    move p2, p3
+
+    goto :goto_59
+
+    :cond_47
+    const/high16 p2, 0x3f800000    # 1.0f
+
+    invoke-static {p2, p6}, Ljava/lang/Math;->min(FF)F
+
+    move-result p2
+
+    cmpl-float p6, v0, p4
+
+    if-lez p6, :cond_55
+
+    const p6, 0x3dc08312    # 0.094f
+
+    goto :goto_58
+
+    :cond_55
+    const p6, -0x41e872b0    # -0.148f
+
+    :goto_58
+    mul-float/2addr p2, p6
+
+    :goto_59
+    cmpl-float p4, v0, p4
+
+    if-lez p4, :cond_60
+
+    const p3, 0x3f2b851f    # 0.67f
+
+    :cond_60
+    const-string p4, "mark"
+
+    invoke-virtual {p1, p4, p2, p3, p5}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFF)V
+
+    return-void
+.end method
+
 .method free()V
-    .registers 4
+    .registers 7
+
+    iget-object v0, p0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+
+    const/high16 v4, 0x3f800000    # 1.0f
+
+    const/4 v5, 0x0
+
+    const-string v1, "beam"
+
+    const/4 v2, 0x0
+
+    const/4 v3, 0x0
+
+    invoke-virtual/range {v0 .. v5}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
+
+    iget-object v0, p0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
+
+    const-string v1, "mark"
+
+    invoke-virtual {v0, v1, v2, v2, v2}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFF)V
 
     iget-object v0, p0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
     const-string v1, "deep"
-
-    const/4 v2, 0x0
 
     invoke-virtual {v0, v1, v2, v2, v2}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFF)V
 
@@ -210,7 +343,7 @@
 
     invoke-virtual {p0, v0, v2, v0, v2}, LAnyMaterial$Pane;->dye(IFIF)V
 
-    const-string v0, "uniform shader content;\nuniform float4 ra;\nuniform float4 rb;\nuniform float4 pill;\nuniform float rad;\nuniform float k;\nuniform float u;\nuniform float2 mixl;\nuniform float lift;\nuniform float4 edge;\nuniform float2 shade;\nuniform float4 glow;\nuniform float3 glowA;\nuniform float3 glowB;\nuniform float2 limit;\nuniform float tone;\nuniform float2 day;\nuniform float3 deep;\nuniform float4 dyea;\nuniform float4 dyeb;\nuniform float vis;\n\nfloat3 cap(float2 p, float4 r, float m) {\n    float2 c = (r.xy + r.zw) * 0.5;\n    float2 h = max((r.zw - r.xy) * 0.5, float2(0.01));\n    m = min(m, min(h.x, h.y));\n    float2 q = p - c;\n    q = sign(q) * max(abs(q) - (h - m), float2(0.0));\n    float l = length(q);\n    return float3(l - m, q / max(l, 0.001));\n}\n\nfloat shine(float2 p, float2 at, float3 g) {\n    float2 d = (p - at) / max(g.z, 1.0);\n    return g.y + g.x * exp(-dot(d, d));\n}\n\nhalf4 main(float2 p) {\n    float own = 1.0;\n    float3 a = cap(p, ra, rad);\n    float ma = min(rad, min(ra.z - ra.x, ra.w - ra.y) * 0.5);\n    if (k > 0.0) {\n        float3 b = cap(p, rb, 9999.0);\n        float mb = min(rb.z - rb.x, rb.w - rb.y) * 0.5;\n        float w = clamp(0.5 + 0.5 * (b.x - a.x) / k, 0.0, 1.0);\n        a = float3(mix(b.x, a.x, w) - k * w * (1.0 - w), mix(b.yz, a.yz, w));\n        ma = mix(mb, ma, w);\n        own = w;\n    }\n    float sd = a.x;\n    float cov = clamp(0.5 - sd, 0.0, 1.0);\n    float sh = edge.z * exp(-max(sd, 0.0) / (edge.w * u)) * clamp(sd + 0.5, 0.0, 1.0);\n    if (cov <= 0.0) return half4(0.0, 0.0, 0.0, sh * tone * vis);\n    float2 n = a.yz / max(length(a.yz), 0.001);\n    float d = max(-sd, 0.0);\n    float t = clamp(1.0 - d / mix(ma * 0.5, deep.x, deep.z), 0.0, 1.0);\n    float2 q = p - n * (mix(ma, deep.y, deep.z) * (1.0 - sqrt(max(1.0 - t * t, 0.0))));\n    float3 c = float3(content.eval(q).rgb);\n    float3 raw = c;\n    float l = dot(c, float3(0.299, 0.587, 0.114));\n    c = float3(l * mixl.x + lift) + (c - l) * mixl.y;\n    c -= 0.035 * smoothstep(0.9, 1.0, c);\n    float y = dot(pow(max(c, float3(0.0)), float3(2.2)), float3(0.2126, 0.7152, 0.0722));\n    if (y > limit.x) {\n        float room = limit.y - limit.x;\n        c *= pow((limit.x + room * (1.0 - exp((limit.x - y) / room))) / y, 1.0 / 2.2);\n    }\n    if (shade.x + shade.y > 0.0) {\n        float pc = clamp(0.5 - cap(p, pill, 9999.0).x, 0.0, 1.0);\n        c *= 1.0 - pc * (shade.x + shade.y * (1.0 - clamp(l * mixl.x + lift, 0.0, 1.0)));\n    }\n    float4 dye = mix(dyeb, dyea, own);\n    if (dye.a > 0.0) c = mix(c, dye.rgb / dye.a + (c - l) * 0.15, dye.a);\n    float e = mix(shine(p, glow.zw, glowB), shine(p, glow.xy, glowA), own);\n    float now = dot(c, float3(0.299, 0.587, 0.114));\n    e *= 1.0 - 0.5 * day.y * smoothstep(0.25, 0.46, now);\n    float3 g = c * (1.0 + e) + 0.066 * e;\n    if (day.x > 0.0) g = mix(g, e < 0.0 ? c * (1.0 + e) : 1.0 - (1.0 - c) * (1.0 - min(e, 1.0)), day.x);\n    c = mix(g, mix(c, float3(1.0), clamp(0.17 * e, 0.0, 0.6)), min(dye.a * 4.0, 1.0));\n    c = mix(raw, c, tone);\n    float ny = n.y * n.y;\n    float lit = ny * (0.75 + 0.25 * n.x * sign(n.y));\n    c *= 1.0 - (edge.y * (1.0 - ny) + 0.06) * clamp(1.0 - d / (0.55 * u), 0.0, 1.0);\n    c += edge.x * lit * exp(-d / (0.75 * u));\n    c = clamp(c, 0.0, 1.0);\n    return half4(half3(c), 1.0) * half(cov * vis);\n}\n"
+    const-string v0, "uniform shader content;\nuniform float4 ra;\nuniform float4 rb;\nuniform float4 pill;\nuniform float rad;\nuniform float k;\nuniform float u;\nuniform float2 mixl;\nuniform float lift;\nuniform float4 edge;\nuniform float2 shade;\nuniform float4 glow;\nuniform float3 glowA;\nuniform float3 glowB;\nuniform float2 limit;\nuniform float tone;\nuniform float4 beam;\nuniform float2 bright;\nuniform float3 mark;\nuniform float3 deep;\nuniform float4 dyea;\nuniform float4 dyeb;\nuniform float vis;\n\nfloat3 cap(float2 p, float4 r, float m) {\n    float2 c = (r.xy + r.zw) * 0.5;\n    float2 h = max((r.zw - r.xy) * 0.5, float2(0.01));\n    m = min(m, min(h.x, h.y));\n    float2 q = p - c;\n    q = sign(q) * max(abs(q) - (h - m), float2(0.0));\n    float l = length(q);\n    return float3(l - m, q / max(l, 0.001));\n}\n\nfloat shine(float2 p, float2 at, float3 g) {\n    float2 d = (p - at) / max(g.z, 1.0);\n    return g.y + g.x * exp(-dot(d, d));\n}\n\nhalf4 main(float2 p) {\n    float own = 1.0;\n    float3 a = cap(p, ra, rad);\n    float ma = min(rad, min(ra.z - ra.x, ra.w - ra.y) * 0.5);\n    if (k > 0.0) {\n        float3 b = cap(p, rb, 9999.0);\n        float mb = min(rb.z - rb.x, rb.w - rb.y) * 0.5;\n        float w = clamp(0.5 + 0.5 * (b.x - a.x) / k, 0.0, 1.0);\n        a = float3(mix(b.x, a.x, w) - k * w * (1.0 - w), mix(b.yz, a.yz, w));\n        ma = mix(mb, ma, w);\n        own = w;\n    }\n    float sd = a.x;\n    float cov = clamp(0.5 - sd, 0.0, 1.0);\n    float sh = edge.z * exp(-max(sd, 0.0) / (edge.w * u)) * clamp(sd + 0.5, 0.0, 1.0);\n    if (cov <= 0.0) return half4(0.0, 0.0, 0.0, sh * tone * vis);\n    float2 n = a.yz / max(length(a.yz), 0.001);\n    float d = max(-sd, 0.0);\n    float t = clamp(1.0 - d / mix(ma * 0.5, deep.x, deep.z), 0.0, 1.0);\n    float2 q = p - n * (mix(ma, deep.y, deep.z) * (1.0 - sqrt(max(1.0 - t * t, 0.0))));\n    float3 c = float3(content.eval(q).rgb);\n    float3 raw = c;\n    float l = dot(c, float3(0.299, 0.587, 0.114));\n    c = float3(l * mixl.x + lift) + (c - l) * mixl.y;\n    c -= 0.035 * smoothstep(0.9, 1.0, c);\n    float y = dot(pow(max(c, float3(0.0)), float3(2.2)), float3(0.2126, 0.7152, 0.0722));\n    if (y > limit.x) {\n        float room = limit.y - limit.x;\n        c *= pow((limit.x + room * (1.0 - exp((limit.x - y) / room))) / y, 1.0 / 2.2);\n    }\n    if (shade.x + shade.y > 0.0) {\n        float pc = clamp(0.5 - cap(p, pill, 9999.0).x, 0.0, 1.0);\n        c *= 1.0 - pc * (shade.x + shade.y * (1.0 - clamp(l * mixl.x + lift, 0.0, 1.0)));\n    }\n    float4 dye = mix(dyeb, dyea, own);\n    if (dye.a > 0.0) c = mix(c, dye.rgb / dye.a + (c - l) * 0.15, dye.a);\n    float e = mix(shine(p, glow.zw, glowB), shine(p, glow.xy, glowA), own);\n    c = mix(c * (1.0 + e) + 0.066 * e, mix(c, float3(1.0), min(0.17 * e, 0.6)), min(dye.a * 4.0, 1.0));\n    if (beam.w > 0.0 || mark.x != 0.0) {\n        float2 w = (p - beam.xy) / max(beam.z, 1.0);\n        float g = beam.w * exp(-dot(w, w));\n        float now = dot(c, float3(0.299, 0.587, 0.114));\n        float more = g * (bright.x + bright.y * now);\n        c = now + more + (c - now) * (1.0 + 3.0 * more);\n        c += mark.x * (1.0 + mark.y * g) * clamp(0.5 - cap(p, pill, mark.z).x, 0.0, 1.0);\n    }\n    c = mix(raw, c, tone);\n    float ny = n.y * n.y;\n    float lit = ny * (0.75 + 0.25 * n.x * sign(n.y));\n    c *= 1.0 - (edge.y * (1.0 - ny) + 0.06) * clamp(1.0 - d / (0.55 * u), 0.0, 1.0);\n    c += edge.x * lit * exp(-d / (0.75 * u));\n    c = clamp(c, 0.0, 1.0);\n    return half4(half3(c), 1.0) * half(cov * vis);\n}\n"
 
     iget-object v1, p0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
@@ -308,14 +441,23 @@
 
     invoke-virtual/range {v6 .. v11}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FFFF)V
 
-    if-nez p5, :cond_33
+    iget-object v5, v0, LAnyMaterial$Pane;->option:Landroid/graphics/RectF;
 
-    goto :goto_35
+    if-eqz v5, :cond_36
 
-    :cond_33
+    move-object v1, v5
+
+    goto :goto_3b
+
+    :cond_36
+    if-nez p5, :cond_39
+
+    goto :goto_3b
+
+    :cond_39
     move-object/from16 v1, p5
 
-    :goto_35
+    :goto_3b
     iget-object v5, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
     iget v7, v1, Landroid/graphics/RectF;->left:F
@@ -342,16 +484,16 @@
 
     const/4 v5, 0x0
 
-    if-nez p3, :cond_54
+    if-nez p3, :cond_5a
 
     move v6, v5
 
-    goto :goto_56
+    goto :goto_5c
 
-    :cond_54
+    :cond_5a
     move/from16 v6, p4
 
-    :goto_56
+    :goto_5c
     const-string v7, "k"
 
     invoke-virtual {v1, v7, v6}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
@@ -368,16 +510,16 @@
 
     iget-boolean v1, v0, LAnyMaterial$Pane;->menu:Z
 
-    if-eqz v1, :cond_6d
+    if-eqz v1, :cond_73
 
     iget v1, v0, LAnyMaterial$Pane;->body:F
 
-    goto :goto_6e
+    goto :goto_74
 
-    :cond_6d
+    :cond_73
     move v1, v5
 
-    :goto_6e
+    :goto_74
     iget-object v6, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 
     const v7, 0x3f147ae1    # 0.58f
@@ -457,18 +599,6 @@
     iget v9, v0, LAnyMaterial$Pane;->tone:F
 
     invoke-virtual {v6, v7, v9}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
-
-    iget-object v6, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
-
-    const/high16 v7, 0x3f800000    # 1.0f
-
-    sub-float/2addr v7, v4
-
-    mul-float v9, v1, v4
-
-    const-string v10, "day"
-
-    invoke-virtual {v6, v10, v7, v9}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FF)V
 
     iget-object v6, v0, LAnyMaterial$Pane;->shader:Landroid/graphics/RuntimeShader;
 

@@ -7300,6 +7300,28 @@
     return-void
 .end method
 
+.method playing()Z
+    .registers 3
+
+    iget v0, p0, LAnyGlass;->open:F
+
+    const/high16 v1, 0x3f000000    # 0.5f
+
+    cmpl-float v0, v0, v1
+
+    if-lez v0, :cond_a
+
+    const/4 v0, 0x1
+
+    goto :goto_b
+
+    :cond_a
+    const/4 v0, 0x0
+
+    :goto_b
+    return v0
+.end method
+
 .method redraw()V
     .registers 2
 

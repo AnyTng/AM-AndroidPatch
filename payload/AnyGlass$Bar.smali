@@ -264,7 +264,7 @@
 .end method
 
 .method private barLight(Landroid/graphics/RectF;F)LAnyMaterial$Light;
-    .registers 7
+    .registers 6
 
     iget-object v0, p0, LAnyGlass$Bar;->this$0:LAnyGlass;
 
@@ -285,7 +285,7 @@
 
     cmpg-float v2, v0, v2
 
-    if-gtz v2, :cond_3d
+    if-gtz v2, :cond_37
 
     iget-object v0, p0, LAnyGlass$Bar;->light:LAnyMaterial$Light;
 
@@ -321,19 +321,13 @@
 
     mul-float/2addr p2, v0
 
-    iget-object v0, p0, LAnyGlass$Bar;->this$0:LAnyGlass;
-
-    iget-object v0, v0, LAnyGlass;->material:LAnyMaterial;
-
-    iget v0, v0, LAnyMaterial;->dark:F
-
-    invoke-virtual {p1, p2, v0}, LAnyMaterial$Light;->pressed(FF)LAnyMaterial$Light;
+    invoke-virtual {p1, p2}, LAnyMaterial$Light;->pressed(F)LAnyMaterial$Light;
 
     move-result-object p1
 
     return-object p1
 
-    :cond_3d
+    :cond_37
     iget-object p1, p0, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->settled:LAnySpring;
@@ -376,21 +370,23 @@
 
     move-result v1
 
-    const v2, 0x3ed70a3d    # 0.42f
+    mul-float/2addr v1, v0
 
-    const v3, 0x3e6147ae    # 0.22f
+    iput v1, p2, LAnyMaterial$Light;->all:F
 
-    invoke-static {v2, v3, p1}, LAnyMaterial;->mix(FFF)F
+    iget-object p2, p0, LAnyGlass$Bar;->light:LAnyMaterial$Light;
 
-    move-result v2
+    const v1, 0x3ed70a3d    # 0.42f
 
-    iget-object v3, p0, LAnyGlass$Bar;->this$0:LAnyGlass;
+    const v2, 0x3e6147ae    # 0.22f
 
-    iget-object v3, v3, LAnyGlass;->material:LAnyMaterial;
+    invoke-static {v1, v2, p1}, LAnyMaterial;->mix(FFF)F
 
-    iget v3, v3, LAnyMaterial;->dark:F
+    move-result v1
 
-    invoke-virtual {p2, v0, v1, v2, v3}, LAnyMaterial$Light;->shine(FFFF)LAnyMaterial$Light;
+    mul-float/2addr v0, v1
+
+    iput v0, p2, LAnyMaterial$Light;->spot:F
 
     iget-object p2, p0, LAnyGlass$Bar;->light:LAnyMaterial$Light;
 
@@ -1482,13 +1478,7 @@
 
     mul-float/2addr v1, v13
 
-    iget-object v13, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
-
-    iget-object v13, v13, LAnyGlass;->material:LAnyMaterial;
-
-    iget v13, v13, LAnyMaterial;->dark:F
-
-    invoke-virtual {v0, v1, v13}, LAnyMaterial$Light;->pressed(FF)LAnyMaterial$Light;
+    invoke-virtual {v0, v1}, LAnyMaterial$Light;->pressed(F)LAnyMaterial$Light;
 
     move-result-object v28
 
@@ -1547,7 +1537,7 @@
 
     cmpl-float v0, v0, v3
 
-    if-lez v0, :cond_238
+    if-lez v0, :cond_232
 
     move-object/from16 v0, p0
 
@@ -1565,9 +1555,9 @@
 
     invoke-direct/range {v0 .. v5}, LAnyGlass$Bar;->shrinking(Landroid/graphics/Canvas;IIFF)V
 
-    goto/16 :goto_2ab
+    goto/16 :goto_2a5
 
-    :cond_238
+    :cond_232
     move v14, v4
 
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->save()I
@@ -1578,15 +1568,15 @@
 
     const/4 v1, 0x0
 
-    if-lez v0, :cond_245
+    if-lez v0, :cond_23f
 
-    goto :goto_246
+    goto :goto_240
 
-    :cond_245
+    :cond_23f
     move v12, v1
 
-    :goto_246
-    if-eqz v12, :cond_269
+    :goto_240
+    if-eqz v12, :cond_263
 
     iget-object v0, v8, LAnyGlass$Bar;->clip:Landroid/graphics/Path;
 
@@ -1620,10 +1610,10 @@
 
     invoke-virtual {v9, v0}, Landroid/graphics/Canvas;->clipOutPath(Landroid/graphics/Path;)Z
 
-    :cond_269
+    :cond_263
     move v15, v1
 
-    :goto_26a
+    :goto_264
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->ids:[I
@@ -1633,9 +1623,9 @@
 
     array-length v0, v0
 
-    if-ge v15, v0, :cond_296
+    if-ge v15, v0, :cond_290
 
-    if-nez v12, :cond_27f
+    if-nez v12, :cond_279
 
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
@@ -1644,16 +1634,16 @@
 
     move-result v0
 
-    if-ne v15, v0, :cond_27f
+    if-ne v15, v0, :cond_279
 
     move v3, v13
 
-    goto :goto_280
+    goto :goto_27a
 
-    :cond_27f
+    :cond_279
     move v3, v11
 
-    :goto_280
+    :goto_27a
     const/high16 v4, 0x3f800000    # 1.0f
 
     const/high16 v5, 0x3f800000    # 1.0f
@@ -1676,14 +1666,14 @@
 
     move/from16 v7, v16
 
-    goto :goto_26a
+    goto :goto_264
 
-    :cond_296
+    :cond_290
     move/from16 v16, v7
 
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->restore()V
 
-    if-eqz v12, :cond_2ab
+    if-eqz v12, :cond_2a5
 
     move-object/from16 v0, p0
 
@@ -1701,8 +1691,8 @@
 
     invoke-direct/range {v0 .. v6}, LAnyGlass$Bar;->lens(Landroid/graphics/Canvas;IFFFI)V
 
-    :cond_2ab
-    :goto_2ab
+    :cond_2a5
+    :goto_2a5
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->restore()V
 
     return-void

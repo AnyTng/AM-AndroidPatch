@@ -3858,11 +3858,35 @@
 .method static shine(LAnyMaterial$Light;FFF)V
     .registers 6
 
-    const v0, 0x3f666666    # 0.9f
+    const/4 v0, 0x0
+
+    invoke-static {v0, p1}, Ljava/lang/Math;->max(FF)F
+
+    move-result p1
+
+    const v0, 0x3dcccccd    # 0.1f
+
+    const v1, 0x3f666666    # 0.9f
+
+    invoke-static {v0, v1, p2}, LAnyMaterial;->mix(FFF)F
+
+    move-result v0
+
+    mul-float/2addr v0, p1
+
+    iput v0, p0, LAnyMaterial$Light;->all:F
+
+    const v0, 0x3eb33333    # 0.35f
 
     const v1, 0x40466666    # 3.1f
 
-    invoke-virtual {p0, p1, v0, v1, p2}, LAnyMaterial$Light;->shine(FFFF)LAnyMaterial$Light;
+    invoke-static {v0, v1, p2}, LAnyMaterial;->mix(FFF)F
+
+    move-result p2
+
+    mul-float/2addr p1, p2
+
+    iput p1, p0, LAnyMaterial$Light;->spot:F
 
     iput p3, p0, LAnyMaterial$Light;->reach:F
 
