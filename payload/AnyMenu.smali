@@ -784,17 +784,47 @@
 
     move-result-object v3
 
-    const/4 v4, 0x0
+    const/4 v4, 0x1
 
-    const/4 v5, 0x1
+    const/4 v5, 0x0
 
     if-eqz p6, :cond_60
 
     iget-boolean v0, p6, LAnyMenu;->night:Z
 
-    goto :goto_84
+    goto :goto_89
 
     :cond_60
+    if-eqz p5, :cond_67
+
+    invoke-virtual {p5}, LAnyMenu$Anchor;->night()Z
+
+    move-result v0
+
+    goto :goto_89
+
+    :cond_67
+    if-eqz v3, :cond_7a
+
+    iget-object v6, v3, LAnyGlass;->root:Landroid/view/ViewGroup;
+
+    invoke-virtual {v6}, Landroid/view/ViewGroup;->getRootView()Landroid/view/View;
+
+    move-result-object v6
+
+    invoke-virtual {p3}, Landroid/view/View;->getRootView()Landroid/view/View;
+
+    move-result-object v7
+
+    if-ne v6, v7, :cond_7a
+
+    invoke-virtual {v3}, LAnyGlass;->night()Z
+
+    move-result v0
+
+    goto :goto_89
+
+    :cond_7a
     invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
 
     move-result-object v0
@@ -803,42 +833,18 @@
 
     and-int/lit8 v0, v0, 0x30
 
-    const/16 v6, 0x20
+    const/16 v3, 0x20
 
-    if-eq v0, v6, :cond_83
+    if-ne v0, v3, :cond_88
 
-    if-eqz v3, :cond_81
-
-    invoke-virtual {v3}, LAnyGlass;->playing()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_81
-
-    iget-object v0, v3, LAnyGlass;->root:Landroid/view/ViewGroup;
-
-    invoke-virtual {v0}, Landroid/view/ViewGroup;->getRootView()Landroid/view/View;
-
-    move-result-object v0
-
-    invoke-virtual {p3}, Landroid/view/View;->getRootView()Landroid/view/View;
-
-    move-result-object v3
-
-    if-ne v0, v3, :cond_81
-
-    goto :goto_83
-
-    :cond_81
     move v0, v4
 
-    goto :goto_84
+    goto :goto_89
 
-    :cond_83
-    :goto_83
+    :cond_88
     move v0, v5
 
-    :goto_84
+    :goto_89
     iput-boolean v0, p0, LAnyMenu;->night:Z
 
     new-instance v3, LAnyDrop;
@@ -857,56 +863,56 @@
 
     const/4 v7, 0x0
 
-    if-eqz v0, :cond_9b
+    if-eqz v0, :cond_a0
 
     move v8, p2
 
-    goto :goto_9c
+    goto :goto_a1
 
-    :cond_9b
+    :cond_a0
     move v8, v7
 
-    :goto_9c
+    :goto_a1
     iput v8, v6, LAnyMaterial;->dark:F
 
-    if-eqz v0, :cond_a3
+    if-eqz v0, :cond_a8
 
     const/high16 v0, -0x1000000
 
-    goto :goto_a4
+    goto :goto_a9
 
-    :cond_a3
+    :cond_a8
     const/4 v0, -0x1
 
-    :goto_a4
+    :goto_a9
     iput v0, v6, LAnyMaterial;->backdrop:I
 
-    if-nez p5, :cond_a9
+    if-nez p5, :cond_ae
 
-    goto :goto_ad
+    goto :goto_b2
 
-    :cond_a9
+    :cond_ae
     invoke-virtual {p5}, LAnyMenu$Anchor;->glow()F
 
     move-result v7
 
-    :goto_ad
+    :goto_b2
     iput v7, p0, LAnyMenu;->flash:F
 
-    if-nez p5, :cond_c1
+    if-nez p5, :cond_c6
 
-    if-eqz p6, :cond_b4
+    if-eqz p6, :cond_b9
 
-    goto :goto_c1
+    goto :goto_c6
 
-    :cond_b4
-    if-eqz p4, :cond_b8
+    :cond_b9
+    if-eqz p4, :cond_bd
 
     move-object p3, p4
 
-    goto :goto_c2
+    goto :goto_c7
 
-    :cond_b8
+    :cond_bd
     sget v0, LAnyMenu;->downX:F
 
     sget v6, LAnyMenu;->downY:F
@@ -915,18 +921,18 @@
 
     move-result-object p3
 
-    goto :goto_c2
+    goto :goto_c7
 
-    :cond_c1
-    :goto_c1
+    :cond_c6
+    :goto_c6
     move-object p3, v1
 
-    :goto_c2
+    :goto_c7
     const/high16 v0, 0x42900000    # 72.0f
 
     mul-float/2addr v2, v0
 
-    if-eqz p3, :cond_e0
+    if-eqz p3, :cond_e5
 
     invoke-virtual {p3}, Landroid/view/View;->getWidth()I
 
@@ -936,7 +942,7 @@
 
     cmpl-float v0, v0, v2
 
-    if-gtz v0, :cond_df
+    if-gtz v0, :cond_e4
 
     invoke-virtual {p3}, Landroid/view/View;->getHeight()I
 
@@ -946,60 +952,60 @@
 
     cmpl-float v0, v0, v2
 
-    if-gtz v0, :cond_df
+    if-gtz v0, :cond_e4
 
     invoke-virtual {p3}, Landroid/view/View;->getWidth()I
 
     move-result v0
 
-    if-nez v0, :cond_e0
+    if-nez v0, :cond_e5
 
-    :cond_df
+    :cond_e4
     move-object p3, v1
 
-    :cond_e0
+    :cond_e5
     iput-object p3, p0, LAnyMenu;->button:Landroid/view/View;
 
-    if-nez p3, :cond_fc
+    if-nez p3, :cond_101
 
-    if-eqz p5, :cond_e9
+    if-eqz p5, :cond_ee
 
     iget v0, p5, LAnyMenu$Anchor;->x:F
 
-    goto :goto_eb
+    goto :goto_f0
 
-    :cond_e9
+    :cond_ee
     sget v0, LAnyMenu;->downX:F
 
-    :goto_eb
+    :goto_f0
     iput v0, p0, LAnyMenu;->iconX:F
 
-    if-eqz p5, :cond_f2
+    if-eqz p5, :cond_f7
 
     iget v0, p5, LAnyMenu$Anchor;->y:F
 
-    goto :goto_f4
+    goto :goto_f9
 
-    :cond_f2
+    :cond_f7
     sget v0, LAnyMenu;->downY:F
 
-    :goto_f4
+    :goto_f9
     iput v0, p0, LAnyMenu;->iconY:F
 
     iput-object v1, p0, LAnyMenu;->icon:Landroid/graphics/Picture;
 
     iput p2, p0, LAnyMenu;->iconAlpha:F
 
-    goto/16 :goto_17e
+    goto/16 :goto_183
 
-    :cond_fc
+    :cond_101
     const/4 p2, 0x2
 
     new-array p2, p2, [I
 
     invoke-virtual {p3, p2}, Landroid/view/View;->getLocationInWindow([I)V
 
-    aget v0, p2, v4
+    aget v0, p2, v5
 
     invoke-virtual {p3}, Landroid/view/View;->getPaddingLeft()I
 
@@ -1035,7 +1041,7 @@
 
     iput v0, p0, LAnyMenu;->iconX:F
 
-    aget v0, p2, v5
+    aget v0, p2, v4
 
     invoke-virtual {p3}, Landroid/view/View;->getPaddingTop()I
 
@@ -1071,22 +1077,22 @@
 
     iget-object v0, p0, LAnyMenu;->old:LAnyMenu;
 
-    if-eqz v0, :cond_145
+    if-eqz v0, :cond_14a
 
     iget-object v2, v0, LAnyMenu;->button:Landroid/view/View;
 
-    if-ne v2, p3, :cond_145
+    if-ne v2, p3, :cond_14a
 
     iget v0, v0, LAnyMenu;->iconAlpha:F
 
-    goto :goto_149
+    goto :goto_14e
 
-    :cond_145
+    :cond_14a
     invoke-virtual {p3}, Landroid/view/View;->getAlpha()F
 
     move-result v0
 
-    :goto_149
+    :goto_14e
     iput v0, p0, LAnyMenu;->iconAlpha:F
 
     invoke-static {p3}, LAnyMenu;->hush(Landroid/view/View;)V
@@ -1111,13 +1117,13 @@
 
     move-result-object v2
 
-    aget v6, p2, v4
+    aget v6, p2, v5
 
     neg-int v6, v6
 
     int-to-float v6, v6
 
-    aget v7, p2, v5
+    aget v7, p2, v4
 
     neg-int v7, v7
 
@@ -1125,11 +1131,11 @@
 
     invoke-virtual {v2, v6, v7}, Landroid/graphics/Canvas;->translate(FF)V
 
-    aget v6, p2, v4
+    aget v6, p2, v5
 
     int-to-float v6, v6
 
-    aget p2, p2, v5
+    aget p2, p2, v4
 
     int-to-float p2, p2
 
@@ -1139,52 +1145,52 @@
 
     invoke-virtual {v0}, Landroid/graphics/Picture;->endRecording()V
 
-    :goto_17e
-    if-nez p5, :cond_18a
+    :goto_183
+    if-nez p5, :cond_18f
 
-    if-nez p4, :cond_18a
+    if-nez p4, :cond_18f
 
     invoke-static {p3}, LAnyMenu;->inBar(Landroid/view/View;)Z
 
     move-result p2
 
-    if-nez p2, :cond_18a
+    if-nez p2, :cond_18f
 
-    move p2, v5
-
-    goto :goto_18b
-
-    :cond_18a
     move p2, v4
 
-    :goto_18b
+    goto :goto_190
+
+    :cond_18f
+    move p2, v5
+
+    :goto_190
     iput-boolean p2, v3, LAnyDrop;->plain:Z
 
-    if-eqz p5, :cond_191
+    if-eqz p5, :cond_196
 
-    move p2, v5
-
-    goto :goto_192
-
-    :cond_191
     move p2, v4
 
-    :goto_192
+    goto :goto_197
+
+    :cond_196
+    move p2, v5
+
+    :goto_197
     iput-boolean p2, v3, LAnyDrop;->glazed:Z
 
-    if-nez p6, :cond_1b1
+    if-nez p6, :cond_1b6
 
-    if-nez p5, :cond_1b1
+    if-nez p5, :cond_1b6
 
-    if-nez p3, :cond_1b1
+    if-nez p3, :cond_1b6
 
     sget-boolean p2, LAnyMenu;->down:Z
 
-    if-nez p2, :cond_1af
+    if-nez p2, :cond_1b4
 
     sget-boolean p2, LAnyMenu;->heldLong:Z
 
-    if-eqz p2, :cond_1b1
+    if-eqz p2, :cond_1b6
 
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
@@ -1198,26 +1204,26 @@
 
     cmp-long p2, p2, v2
 
-    if-gez p2, :cond_1b1
+    if-gez p2, :cond_1b6
 
-    :cond_1af
-    move p2, v5
-
-    goto :goto_1b2
-
-    :cond_1b1
+    :cond_1b4
     move p2, v4
 
-    :goto_1b2
+    goto :goto_1b7
+
+    :cond_1b6
+    move p2, v5
+
+    :goto_1b7
     iput-boolean p2, p0, LAnyMenu;->lifts:Z
 
-    if-eqz p2, :cond_1ba
+    if-eqz p2, :cond_1bf
 
     invoke-direct {p0}, LAnyMenu;->taken()LAnyHold;
 
     move-result-object v1
 
-    :cond_1ba
+    :cond_1bf
     iput-object v1, p0, LAnyMenu;->hold:LAnyHold;
 
     new-instance p2, LAnyMenu$Stage;
@@ -1226,24 +1232,27 @@
 
     iput-object p2, p0, LAnyMenu;->stage:LAnyMenu$Stage;
 
-    if-nez p6, :cond_1cc
+    if-nez p6, :cond_1d1
 
     sget-boolean p1, LAnyMenu;->down:Z
 
-    if-eqz p1, :cond_1cc
+    if-eqz p1, :cond_1d1
 
-    if-nez p4, :cond_1cc
+    if-nez p4, :cond_1d1
 
+    goto :goto_1d2
+
+    :cond_1d1
     move v4, v5
 
-    :cond_1cc
+    :goto_1d2
     iput-boolean v4, p0, LAnyMenu;->held:Z
 
-    if-nez p6, :cond_1d2
+    if-nez p6, :cond_1d8
 
     sput-object p0, LAnyMenu;->open:LAnyMenu;
 
-    :cond_1d2
+    :cond_1d8
     return-void
 .end method
 

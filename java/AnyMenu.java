@@ -168,6 +168,9 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         abstract float swell();
         abstract float glow();
 
+        /** Whether its glass is dark. */
+        abstract boolean night();
+
         /** How strongly the glass has a colour of its own, and which. */
         abstract float dye();
         abstract int colour();
@@ -395,9 +398,9 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         old = above == null && open != null && open.closing && !open.gone ? open : null;
         dp = r.getDisplayMetrics().density;
         AnyGlass g = AnyGlass.live();
-        // The player is dark even if the rest isn't, and iOS gives its menus dark glass too.
-        night = above != null ? above.night : (r.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            || g != null && g.playing() && g.root.getRootView() == root.getRootView();
+        // A page can be dark while the phone is light, and the other way round. A menu looks like what it comes out of.
+        night = above != null ? above.night : from != null ? from.night() : g != null && g.root.getRootView() == root.getRootView() ? g.night()
+            : (r.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         drop = new AnyDrop(dp);
         material = new AnyMaterial(page, dp);
         material.dark = night ? 1f : 0f;

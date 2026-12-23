@@ -790,6 +790,10 @@ public final class AnyBar extends View {
             return s == pressed ? glow.amount() : 0f;
         }
 
+        @Override boolean night() {
+            return dark.to > 0.5f;
+        }
+
         @Override float dye() {
             return s.dye.x;
         }

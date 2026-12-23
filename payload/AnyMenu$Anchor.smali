@@ -53,5 +53,8 @@
 .method abstract hide(Z)V
 .end method
 
+.method abstract night()Z
+.end method
+
 .method abstract swell()F
 .end method

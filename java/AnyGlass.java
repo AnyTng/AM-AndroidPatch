@@ -311,9 +311,9 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
     }
 
     /** The player lies over the whole page. */
-    /** The player lies over everything else. It is dark in both looks. */
-    boolean playing() {
-        return open > 0.5f;
+    /** Whether what is on screen is dark, whatever the phone's theme. The player always is, and some albums' pages. */
+    boolean night() {
+        return open > 0.5f || dark.to > 0.5f;
     }
 
     @Override public boolean covered() {

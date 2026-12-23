@@ -6773,6 +6773,40 @@
     return-object v1
 .end method
 
+.method night()Z
+    .registers 3
+
+    iget v0, p0, LAnyGlass;->open:F
+
+    const/high16 v1, 0x3f000000    # 0.5f
+
+    cmpl-float v0, v0, v1
+
+    if-gtz v0, :cond_13
+
+    iget-object v0, p0, LAnyGlass;->dark:LAnySpring;
+
+    iget v0, v0, LAnySpring;->to:F
+
+    cmpl-float v0, v0, v1
+
+    if-lez v0, :cond_11
+
+    goto :goto_13
+
+    :cond_11
+    const/4 v0, 0x0
+
+    goto :goto_14
+
+    :cond_13
+    :goto_13
+    const/4 v0, 0x1
+
+    :goto_14
+    return v0
+.end method
+
 .method onPlay(FF)Z
     .registers 4
 
@@ -7298,28 +7332,6 @@
     :cond_e3
     :goto_e3
     return-void
-.end method
-
-.method playing()Z
-    .registers 3
-
-    iget v0, p0, LAnyGlass;->open:F
-
-    const/high16 v1, 0x3f000000    # 0.5f
-
-    cmpl-float v0, v0, v1
-
-    if-lez v0, :cond_a
-
-    const/4 v0, 0x1
-
-    goto :goto_b
-
-    :cond_a
-    const/4 v0, 0x0
-
-    :goto_b
-    return v0
 .end method
 
 .method redraw()V
