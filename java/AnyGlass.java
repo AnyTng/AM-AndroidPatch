@@ -31,6 +31,7 @@ import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.ViewTreeObserver;
 import android.view.Window;
+import android.view.WindowInsets;
 import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 import apple.DragHelper;
@@ -51,7 +52,7 @@ import java.util.List;
  * Draws the tab bar and the mini player as iOS 26 does. The app's own tab bar stays in the layout, unseen, and
  * still does the navigation. Sizes are in dp until they meet [dp].
  */
-public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
+public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
     private static final String TAG = "AnyGlass";
 
     private static final int ACCENT_LIGHT = 0xFF0A7FF8;
@@ -279,7 +280,7 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
     }
 
     /** True if [v] lies on the page, under the bars. */
-    boolean holds(View v) {
+    @Override public boolean holds(View v) {
         for (Object p = v.getParent(); p instanceof View; p = ((View) p).getParent()) if (p == page) return true;
         return false;
     }
@@ -307,8 +308,28 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
     }
 
     /** The player lies over the whole page. */
-    boolean covered() {
+    @Override public boolean covered() {
         return open >= 1f;
+    }
+
+    @Override public RenderNode picture() {
+        return page.node;
+    }
+
+    @Override public int backdrop() {
+        return material.backdrop;
+    }
+
+    @Override public float top() {
+        WindowInsets i = root.getRootWindowInsets();
+        return i == null ? 0f : i.getInsets(WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout()).top;
+    }
+
+    /** The app's activity, also while another page hides the main screen. */
+    static Activity activity() {
+        AnyGlass g = alive.get();
+        Activity a = g == null ? null : activity(g.root.getContext());
+        return a == null || a.isDestroyed() ? null : a;
     }
 
     static Activity activity(Context c) {
@@ -801,7 +822,7 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
         mini.invalidate();
     }
 
-    void kick() {
+    @Override public void kick() {
         if (running) return;
         running = true;
         last = 0;
@@ -836,7 +857,8 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
             swell.go(0f, 18f, 0.8f, 0f);
         }
         m |= lens.step(dt, 0.004f);
-        m |= AnyBar.step(top, dt);
+        // The app stops for up to a tenth of a second while it builds a page. The buttons wait and move after it.
+        m |= AnyBar.step(top, Math.min(dt, AnyBar.LONGEST));
         material.dark = dark.x;
         place();
         touch.frame();

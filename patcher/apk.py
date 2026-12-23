@@ -5,7 +5,7 @@ import struct
 import subprocess
 import zipfile
 
-from . import arsc, axml
+from . import arsc, axml, prof
 from .dex import dex_name
 
 ABIS = {"arm64_v8a": "arm64-v8a", "armeabi_v7a": "armeabi-v7a", "x86": "x86", "x86_64": "x86_64"}
@@ -63,8 +63,13 @@ def put_dex_first(source, target, dex):
             i += 1
         kind = z.getinfo(dex_name(1)).compress_type
         old = [z.read(dex_name(k)) for k in range(1, i)]
+        listed = {prof.PROFILE, prof.SUMMARY} <= names and prof.shift(z.read(prof.PROFILE), z.read(prof.SUMMARY), dex)
     new = {dex_name(k + 2): d for k, d in enumerate(old)}
     last = {dex_name(i): (new.pop(dex_name(i)), kind)}
+    if listed:
+        # Without it, Android runs the app through its interpreter for days.
+        new.update({prof.PROFILE: listed[0], prof.SUMMARY: listed[1]})
+        last[prof.EARLY] = (listed[0], zipfile.ZIP_STORED)
     rewrite(source, target, dict(new, **{dex_name(1): dex}), last)
 
 

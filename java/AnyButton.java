@@ -7,6 +7,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RecordingCanvas;
 import android.graphics.RenderNode;
+import android.os.Build;
 import android.util.Log;
 import android.view.View;
 import apple.AndroidCanvas;
@@ -29,10 +30,17 @@ public final class AnyButton implements Function1, Function0 {
     static final int BACK = 2;
     static final int SHARE = 3;
     static final int DONE = 4;
+    static final int CLOSE = 5;
+    /** What the app calls each of these to a screen reader. */
+    private static final String[][] NAMES = {{"more_options"}, {"navigate_up", "nav_app_bar_navigate_up_description"}, {"share"},
+        {"library_edit_done", "done", "ok"}, {"ax_close_button", "cancel"}};
 
     /** The button the app is building right now. */
     private static AnyButton now;
     private static AnyGlass glass;
+    /** Where that is. Null where the app's own buttons stay. */
+    private static Activity in;
+    private static BlurTarget nothing;
 
     private final Function1 app;
     private final Look look = new Look();
@@ -59,6 +67,8 @@ public final class AnyButton implements Function1, Function0 {
     final AnySpring seen = new AnySpring(0f);
     AnyBar.Shape on;
     float off;
+    /** Where it lies in its glass, from the left end, 0, to the right one, 1. */
+    float seat;
     float x;
     float y;
     long since;
@@ -75,19 +85,24 @@ public final class AnyButton implements Function1, Function0 {
     public static Activity activity(Activity a) {
         now = null;
         glass = AnyGlass.live();
-        Activity own = glass == null ? null : AnyGlass.activity(glass.root.getContext());
+        Activity own = AnyGlass.activity();
         if (own == null || a != null && a != own) glass = null;
-        return a == null && glass != null ? own : a;
+        in = Build.VERSION.SDK_INT < 33 ? null : a != null ? a : own;
+        return in == null ? a : in;
     }
 
     /** Without something to blur, the app would draw the button in another way. */
     public static BlurTarget target(BlurTarget t) {
-        return t == null && glass != null ? glass.page : t;
+        if (t != null || in == null) return t;
+        if (glass != null) return glass.page;
+        // Nothing is ever drawn into this one. The app only wants to see that there is one.
+        if (nothing == null) nothing = new BlurTarget(in.getApplicationContext());
+        return nothing;
     }
 
     /** What makes the view behind the button. The app keeps it as long as the button lives. */
     public static Function1 view(Function1 app) {
-        return glass == null ? app : new AnyButton(app);
+        return in == null ? app : new AnyButton(app);
     }
 
     public static void build(Function1 view, Function0 tap, Object content) {
@@ -183,17 +198,12 @@ public final class AnyButton implements Function1, Function0 {
     }
 
     private static int kind(String name) {
-        AnyGlass g = AnyGlass.live();
-        if (name.isEmpty() || g == null) return OTHER;
-        if (name.equals(string(g.root, "more_options"))) return MORE;
-        if (name.equals(string(g.root, "navigate_up"))) return BACK;
-        if (name.equals(string(g.root, "library_edit_done"))) return DONE;
-        return name.equals(string(g.root, "share")) ? SHARE : OTHER;
-    }
-
-    private static String string(View v, String name) {
-        int id = AnyNames.id(v.getContext(), name, "string");
-        return id == 0 ? "" : v.getResources().getString(id);
+        if (name.isEmpty() || in == null) return OTHER;
+        for (int i = 0; i < NAMES.length; i++) for (String n : NAMES[i]) {
+            int id = AnyNames.id(in, n, "string");
+            if (id != 0 && name.equals(in.getString(id))) return i + 1;
+        }
+        return OTHER;
     }
 
     // ---- The view behind it
@@ -328,6 +338,11 @@ public final class AnyButton implements Function1, Function0 {
             path.moveTo(-7.4f * dp, 0.8f * dp);
             path.lineTo(-2.4f * dp, 6.6f * dp);
             path.lineTo(7.2f * dp, -7f * dp);
+        } else if (kind == CLOSE) {
+            path.moveTo(-6.6f * dp, -6.6f * dp);
+            path.lineTo(6.6f * dp, 6.6f * dp);
+            path.moveTo(6.6f * dp, -6.6f * dp);
+            path.lineTo(-6.6f * dp, 6.6f * dp);
         } else if (kind == BACK) {
             path.moveTo(3.6f * dp, -8.4f * dp);
             path.lineTo(-5f * dp, 0f);

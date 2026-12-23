@@ -9,7 +9,7 @@ REF = re.compile(r"(L[\w/$]+;)->([\w$<>]+)(\([^)]*\)[\[\w/$;]+|:[\[\w/$;]+)")
 CLASS = re.compile(r"L[\w/$]+;")
 SYSTEM = ("Landroid/", "Ljava/", "Ldalvik/")
 # Which feature a class belongs to. The rest are shared.
-FEATURES = {"AnyLyrics": "lyrics", "AnyMenu": "menus", "AnyDrop": "menus", "AnyLift": "menus", "AnyHold": "menus", "AnyNest": "menus", "AnyBar": "buttons", "AnyButton": "buttons",
+FEATURES = {"AnyLyrics": "lyrics", "AnyMenu": "menus", "AnyDrop": "menus", "AnyLift": "menus", "AnyHold": "menus", "AnyNest": "menus", "AnyBar": "buttons", "AnyPlace": "buttons", "AnyButton": "buttons",
             "AnyChoices": "buttons", "AnyGlyph": "buttons"}
 
 

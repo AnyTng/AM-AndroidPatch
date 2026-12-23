@@ -3,6 +3,7 @@
 .source "AnyGlass.java"
 
 # interfaces
+.implements LAnyGround;
 .implements Landroid/view/Choreographer$FrameCallback;
 .implements Landroid/view/ViewTreeObserver$OnPreDrawListener;
 .implements Landroid/view/View$OnAttachStateChangeListener;
@@ -1013,6 +1014,55 @@
     move-result p0
 
     return p0
+.end method
+
+.method static activity()Landroid/app/Activity;
+    .registers 3
+
+    sget-object v0, LAnyGlass;->alive:Ljava/lang/ref/WeakReference;
+
+    invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, LAnyGlass;
+
+    const/4 v1, 0x0
+
+    if-nez v0, :cond_d
+
+    move-object v0, v1
+
+    goto :goto_17
+
+    :cond_d
+    iget-object v0, v0, LAnyGlass;->root:Landroid/view/ViewGroup;
+
+    invoke-virtual {v0}, Landroid/view/ViewGroup;->getContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    invoke-static {v0}, LAnyGlass;->activity(Landroid/content/Context;)Landroid/app/Activity;
+
+    move-result-object v0
+
+    :goto_17
+    if-eqz v0, :cond_21
+
+    invoke-virtual {v0}, Landroid/app/Activity;->isDestroyed()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_20
+
+    goto :goto_21
+
+    :cond_20
+    move-object v1, v0
+
+    :cond_21
+    :goto_21
+    return-object v1
 .end method
 
 .method static activity(Landroid/content/Context;)Landroid/app/Activity;
@@ -5803,6 +5853,16 @@
 
 
 # virtual methods
+.method public backdrop()I
+    .registers 2
+
+    iget-object v0, p0, LAnyGlass;->material:LAnyMaterial;
+
+    iget v0, v0, LAnyMaterial;->backdrop:I
+
+    return v0
+.end method
+
 .method beforeTouch(Landroid/view/MotionEvent;)V
     .registers 6
 
@@ -5887,7 +5947,7 @@
     return-void
 .end method
 
-.method covered()Z
+.method public covered()Z
     .registers 3
 
     iget v0, p0, LAnyGlass;->open:F
@@ -6312,7 +6372,13 @@
 
     iget-object p2, p0, LAnyGlass;->top:Ljava/lang/Object;
 
-    invoke-static {p2, v1}, LAnyBar;->step(Ljava/lang/Object;F)Z
+    const v0, 0x3c888889
+
+    invoke-static {v1, v0}, Ljava/lang/Math;->min(FF)F
+
+    move-result v0
+
+    invoke-static {p2, v0}, LAnyBar;->step(Ljava/lang/Object;F)Z
 
     move-result p2
 
@@ -6334,11 +6400,11 @@
 
     invoke-virtual {p0}, LAnyGlass;->redraw()V
 
-    if-nez p1, :cond_19e
+    if-nez p1, :cond_1a5
 
     iget p1, p0, LAnyGlass;->landing:I
 
-    if-gez p1, :cond_19e
+    if-gez p1, :cond_1a5
 
     iget-object p1, p0, LAnyGlass;->touch:LAnyMiniTouch;
 
@@ -6346,26 +6412,26 @@
 
     move-result p1
 
-    if-eqz p1, :cond_197
-
-    goto :goto_19e
-
-    :cond_197
-    invoke-direct {p0}, LAnyGlass;->keepPeek()V
-
-    invoke-virtual {p0}, LAnyGlass;->place()V
+    if-eqz p1, :cond_19e
 
     goto :goto_1a5
 
     :cond_19e
-    :goto_19e
+    invoke-direct {p0}, LAnyGlass;->keepPeek()V
+
+    invoke-virtual {p0}, LAnyGlass;->place()V
+
+    goto :goto_1ac
+
+    :cond_1a5
+    :goto_1a5
     iput-boolean v2, p0, LAnyGlass;->running:Z
 
     iget-object p1, p0, LAnyGlass;->choreographer:Landroid/view/Choreographer;
 
     invoke-virtual {p1, p0}, Landroid/view/Choreographer;->postFrameCallback(Landroid/view/Choreographer$FrameCallback;)V
 
-    :goto_1a5
+    :goto_1ac
     return-void
 .end method
 
@@ -6489,7 +6555,7 @@
     return-void
 .end method
 
-.method holds(Landroid/view/View;)Z
+.method public holds(Landroid/view/View;)Z
     .registers 3
 
     :goto_0
@@ -6520,7 +6586,7 @@
     return p1
 .end method
 
-.method kick()V
+.method public kick()V
     .registers 3
 
     iget-boolean v0, p0, LAnyGlass;->running:Z
@@ -6918,6 +6984,16 @@
 
     :goto_f
     return-void
+.end method
+
+.method public picture()Landroid/graphics/RenderNode;
+    .registers 2
+
+    iget-object v0, p0, LAnyGlass;->page:Leightbitlab/com/blurview/BlurTarget;
+
+    iget-object v0, v0, Leightbitlab/com/blurview/BlurTarget;->node:Landroid/graphics/RenderNode;
+
+    return-object v0
 .end method
 
 .method place()V
@@ -7372,6 +7448,44 @@
 
     :goto_10
     return-void
+.end method
+
+.method public top()F
+    .registers 4
+
+    iget-object v0, p0, LAnyGlass;->root:Landroid/view/ViewGroup;
+
+    invoke-virtual {v0}, Landroid/view/ViewGroup;->getRootWindowInsets()Landroid/view/WindowInsets;
+
+    move-result-object v0
+
+    if-nez v0, :cond_a
+
+    const/4 v0, 0x0
+
+    goto :goto_1a
+
+    :cond_a
+    invoke-static {}, Landroid/view/WindowInsets$Type;->statusBars()I
+
+    move-result v1
+
+    invoke-static {}, Landroid/view/WindowInsets$Type;->displayCutout()I
+
+    move-result v2
+
+    or-int/2addr v1, v2
+
+    invoke-virtual {v0, v1}, Landroid/view/WindowInsets;->getInsets(I)Landroid/graphics/Insets;
+
+    move-result-object v0
+
+    iget v0, v0, Landroid/graphics/Insets;->top:I
+
+    int-to-float v0, v0
+
+    :goto_1a
+    return v0
 .end method
 
 .method wordsLeft()F

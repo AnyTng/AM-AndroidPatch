@@ -142,8 +142,7 @@
 
     iget-object p1, p0, LAnyBar$Last;->this$0:LAnyBar;
 
-    # invokes: LAnyBar;->step(F)Z
-    invoke-static {p1, v0}, LAnyBar;->access$500(LAnyBar;F)Z
+    invoke-virtual {p1, v0}, LAnyBar;->step(F)Z
 
     invoke-virtual {p0}, LAnyBar$Last;->invalidateSelf()V
 
@@ -158,7 +157,7 @@
     iget-object p1, p0, LAnyBar$Last;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->main:LAnyBar$Shape;
-    invoke-static {p1}, LAnyBar;->access$600(LAnyBar;)LAnyBar$Shape;
+    invoke-static {p1}, LAnyBar;->access$500(LAnyBar;)LAnyBar$Shape;
 
     move-result-object p1
 
@@ -175,7 +174,7 @@
     iget-object p1, p0, LAnyBar$Last;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->end:LAnyBar$Shape;
-    invoke-static {p1}, LAnyBar;->access$700(LAnyBar;)LAnyBar$Shape;
+    invoke-static {p1}, LAnyBar;->access$600(LAnyBar;)LAnyBar$Shape;
 
     move-result-object p1
 
@@ -190,7 +189,7 @@
     iget-object p1, p0, LAnyBar$Last;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->back:LAnyBar$Shape;
-    invoke-static {p1}, LAnyBar;->access$800(LAnyBar;)LAnyBar$Shape;
+    invoke-static {p1}, LAnyBar;->access$700(LAnyBar;)LAnyBar$Shape;
 
     move-result-object p1
 
@@ -230,7 +229,7 @@
     const/4 p2, 0x0
 
     # setter for: LAnyBar;->going:LAnyBar$Last;
-    invoke-static {p1, p2}, LAnyBar;->access$902(LAnyBar;LAnyBar$Last;)LAnyBar$Last;
+    invoke-static {p1, p2}, LAnyBar;->access$802(LAnyBar;LAnyBar$Last;)LAnyBar$Last;
 
     iget-object p1, p0, LAnyBar$Last;->this$0:LAnyBar;
 
@@ -238,12 +237,12 @@
 
     iget-object p1, p0, LAnyBar$Last;->this$0:LAnyBar;
 
-    # getter for: LAnyBar;->glass:LAnyGlass;
-    invoke-static {p1}, LAnyBar;->access$1000(LAnyBar;)LAnyGlass;
+    # getter for: LAnyBar;->ground:LAnyGround;
+    invoke-static {p1}, LAnyBar;->access$900(LAnyBar;)LAnyGround;
 
     move-result-object p1
 
-    invoke-virtual {p1}, LAnyGlass;->kick()V
+    invoke-interface {p1}, LAnyGround;->kick()V
 
     return-void
 .end method
@@ -281,7 +280,7 @@
     iget-object v0, p0, LAnyBar$Last;->this$0:LAnyBar;
 
     # invokes: LAnyBar;->paint(Landroid/graphics/Canvas;)V
-    invoke-static {v0, p1}, LAnyBar;->access$1100(LAnyBar;Landroid/graphics/Canvas;)V
+    invoke-static {v0, p1}, LAnyBar;->access$1000(LAnyBar;Landroid/graphics/Canvas;)V
 
     invoke-virtual {p1}, Landroid/graphics/Canvas;->restore()V
 

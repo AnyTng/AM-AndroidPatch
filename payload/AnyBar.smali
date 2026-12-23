@@ -14,6 +14,8 @@
 
 
 # static fields
+.field private static final BULGE:F = 4.5f
+
 .field private static final BUSY:J = 0x2bcL
 
 .field private static final DONE_DARK:I = -0xff6e01
@@ -31,6 +33,8 @@
 .field private static final HOLD:J = 0x8cL
 
 .field private static final INSET:F = 23.0f
+
+.field static final LONGEST:F = 0.016666668f
 
 .field private static final SHADOW:F = 16.0f
 
@@ -50,6 +54,16 @@
     .end annotation
 .end field
 
+.field private static final bars:Ljava/util/List;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/List<",
+            "LAnyBar;",
+            ">;"
+        }
+    .end annotation
+.end field
+
 .field static last:LAnyBar;
 
 
@@ -61,6 +75,10 @@
 .field private final b:Landroid/graphics/RectF;
 
 .field private final back:LAnyBar$Shape;
+
+.field private final bulge:LAnySpring;
+
+.field private bulging:F
 
 .field private count:J
 
@@ -84,11 +102,11 @@
 
 .field private final flow:LAnySpring;
 
-.field private final glass:LAnyGlass;
-
 .field private final glow:LAnySpring;
 
 .field private going:LAnyBar$Last;
+
+.field private final ground:LAnyGround;
 
 .field private held:LAnyButton;
 
@@ -97,8 +115,6 @@
 .field private host:Landroid/view/View;
 
 .field private inside:Z
-
-.field private joined:Z
 
 .field private final leaving:Ljava/util/List;
     .annotation system Ldalvik/annotation/Signature;
@@ -117,8 +133,6 @@
 .field private final lightB:LAnyMaterial$Light;
 
 .field private final main:LAnyBar$Shape;
-
-.field private mains:I
 
 .field private final material:LAnyMaterial;
 
@@ -148,6 +162,8 @@
 
 .field private final tmp:Landroid/graphics/RectF;
 
+.field private two:Z
+
 .field private window:Landroid/view/ViewGroup;
 
 
@@ -161,11 +177,17 @@
 
     sput-object v0, LAnyBar;->all:Ljava/util/List;
 
+    new-instance v0, Ljava/util/ArrayList;
+
+    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+
+    sput-object v0, LAnyBar;->bars:Ljava/util/List;
+
     return-void
 .end method
 
-.method private constructor <init>(LAnyGlass;Landroid/content/Context;)V
-    .registers 5
+.method constructor <init>(LAnyGround;Landroid/content/Context;F)V
+    .registers 6
 
     invoke-direct {p0, p2}, Landroid/view/View;-><init>(Landroid/content/Context;)V
 
@@ -209,13 +231,21 @@
 
     invoke-direct {p2}, LAnyBar$Shape;-><init>()V
 
-    iput-object p2, p0, LAnyBar;->main:LAnyBar$Shape;
+    iput-object p2, p0, LAnyBar;->end:LAnyBar$Shape;
 
     new-instance p2, LAnyBar$Shape;
 
     invoke-direct {p2}, LAnyBar$Shape;-><init>()V
 
-    iput-object p2, p0, LAnyBar;->end:LAnyBar$Shape;
+    iput-object p2, p0, LAnyBar;->main:LAnyBar$Shape;
+
+    new-instance p2, LAnySpring;
+
+    const/4 v0, 0x0
+
+    invoke-direct {p2, v0}, LAnySpring;-><init>(F)V
+
+    iput-object p2, p0, LAnyBar;->bulge:LAnySpring;
 
     new-instance p2, Ljava/util/ArrayList;
 
@@ -230,8 +260,6 @@
     iput-object p2, p0, LAnyBar;->leaving:Ljava/util/List;
 
     new-instance p2, LAnySpring;
-
-    const/4 v0, 0x0
 
     invoke-direct {p2, v0}, LAnySpring;-><init>(F)V
 
@@ -275,43 +303,41 @@
 
     iput-object p2, p0, LAnyBar;->hold:Ljava/lang/Runnable;
 
-    iput-object p1, p0, LAnyBar;->glass:LAnyGlass;
+    iput-object p1, p0, LAnyBar;->ground:LAnyGround;
 
-    iget p2, p1, LAnyGlass;->dp:F
+    iput p3, p0, LAnyBar;->dp:F
 
-    iput p2, p0, LAnyBar;->dp:F
+    new-instance p2, LAnyMaterial;
 
-    new-instance v0, LAnyMaterial;
+    invoke-interface {p1}, LAnyGround;->picture()Landroid/graphics/RenderNode;
 
-    iget-object p1, p1, LAnyGlass;->page:Leightbitlab/com/blurview/BlurTarget;
+    move-result-object p1
 
-    iget-object p1, p1, Leightbitlab/com/blurview/BlurTarget;->node:Landroid/graphics/RenderNode;
+    invoke-direct {p2, p1, p3}, LAnyMaterial;-><init>(Landroid/graphics/RenderNode;F)V
 
-    invoke-direct {v0, p1, p2}, LAnyMaterial;-><init>(Landroid/graphics/RenderNode;F)V
-
-    iput-object v0, p0, LAnyBar;->material:LAnyMaterial;
+    iput-object p2, p0, LAnyBar;->material:LAnyMaterial;
 
     new-instance p1, LAnyMaterial$Pane;
 
-    invoke-static {v0}, Ljava/util/Objects;->requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-static {p2}, Ljava/util/Objects;->requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;
 
-    invoke-direct {p1, v0}, LAnyMaterial$Pane;-><init>(LAnyMaterial;)V
+    invoke-direct {p1, p2}, LAnyMaterial$Pane;-><init>(LAnyMaterial;)V
 
     iput-object p1, p0, LAnyBar;->right:LAnyMaterial$Pane;
 
-    new-instance p2, LAnyMaterial$Pane;
+    new-instance p3, LAnyMaterial$Pane;
 
-    invoke-static {v0}, Ljava/util/Objects;->requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-static {p2}, Ljava/util/Objects;->requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;
 
-    invoke-direct {p2, v0}, LAnyMaterial$Pane;-><init>(LAnyMaterial;)V
+    invoke-direct {p3, p2}, LAnyMaterial$Pane;-><init>(LAnyMaterial;)V
 
-    iput-object p2, p0, LAnyBar;->left:LAnyMaterial$Pane;
+    iput-object p3, p0, LAnyBar;->left:LAnyMaterial$Pane;
 
-    const/high16 v0, 0x40a00000    # 5.0f
+    const/high16 p2, 0x40a00000    # 5.0f
 
-    invoke-virtual {p1, v0}, LAnyMaterial$Pane;->clear(F)V
+    invoke-virtual {p1, p2}, LAnyMaterial$Pane;->clear(F)V
 
-    invoke-virtual {p2, v0}, LAnyMaterial$Pane;->clear(F)V
+    invoke-virtual {p3, p2}, LAnyMaterial$Pane;->clear(F)V
 
     const/4 p1, 0x2
 
@@ -336,15 +362,7 @@
     return p0
 .end method
 
-.method static synthetic access$1000(LAnyBar;)LAnyGlass;
-    .registers 1
-
-    iget-object p0, p0, LAnyBar;->glass:LAnyGlass;
-
-    return-object p0
-.end method
-
-.method static synthetic access$1100(LAnyBar;Landroid/graphics/Canvas;)V
+.method static synthetic access$1000(LAnyBar;Landroid/graphics/Canvas;)V
     .registers 2
 
     invoke-direct {p0, p1}, LAnyBar;->paint(Landroid/graphics/Canvas;)V
@@ -352,7 +370,7 @@
     return-void
 .end method
 
-.method static synthetic access$1200(LAnyBar;FF)Ljava/util/List;
+.method static synthetic access$1100(LAnyBar;FF)Ljava/util/List;
     .registers 3
 
     invoke-direct {p0, p1, p2}, LAnyBar;->over(FF)Ljava/util/List;
@@ -362,7 +380,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$1300(LAnyBar;)Ljava/util/List;
+.method static synthetic access$1200(LAnyBar;)Ljava/util/List;
     .registers 1
 
     iget-object p0, p0, LAnyBar;->row:Ljava/util/List;
@@ -370,23 +388,15 @@
     return-object p0
 .end method
 
-.method static synthetic access$1400(LAnyBar;)Z
+.method static synthetic access$1300(LAnyBar;)Z
     .registers 1
 
-    iget-boolean p0, p0, LAnyBar;->joined:Z
+    iget-boolean p0, p0, LAnyBar;->two:Z
 
     return p0
 .end method
 
-.method static synthetic access$1500(LAnyBar;)I
-    .registers 1
-
-    iget p0, p0, LAnyBar;->mains:I
-
-    return p0
-.end method
-
-.method static synthetic access$1600(LAnyBar;)LAnyBar$Shape;
+.method static synthetic access$1400(LAnyBar;)LAnyBar$Shape;
     .registers 1
 
     iget-object p0, p0, LAnyBar;->away:LAnyBar$Shape;
@@ -394,7 +404,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$1602(LAnyBar;LAnyBar$Shape;)LAnyBar$Shape;
+.method static synthetic access$1402(LAnyBar;LAnyBar$Shape;)LAnyBar$Shape;
     .registers 2
 
     iput-object p1, p0, LAnyBar;->away:LAnyBar$Shape;
@@ -402,7 +412,7 @@
     return-object p1
 .end method
 
-.method static synthetic access$1700(LAnyBar;)LAnyBar$Grip;
+.method static synthetic access$1500(LAnyBar;)LAnyBar$Grip;
     .registers 1
 
     iget-object p0, p0, LAnyBar;->taker:LAnyBar$Grip;
@@ -410,7 +420,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$1702(LAnyBar;LAnyBar$Grip;)LAnyBar$Grip;
+.method static synthetic access$1502(LAnyBar;LAnyBar$Grip;)LAnyBar$Grip;
     .registers 2
 
     iput-object p1, p0, LAnyBar;->taker:LAnyBar$Grip;
@@ -418,7 +428,7 @@
     return-object p1
 .end method
 
-.method static synthetic access$1800(LAnyBar;)LAnyBar$Shape;
+.method static synthetic access$1600(LAnyBar;)LAnyBar$Shape;
     .registers 1
 
     iget-object p0, p0, LAnyBar;->pressed:LAnyBar$Shape;
@@ -426,12 +436,28 @@
     return-object p0
 .end method
 
-.method static synthetic access$1900(LAnyBar;)F
+.method static synthetic access$1700(LAnyBar;)F
     .registers 1
 
     iget p0, p0, LAnyBar;->dp:F
 
     return p0
+.end method
+
+.method static synthetic access$1800(LAnyBar;)LAnySpring;
+    .registers 1
+
+    iget-object p0, p0, LAnyBar;->press:LAnySpring;
+
+    return-object p0
+.end method
+
+.method static synthetic access$1900(LAnyBar;)LAnySpring;
+    .registers 1
+
+    iget-object p0, p0, LAnyBar;->glow:LAnySpring;
+
+    return-object p0
 .end method
 
 .method static synthetic access$200(LAnyBar;)Z
@@ -445,28 +471,12 @@
 .method static synthetic access$2000(LAnyBar;)LAnySpring;
     .registers 1
 
-    iget-object p0, p0, LAnyBar;->press:LAnySpring;
-
-    return-object p0
-.end method
-
-.method static synthetic access$2100(LAnyBar;)LAnySpring;
-    .registers 1
-
-    iget-object p0, p0, LAnyBar;->glow:LAnySpring;
-
-    return-object p0
-.end method
-
-.method static synthetic access$2200(LAnyBar;)LAnySpring;
-    .registers 1
-
     iget-object p0, p0, LAnyBar;->dark:LAnySpring;
 
     return-object p0
 .end method
 
-.method static synthetic access$2302(LAnyBar;J)J
+.method static synthetic access$2102(LAnyBar;J)J
     .registers 3
 
     iput-wide p1, p0, LAnyBar;->tapped:J
@@ -474,7 +484,7 @@
     return-wide p1
 .end method
 
-.method static synthetic access$2400(LAnyBar;Z)V
+.method static synthetic access$2200(LAnyBar;Z)V
     .registers 2
 
     invoke-direct {p0, p1}, LAnyBar;->letGo(Z)V
@@ -482,7 +492,7 @@
     return-void
 .end method
 
-.method static synthetic access$2500(LAnyBar;)LAnySpring;
+.method static synthetic access$2300(LAnyBar;)LAnySpring;
     .registers 1
 
     iget-object p0, p0, LAnyBar;->pullX:LAnySpring;
@@ -490,7 +500,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$2600(LAnyBar;)LAnySpring;
+.method static synthetic access$2400(LAnyBar;)LAnySpring;
     .registers 1
 
     iget-object p0, p0, LAnyBar;->pullY:LAnySpring;
@@ -514,17 +524,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$500(LAnyBar;F)Z
-    .registers 2
-
-    invoke-direct {p0, p1}, LAnyBar;->step(F)Z
-
-    move-result p0
-
-    return p0
-.end method
-
-.method static synthetic access$600(LAnyBar;)LAnyBar$Shape;
+.method static synthetic access$500(LAnyBar;)LAnyBar$Shape;
     .registers 1
 
     iget-object p0, p0, LAnyBar;->main:LAnyBar$Shape;
@@ -532,7 +532,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$700(LAnyBar;)LAnyBar$Shape;
+.method static synthetic access$600(LAnyBar;)LAnyBar$Shape;
     .registers 1
 
     iget-object p0, p0, LAnyBar;->end:LAnyBar$Shape;
@@ -540,7 +540,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$800(LAnyBar;)LAnyBar$Shape;
+.method static synthetic access$700(LAnyBar;)LAnyBar$Shape;
     .registers 1
 
     iget-object p0, p0, LAnyBar;->back:LAnyBar$Shape;
@@ -548,12 +548,20 @@
     return-object p0
 .end method
 
-.method static synthetic access$902(LAnyBar;LAnyBar$Last;)LAnyBar$Last;
+.method static synthetic access$802(LAnyBar;LAnyBar$Last;)LAnyBar$Last;
     .registers 2
 
     iput-object p1, p0, LAnyBar;->going:LAnyBar$Last;
 
     return-object p1
+.end method
+
+.method static synthetic access$900(LAnyBar;)LAnyGround;
+    .registers 1
+
+    iget-object p0, p0, LAnyBar;->ground:LAnyGround;
+
+    return-object p0
 .end method
 
 .method static add(LAnyButton;)V
@@ -570,39 +578,11 @@
     invoke-interface {v0, p0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
     :cond_b
+    iget-object p0, p0, LAnyButton;->mark:LAnyButton$Mark;
+
+    invoke-static {p0}, LAnyPlace;->take(Landroid/view/View;)V
+
     invoke-static {}, LAnyBar;->stale()V
-
-    return-void
-.end method
-
-.method private static along(LAnyBar$Shape;LAnyBar$Shape;)V
-    .registers 6
-
-    iget-object v0, p0, LAnyBar$Shape;->y:LAnySpring;
-
-    iget v1, v0, LAnySpring;->x:F
-
-    iget-object v2, p1, LAnyBar$Shape;->y:LAnySpring;
-
-    iget v2, v2, LAnySpring;->to:F
-
-    iget-object v3, p0, LAnyBar$Shape;->y:LAnySpring;
-
-    iget v3, v3, LAnySpring;->to:F
-
-    sub-float/2addr v2, v3
-
-    add-float/2addr v1, v2
-
-    iput v1, v0, LAnySpring;->x:F
-
-    iget-object p0, p0, LAnyBar$Shape;->y:LAnySpring;
-
-    iget-object p1, p1, LAnyBar$Shape;->y:LAnySpring;
-
-    iget p1, p1, LAnySpring;->to:F
-
-    iput p1, p0, LAnySpring;->to:F
 
     return-void
 .end method
@@ -843,7 +823,7 @@
 .end method
 
 .method private change(Ljava/util/List;)V
-    .registers 19
+    .registers 22
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -857,7 +837,7 @@
 
     move-object/from16 v1, p1
 
-    iget-object v2, v0, LAnyBar;->main:LAnyBar$Shape;
+    iget-object v2, v0, LAnyBar;->end:LAnyBar$Shape;
 
     iget-object v2, v2, LAnyBar$Shape;->seen:LAnySpring;
 
@@ -871,588 +851,763 @@
 
     const/4 v5, 0x1
 
-    if-gez v2, :cond_1f
-
-    iget-object v2, v0, LAnyBar;->end:LAnyBar$Shape;
-
-    iget-object v2, v2, LAnyBar$Shape;->seen:LAnySpring;
-
-    iget v2, v2, LAnySpring;->x:F
-
-    cmpg-float v2, v2, v3
-
-    if-gez v2, :cond_1f
+    if-gez v2, :cond_15
 
     move v2, v5
 
-    goto :goto_20
+    goto :goto_16
 
-    :cond_1f
+    :cond_15
     move v2, v4
 
-    :goto_20
-    iget-object v6, v0, LAnyBar;->back:LAnyBar$Shape;
+    :goto_16
+    iget-boolean v6, v0, LAnyBar;->two:Z
 
-    iget-object v6, v6, LAnyBar$Shape;->seen:LAnySpring;
+    iget-object v7, v0, LAnyBar;->back:LAnyBar$Shape;
 
-    iget v6, v6, LAnySpring;->x:F
+    iget-object v7, v7, LAnyBar$Shape;->seen:LAnySpring;
 
-    cmpg-float v3, v6, v3
+    iget v7, v7, LAnySpring;->x:F
 
-    if-gez v3, :cond_2c
+    cmpg-float v3, v7, v3
+
+    if-gez v3, :cond_24
 
     move v3, v5
 
-    goto :goto_2d
+    goto :goto_25
 
-    :cond_2c
+    :cond_24
     move v3, v4
 
-    :goto_2d
-    iget-object v6, v0, LAnyBar;->row:Ljava/util/List;
+    :goto_25
+    iget-object v7, v0, LAnyBar;->row:Ljava/util/List;
 
-    invoke-interface {v6}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    move-result-object v6
-
-    :cond_33
-    :goto_33
-    invoke-interface {v6}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v7
-
-    const/high16 v8, 0x3f800000    # 1.0f
-
-    const/4 v9, 0x0
-
-    if-eqz v7, :cond_64
-
-    invoke-interface {v6}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    invoke-interface {v7}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v7
 
-    check-cast v7, LAnyButton;
-
-    invoke-interface {v1, v7}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
-
-    move-result v10
-
-    if-nez v10, :cond_33
-
-    iget-object v10, v7, LAnyButton;->seen:LAnySpring;
-
-    const/high16 v11, 0x41c80000    # 25.0f
-
-    invoke-virtual {v10, v9, v11, v8, v9}, LAnySpring;->go(FFFF)V
-
-    iget-object v8, v0, LAnyBar;->leaving:Ljava/util/List;
-
-    invoke-interface {v8, v7}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
+    :cond_2b
+    :goto_2b
+    invoke-interface {v7}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v8
 
-    if-nez v8, :cond_5c
+    const/high16 v9, 0x3f800000    # 1.0f
 
-    iget-object v8, v0, LAnyBar;->leaving:Ljava/util/List;
+    const/4 v10, 0x0
 
-    invoke-interface {v8, v7}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+    if-eqz v8, :cond_5c
 
-    :cond_5c
-    iget-object v8, v0, LAnyBar;->held:LAnyButton;
+    invoke-interface {v7}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
-    if-ne v7, v8, :cond_33
+    move-result-object v8
+
+    check-cast v8, LAnyButton;
+
+    invoke-interface {v1, v8}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
+
+    move-result v11
+
+    if-nez v11, :cond_2b
+
+    iget-object v11, v8, LAnyButton;->seen:LAnySpring;
+
+    const/high16 v12, 0x41c80000    # 25.0f
+
+    invoke-virtual {v11, v10, v12, v9, v10}, LAnySpring;->go(FFFF)V
+
+    iget-object v9, v0, LAnyBar;->leaving:Ljava/util/List;
+
+    invoke-interface {v9, v8}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
+
+    move-result v9
+
+    if-nez v9, :cond_54
+
+    iget-object v9, v0, LAnyBar;->leaving:Ljava/util/List;
+
+    invoke-interface {v9, v8}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    :cond_54
+    iget-object v9, v0, LAnyBar;->held:LAnyButton;
+
+    if-ne v8, v9, :cond_2b
 
     invoke-direct {v0, v4}, LAnyBar;->letGo(Z)V
 
-    goto :goto_33
+    goto :goto_2b
 
-    :cond_64
+    :cond_5c
     invoke-interface/range {p1 .. p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    move-result-object v6
-
-    :goto_68
-    invoke-interface {v6}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v7
-
-    if-eqz v7, :cond_95
-
-    invoke-interface {v6}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v7
 
-    check-cast v7, LAnyButton;
+    :goto_60
+    invoke-interface {v7}, Ljava/util/Iterator;->hasNext()Z
 
-    iget-object v10, v0, LAnyBar;->leaving:Ljava/util/List;
+    move-result v8
 
-    invoke-interface {v10, v7}, Ljava/util/List;->remove(Ljava/lang/Object;)Z
+    if-eqz v8, :cond_8d
 
-    iget-object v10, v0, LAnyBar;->row:Ljava/util/List;
+    invoke-interface {v7}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
-    invoke-interface {v10, v7}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
+    move-result-object v8
 
-    move-result v10
+    check-cast v8, LAnyButton;
 
-    if-nez v10, :cond_86
+    iget-object v11, v0, LAnyBar;->leaving:Ljava/util/List;
 
-    iget-object v10, v7, LAnyButton;->seen:LAnySpring;
+    invoke-interface {v11, v8}, Ljava/util/List;->remove(Ljava/lang/Object;)Z
 
-    invoke-virtual {v10, v9}, LAnySpring;->snap(F)V
+    iget-object v11, v0, LAnyBar;->row:Ljava/util/List;
 
-    :cond_86
-    iget-object v7, v7, LAnyButton;->seen:LAnySpring;
+    invoke-interface {v11, v8}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
 
-    if-eqz v2, :cond_8c
+    move-result v11
 
-    move v10, v9
+    if-nez v11, :cond_7e
 
-    goto :goto_8f
+    iget-object v11, v8, LAnyButton;->seen:LAnySpring;
 
-    :cond_8c
-    const v10, 0x3d23d70a    # 0.04f
+    invoke-virtual {v11, v10}, LAnySpring;->snap(F)V
 
-    :goto_8f
-    const/high16 v11, 0x41d80000    # 27.0f
+    :cond_7e
+    iget-object v8, v8, LAnyButton;->seen:LAnySpring;
 
-    invoke-virtual {v7, v8, v11, v8, v10}, LAnySpring;->go(FFFF)V
+    if-eqz v2, :cond_84
 
-    goto :goto_68
+    move v11, v10
 
-    :cond_95
+    goto :goto_87
+
+    :cond_84
+    const v11, 0x3d23d70a    # 0.04f
+
+    :goto_87
+    const/high16 v12, 0x41d80000    # 27.0f
+
+    invoke-virtual {v8, v9, v12, v9, v11}, LAnySpring;->go(FFFF)V
+
+    goto :goto_60
+
+    :cond_8d
     iput-object v1, v0, LAnyBar;->row:Ljava/util/List;
 
-    new-instance v6, Ljava/util/ArrayList;
+    new-instance v7, Ljava/util/ArrayList;
 
-    invoke-direct {v6}, Ljava/util/ArrayList;-><init>()V
+    invoke-direct {v7}, Ljava/util/ArrayList;-><init>()V
 
     invoke-interface/range {p1 .. p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v1
 
-    const/4 v7, 0x0
+    const/4 v8, 0x0
 
-    :goto_a1
+    :goto_99
     invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v10
-
-    if-eqz v10, :cond_bb
-
-    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v10
-
-    check-cast v10, LAnyButton;
-
-    invoke-direct {v0, v10}, LAnyBar;->leading(LAnyButton;)Z
 
     move-result v11
 
-    if-eqz v11, :cond_b7
+    if-eqz v11, :cond_b3
 
-    if-nez v7, :cond_b7
+    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
-    move-object v7, v10
+    move-result-object v11
 
-    goto :goto_a1
+    check-cast v11, LAnyButton;
 
-    :cond_b7
-    invoke-interface {v6, v10}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+    invoke-direct {v0, v11}, LAnyBar;->leading(LAnyButton;)Z
 
-    goto :goto_a1
+    move-result v12
 
-    :cond_bb
-    invoke-interface {v6}, Ljava/util/List;->size()I
+    if-eqz v12, :cond_af
+
+    if-nez v8, :cond_af
+
+    move-object v8, v11
+
+    goto :goto_99
+
+    :cond_af
+    invoke-interface {v7, v11}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    goto :goto_99
+
+    :cond_b3
+    invoke-interface {v7}, Ljava/util/List;->size()I
 
     move-result v1
 
     invoke-virtual/range {p0 .. p0}, LAnyBar;->getWidth()I
 
-    move-result v10
+    move-result v11
 
-    int-to-float v10, v10
+    int-to-float v11, v11
 
-    iget v11, v0, LAnyBar;->dp:F
+    iget v12, v0, LAnyBar;->dp:F
 
-    const/high16 v12, 0x41800000    # 16.0f
+    const/high16 v13, 0x41800000    # 16.0f
 
-    mul-float/2addr v12, v11
+    mul-float/2addr v13, v12
 
-    sub-float/2addr v10, v12
+    sub-float/2addr v11, v13
 
-    const/high16 v12, 0x42300000    # 44.0f
+    const/high16 v13, 0x42300000    # 44.0f
 
-    mul-float/2addr v11, v12
+    mul-float/2addr v12, v13
 
-    if-lez v1, :cond_14f
+    const/high16 v13, 0x41d00000    # 26.0f
 
-    if-le v1, v5, :cond_d5
+    if-lez v1, :cond_1d4
 
-    if-nez v7, :cond_d5
+    if-le v1, v5, :cond_cf
 
-    move v12, v5
+    if-eqz v8, :cond_cf
 
-    goto :goto_d6
+    move v15, v5
 
-    :cond_d5
-    move v12, v4
+    goto :goto_d0
 
-    :goto_d6
-    iput-boolean v12, v0, LAnyBar;->joined:Z
+    :cond_cf
+    move v15, v4
 
-    if-eqz v12, :cond_dc
+    :goto_d0
+    iput-boolean v15, v0, LAnyBar;->two:Z
 
-    move v12, v1
+    add-int/lit8 v15, v1, -0x1
 
-    goto :goto_de
+    invoke-interface {v7, v15}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
-    :cond_dc
-    add-int/lit8 v12, v1, -0x1
+    move-result-object v16
 
-    :goto_de
-    iput v12, v0, LAnyBar;->mains:I
+    move-object/from16 v4, v16
 
-    add-int/lit8 v12, v1, -0x1
+    check-cast v4, LAnyButton;
 
-    invoke-interface {v6, v12}, Ljava/util/List;->get(I)Ljava/lang/Object;
-
-    move-result-object v13
-
-    check-cast v13, LAnyButton;
-
-    iget v13, v13, LAnyButton;->y:F
+    iget v4, v4, LAnyButton;->y:F
 
     iget-object v14, v0, LAnyBar;->end:LAnyBar$Shape;
 
-    const/high16 v15, 0x40000000    # 2.0f
+    iget-object v14, v14, LAnyBar$Shape;->x:LAnySpring;
 
-    div-float v16, v11, v15
+    iget v14, v14, LAnySpring;->x:F
 
-    sub-float v8, v10, v16
+    iget-boolean v9, v0, LAnyBar;->two:Z
 
-    invoke-virtual {v14, v8, v13, v11, v2}, LAnyBar$Shape;->go(FFFZ)V
+    const/high16 v17, 0x42380000    # 46.0f
 
-    iget-boolean v8, v0, LAnyBar;->joined:Z
+    if-nez v9, :cond_f6
 
-    if-nez v8, :cond_103
+    if-ne v1, v5, :cond_ed
 
-    if-ne v1, v5, :cond_fc
+    goto :goto_f6
 
-    goto :goto_103
+    :cond_ed
+    int-to-float v9, v15
 
-    :cond_fc
-    sub-float/2addr v10, v11
+    mul-float v9, v9, v17
 
-    const/high16 v8, 0x41400000    # 12.0f
+    add-float v9, v9, v17
 
-    iget v14, v0, LAnyBar;->dp:F
+    iget v5, v0, LAnyBar;->dp:F
 
-    mul-float/2addr v14, v8
+    mul-float/2addr v9, v5
 
-    sub-float/2addr v10, v14
+    goto :goto_f7
 
-    :cond_103
-    :goto_103
-    iget v8, v0, LAnyBar;->mains:I
+    :cond_f6
+    :goto_f6
+    move v9, v12
 
-    invoke-static {v5, v8}, Ljava/lang/Math;->max(II)I
+    :goto_f7
+    iget-object v5, v0, LAnyBar;->end:LAnyBar$Shape;
 
-    move-result v8
+    const/high16 v18, 0x40000000    # 2.0f
 
-    const/high16 v14, 0x42380000    # 46.0f
+    div-float v19, v9, v18
 
-    if-ne v8, v5, :cond_10f
+    sub-float v10, v11, v19
 
-    move v4, v11
+    invoke-virtual {v5, v10, v4, v9, v2}, LAnyBar$Shape;->go(FFFZ)V
 
-    goto :goto_117
+    iget-boolean v5, v0, LAnyBar;->two:Z
 
-    :cond_10f
-    add-int/lit8 v4, v8, -0x1
+    if-eqz v5, :cond_15d
 
-    int-to-float v4, v4
+    sub-float/2addr v11, v12
 
-    mul-float/2addr v4, v14
+    iget v5, v0, LAnyBar;->dp:F
 
-    add-float/2addr v4, v14
+    const/high16 v9, 0x41400000    # 12.0f
 
-    iget v9, v0, LAnyBar;->dp:F
+    mul-float/2addr v9, v5
 
-    mul-float/2addr v4, v9
+    sub-float/2addr v11, v9
 
-    :goto_117
-    iget-object v9, v0, LAnyBar;->main:LAnyBar$Shape;
+    const/4 v9, 0x2
 
-    div-float v15, v4, v15
+    if-ne v1, v9, :cond_112
 
-    sub-float/2addr v10, v15
+    move v9, v12
 
-    invoke-virtual {v9, v10, v13, v4, v2}, LAnyBar$Shape;->go(FFFZ)V
+    goto :goto_11a
 
-    const/4 v4, 0x0
+    :cond_112
+    add-int/lit8 v9, v1, -0x2
 
-    :goto_120
-    if-ge v4, v1, :cond_14f
+    int-to-float v9, v9
 
-    invoke-interface {v6, v4}, Ljava/util/List;->get(I)Ljava/lang/Object;
+    mul-float v9, v9, v17
+
+    add-float v9, v9, v17
+
+    mul-float/2addr v9, v5
+
+    :goto_11a
+    if-nez v6, :cond_143
+
+    if-nez v2, :cond_143
+
+    iget-object v5, v0, LAnyBar;->main:LAnyBar$Shape;
+
+    iget-object v5, v5, LAnyBar$Shape;->x:LAnySpring;
+
+    invoke-virtual {v5, v14}, LAnySpring;->snap(F)V
+
+    iget-object v5, v0, LAnyBar;->main:LAnyBar$Shape;
+
+    iget-object v5, v5, LAnyBar$Shape;->y:LAnySpring;
+
+    iget-object v10, v0, LAnyBar;->end:LAnyBar$Shape;
+
+    iget-object v10, v10, LAnyBar$Shape;->y:LAnySpring;
+
+    iget v10, v10, LAnySpring;->x:F
+
+    invoke-virtual {v5, v10}, LAnySpring;->snap(F)V
+
+    iget-object v5, v0, LAnyBar;->main:LAnyBar$Shape;
+
+    iget-object v5, v5, LAnyBar$Shape;->w:LAnySpring;
+
+    invoke-virtual {v5, v9}, LAnySpring;->snap(F)V
+
+    iget-object v5, v0, LAnyBar;->main:LAnyBar$Shape;
+
+    iget-object v5, v5, LAnyBar$Shape;->size:LAnySpring;
+
+    const v10, 0x3ee66666    # 0.45f
+
+    invoke-virtual {v5, v10}, LAnySpring;->snap(F)V
+
+    :cond_143
+    iget-object v5, v0, LAnyBar;->main:LAnyBar$Shape;
+
+    div-float v10, v9, v18
+
+    sub-float/2addr v11, v10
+
+    invoke-virtual {v5, v11, v4, v9, v2}, LAnyBar$Shape;->go(FFFZ)V
+
+    if-nez v6, :cond_15b
+
+    if-nez v2, :cond_15b
+
+    iget-object v4, v0, LAnyBar;->main:LAnyBar$Shape;
+
+    iget-object v4, v4, LAnyBar$Shape;->x:LAnySpring;
+
+    const v5, 0x3f19999a    # 0.6f
+
+    const/4 v9, 0x0
+
+    invoke-virtual {v4, v11, v13, v5, v9}, LAnySpring;->go(FFFF)V
+
+    goto :goto_189
+
+    :cond_15b
+    const/4 v9, 0x0
+
+    goto :goto_189
+
+    :cond_15d
+    const/4 v9, 0x0
+
+    if-eqz v2, :cond_168
+
+    iget-object v4, v0, LAnyBar;->main:LAnyBar$Shape;
+
+    iget-object v4, v4, LAnyBar$Shape;->size:LAnySpring;
+
+    invoke-virtual {v4, v9}, LAnySpring;->snap(F)V
+
+    goto :goto_189
+
+    :cond_168
+    iget-object v5, v0, LAnyBar;->main:LAnyBar$Shape;
+
+    iget-object v5, v5, LAnyBar$Shape;->x:LAnySpring;
+
+    iget-object v10, v0, LAnyBar;->end:LAnyBar$Shape;
+
+    iget-object v10, v10, LAnyBar$Shape;->x:LAnySpring;
+
+    iget v10, v10, LAnySpring;->to:F
+
+    const/high16 v11, 0x41880000    # 17.0f
+
+    const/high16 v14, 0x3f800000    # 1.0f
+
+    invoke-virtual {v5, v10, v11, v14, v9}, LAnySpring;->go(FFFF)V
+
+    iget-object v5, v0, LAnyBar;->main:LAnyBar$Shape;
+
+    iget-object v5, v5, LAnyBar$Shape;->y:LAnySpring;
+
+    const/high16 v10, 0x41b80000    # 23.0f
+
+    invoke-virtual {v5, v4, v10, v14, v9}, LAnySpring;->go(FFFF)V
+
+    iget-object v4, v0, LAnyBar;->main:LAnyBar$Shape;
+
+    iget-object v4, v4, LAnyBar$Shape;->size:LAnySpring;
+
+    invoke-virtual {v4, v9, v11, v14, v9}, LAnySpring;->go(FFFF)V
+
+    :goto_189
+    iget-boolean v4, v0, LAnyBar;->two:Z
+
+    if-eqz v4, :cond_18f
+
+    move v4, v15
+
+    goto :goto_190
+
+    :cond_18f
+    move v4, v1
+
+    :goto_190
+    const/4 v5, 0x0
+
+    :goto_191
+    if-ge v5, v1, :cond_1d4
+
+    invoke-interface {v7, v5}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object v9
 
     check-cast v9, LAnyButton;
 
-    iget-boolean v10, v0, LAnyBar;->joined:Z
+    iget-boolean v10, v0, LAnyBar;->two:Z
 
-    if-nez v10, :cond_130
+    if-eqz v10, :cond_1a1
 
-    if-ne v4, v12, :cond_130
+    if-ne v5, v15, :cond_1a1
 
-    move v10, v5
+    const/4 v11, 0x1
 
-    goto :goto_131
+    goto :goto_1a2
 
-    :cond_130
-    const/4 v10, 0x0
+    :cond_1a1
+    const/4 v11, 0x0
 
-    :goto_131
-    if-eqz v10, :cond_136
+    :goto_1a2
+    if-eqz v10, :cond_1a9
 
-    iget-object v13, v0, LAnyBar;->end:LAnyBar$Shape;
+    if-nez v11, :cond_1a9
 
-    goto :goto_138
+    iget-object v10, v0, LAnyBar;->main:LAnyBar$Shape;
 
-    :cond_136
-    iget-object v13, v0, LAnyBar;->main:LAnyBar$Shape;
+    goto :goto_1ab
 
-    :goto_138
-    iput-object v13, v9, LAnyButton;->on:LAnyBar$Shape;
+    :cond_1a9
+    iget-object v10, v0, LAnyBar;->end:LAnyBar$Shape;
 
-    if-nez v10, :cond_149
+    :goto_1ab
+    iput-object v10, v9, LAnyButton;->on:LAnyBar$Shape;
 
-    if-ne v8, v5, :cond_13f
+    if-nez v11, :cond_1ba
 
-    goto :goto_149
+    const/4 v10, 0x1
 
-    :cond_13f
-    int-to-float v10, v4
+    if-ne v4, v10, :cond_1b3
 
-    mul-float/2addr v10, v14
+    goto :goto_1ba
 
-    const/high16 v13, 0x41b80000    # 23.0f
+    :cond_1b3
+    int-to-float v10, v5
 
-    add-float/2addr v10, v13
+    int-to-float v11, v4
 
-    iget v13, v0, LAnyBar;->dp:F
+    const/high16 v14, 0x3f800000    # 1.0f
 
-    mul-float/2addr v10, v13
+    sub-float/2addr v11, v14
 
-    sub-float/2addr v10, v15
+    div-float/2addr v10, v11
 
-    goto :goto_14a
+    goto :goto_1bc
 
-    :cond_149
-    :goto_149
-    const/4 v10, 0x0
+    :cond_1ba
+    :goto_1ba
+    const/high16 v10, 0x3f000000    # 0.5f
 
-    :goto_14a
+    :goto_1bc
+    iput v10, v9, LAnyButton;->seat:F
+
+    iget v10, v9, LAnyButton;->seat:F
+
+    const/high16 v11, 0x3f000000    # 0.5f
+
+    sub-float/2addr v10, v11
+
+    iget-object v11, v9, LAnyButton;->on:LAnyBar$Shape;
+
+    iget-object v11, v11, LAnyBar$Shape;->w:LAnySpring;
+
+    iget v11, v11, LAnySpring;->to:F
+
+    iget v14, v0, LAnyBar;->dp:F
+
+    mul-float v14, v14, v17
+
+    sub-float/2addr v11, v14
+
+    mul-float/2addr v10, v11
+
     iput v10, v9, LAnyButton;->off:F
 
-    add-int/lit8 v4, v4, 0x1
+    add-int/lit8 v5, v5, 0x1
 
-    goto :goto_120
+    goto :goto_191
 
-    :cond_14f
-    if-eqz v7, :cond_164
+    :cond_1d4
+    if-eqz v8, :cond_1ed
 
     iget-object v4, v0, LAnyBar;->back:LAnyBar$Shape;
 
-    const/high16 v8, 0x42180000    # 38.0f
+    const/high16 v5, 0x42180000    # 38.0f
 
     iget v9, v0, LAnyBar;->dp:F
 
-    mul-float/2addr v9, v8
+    mul-float/2addr v9, v5
 
-    iget v8, v7, LAnyButton;->y:F
+    iget v5, v8, LAnyButton;->y:F
 
-    invoke-virtual {v4, v9, v8, v11, v3}, LAnyBar$Shape;->go(FFFZ)V
+    invoke-virtual {v4, v9, v5, v12, v3}, LAnyBar$Shape;->go(FFFZ)V
 
     iget-object v3, v0, LAnyBar;->back:LAnyBar$Shape;
 
-    iput-object v3, v7, LAnyButton;->on:LAnyBar$Shape;
+    iput-object v3, v8, LAnyButton;->on:LAnyBar$Shape;
+
+    const/high16 v3, 0x3f000000    # 0.5f
+
+    iput v3, v8, LAnyButton;->seat:F
 
     const/4 v3, 0x0
 
-    iput v3, v7, LAnyButton;->off:F
+    iput v3, v8, LAnyButton;->off:F
 
-    :cond_164
-    if-ne v1, v5, :cond_174
+    :cond_1ed
+    if-lez v1, :cond_207
 
-    const/4 v3, 0x0
+    iget-boolean v3, v0, LAnyBar;->two:Z
 
-    invoke-interface {v6, v3}, Ljava/util/List;->get(I)Ljava/lang/Object;
+    if-nez v3, :cond_1f7
+
+    const/4 v3, 0x1
+
+    if-ne v1, v3, :cond_207
+
+    goto :goto_1f8
+
+    :cond_1f7
+    const/4 v3, 0x1
+
+    :goto_1f8
+    add-int/lit8 v4, v1, -0x1
+
+    invoke-interface {v7, v4}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object v4
 
     check-cast v4, LAnyButton;
 
-    iget v3, v4, LAnyButton;->kind:I
+    iget v4, v4, LAnyButton;->kind:I
 
-    const/4 v4, 0x4
+    const/4 v5, 0x4
 
-    if-ne v3, v4, :cond_174
+    if-ne v4, v5, :cond_207
 
-    move v3, v5
+    move v4, v3
 
-    goto :goto_175
+    goto :goto_208
 
-    :cond_174
-    const/4 v3, 0x0
+    :cond_207
+    const/4 v4, 0x0
 
-    :goto_175
-    const/4 v4, 0x2
+    :goto_208
+    const/high16 v3, 0x41c00000    # 24.0f
 
-    new-array v6, v4, [LAnyBar$Shape;
+    if-eqz v2, :cond_21a
 
-    iget-object v8, v0, LAnyBar;->main:LAnyBar$Shape;
+    iget-object v5, v0, LAnyBar;->end:LAnyBar$Shape;
+
+    iget-object v5, v5, LAnyBar$Shape;->dye:LAnySpring;
+
+    if-eqz v4, :cond_215
+
+    const/high16 v4, 0x3f800000    # 1.0f
+
+    goto :goto_216
+
+    :cond_215
+    const/4 v4, 0x0
+
+    :goto_216
+    invoke-virtual {v5, v4}, LAnySpring;->snap(F)V
+
+    goto :goto_22d
+
+    :cond_21a
+    if-lez v1, :cond_22d
+
+    iget-object v5, v0, LAnyBar;->end:LAnyBar$Shape;
+
+    iget-object v5, v5, LAnyBar$Shape;->dye:LAnySpring;
+
+    if-eqz v4, :cond_225
+
+    const/high16 v4, 0x3f800000    # 1.0f
+
+    goto :goto_226
+
+    :cond_225
+    const/4 v4, 0x0
+
+    :goto_226
+    const/high16 v7, 0x3f800000    # 1.0f
 
     const/4 v9, 0x0
 
-    aput-object v8, v6, v9
+    invoke-virtual {v5, v4, v3, v7, v9}, LAnySpring;->go(FFFF)V
 
-    iget-object v8, v0, LAnyBar;->end:LAnyBar$Shape;
+    goto :goto_230
 
-    aput-object v8, v6, v5
+    :cond_22d
+    :goto_22d
+    const/high16 v7, 0x3f800000    # 1.0f
 
-    :goto_181
-    const/high16 v5, 0x41c00000    # 24.0f
+    const/4 v9, 0x0
 
-    if-ge v9, v4, :cond_1ac
+    :goto_230
+    iget-object v4, v0, LAnyBar;->end:LAnyBar$Shape;
 
-    aget-object v8, v6, v9
+    iget-object v4, v4, LAnyBar$Shape;->seen:LAnySpring;
 
-    if-eqz v2, :cond_195
+    if-lez v1, :cond_238
 
-    iget-object v5, v8, LAnyBar$Shape;->dye:LAnySpring;
+    move v5, v7
 
-    if-eqz v3, :cond_190
+    goto :goto_239
 
-    const/high16 v8, 0x3f800000    # 1.0f
+    :cond_238
+    move v5, v9
 
-    goto :goto_191
+    :goto_239
+    invoke-virtual {v4, v5, v3, v7, v9}, LAnySpring;->go(FFFF)V
 
-    :cond_190
-    const/4 v8, 0x0
+    iget-object v4, v0, LAnyBar;->main:LAnyBar$Shape;
 
-    :goto_191
-    invoke-virtual {v5, v8}, LAnySpring;->snap(F)V
+    iget-object v4, v4, LAnyBar$Shape;->seen:LAnySpring;
 
-    goto :goto_1a6
+    if-lez v1, :cond_244
 
-    :cond_195
-    if-lez v1, :cond_1a6
+    move v5, v7
 
-    iget-object v8, v8, LAnyBar$Shape;->dye:LAnySpring;
+    goto :goto_245
 
-    if-eqz v3, :cond_19e
+    :cond_244
+    move v5, v9
 
-    const/high16 v10, 0x3f800000    # 1.0f
+    :goto_245
+    invoke-virtual {v4, v5, v3, v7, v9}, LAnySpring;->go(FFFF)V
 
-    goto :goto_19f
+    iget-object v4, v0, LAnyBar;->back:LAnyBar$Shape;
 
-    :cond_19e
-    const/4 v10, 0x0
+    iget-object v4, v4, LAnyBar$Shape;->seen:LAnySpring;
 
-    :goto_19f
-    const/high16 v11, 0x3f800000    # 1.0f
+    if-eqz v8, :cond_250
 
-    const/4 v12, 0x0
+    move v5, v7
 
-    invoke-virtual {v8, v10, v5, v11, v12}, LAnySpring;->go(FFFF)V
+    goto :goto_251
 
-    goto :goto_1a9
+    :cond_250
+    move v5, v9
 
-    :cond_1a6
-    :goto_1a6
-    const/high16 v11, 0x3f800000    # 1.0f
+    :goto_251
+    invoke-virtual {v4, v5, v3, v7, v9}, LAnySpring;->go(FFFF)V
 
-    const/4 v12, 0x0
+    if-nez v2, :cond_276
 
-    :goto_1a9
-    add-int/lit8 v9, v9, 0x1
+    if-lez v1, :cond_276
 
-    goto :goto_181
+    iget-boolean v3, v0, LAnyBar;->two:Z
 
-    :cond_1ac
-    const/high16 v11, 0x3f800000    # 1.0f
+    if-eq v3, v6, :cond_276
 
-    const/4 v12, 0x0
+    iget-object v1, v0, LAnyBar;->bulge:LAnySpring;
 
-    iget-object v3, v0, LAnyBar;->end:LAnyBar$Shape;
+    if-eqz v3, :cond_262
 
-    iget-object v3, v3, LAnyBar$Shape;->seen:LAnySpring;
+    const/high16 v13, 0x42340000    # 45.0f
 
-    if-lez v1, :cond_1b7
+    :cond_262
+    const v2, 0x3f59999a    # 0.85f
 
-    move v4, v11
+    invoke-virtual {v1, v7, v13, v2, v9}, LAnySpring;->go(FFFF)V
 
-    goto :goto_1b8
+    iget-boolean v1, v0, LAnyBar;->two:Z
 
-    :cond_1b7
-    move v4, v12
+    if-eqz v1, :cond_270
 
-    :goto_1b8
-    invoke-virtual {v3, v4, v5, v11, v12}, LAnySpring;->go(FFFF)V
+    const v1, 0x3dae147b    # 0.085f
 
-    iget-object v3, v0, LAnyBar;->main:LAnyBar$Shape;
+    goto :goto_273
 
-    iget-object v3, v3, LAnyBar$Shape;->seen:LAnySpring;
+    :cond_270
+    const v1, 0x3e2e147b    # 0.17f
 
-    if-lez v1, :cond_1c3
+    :goto_273
+    iput v1, v0, LAnyBar;->bulging:F
 
-    move v4, v11
+    goto :goto_289
 
-    goto :goto_1c4
+    :cond_276
+    if-nez v2, :cond_289
 
-    :cond_1c3
-    move v4, v12
-
-    :goto_1c4
-    invoke-virtual {v3, v4, v5, v11, v12}, LAnySpring;->go(FFFF)V
-
-    iget-object v3, v0, LAnyBar;->back:LAnyBar$Shape;
-
-    iget-object v3, v3, LAnyBar$Shape;->seen:LAnySpring;
-
-    if-eqz v7, :cond_1cf
-
-    move v4, v11
-
-    goto :goto_1d0
-
-    :cond_1cf
-    move v4, v12
-
-    :goto_1d0
-    invoke-virtual {v3, v4, v5, v11, v12}, LAnySpring;->go(FFFF)V
-
-    if-nez v2, :cond_1e3
-
-    if-lez v1, :cond_1e3
+    if-lez v1, :cond_289
 
     iget-object v1, v0, LAnyBar;->flow:LAnySpring;
 
-    invoke-virtual {v1, v11}, LAnySpring;->snap(F)V
+    const/high16 v2, 0x3f800000    # 1.0f
+
+    invoke-virtual {v1, v2}, LAnySpring;->snap(F)V
 
     iget-object v1, v0, LAnyBar;->flow:LAnySpring;
 
-    const/high16 v2, 0x41980000    # 19.0f
+    const/high16 v3, 0x41980000    # 19.0f
 
-    invoke-virtual {v1, v12, v2, v11, v12}, LAnySpring;->go(FFFF)V
+    const/4 v4, 0x0
 
-    :cond_1e3
-    iget-object v1, v0, LAnyBar;->glass:LAnyGlass;
+    invoke-virtual {v1, v4, v3, v2, v4}, LAnySpring;->go(FFFF)V
 
-    invoke-virtual {v1}, LAnyGlass;->kick()V
+    :cond_289
+    :goto_289
+    iget-object v1, v0, LAnyBar;->ground:LAnyGround;
+
+    invoke-interface {v1}, LAnyGround;->kick()V
 
     invoke-virtual/range {p0 .. p0}, LAnyBar;->invalidate()V
 
@@ -1466,29 +1621,29 @@
 
     const/4 v1, 0x0
 
-    if-eqz v0, :cond_96
+    if-eqz v0, :cond_84
 
     invoke-virtual {v0}, Landroid/view/View;->isAttachedToWindow()Z
 
     move-result v2
 
-    if-eqz v2, :cond_96
+    if-eqz v2, :cond_84
 
     invoke-virtual {v0}, Landroid/view/View;->getWidth()I
 
     move-result v2
 
-    if-eqz v2, :cond_96
+    if-eqz v2, :cond_84
 
     invoke-virtual {v0}, Landroid/view/View;->isShown()Z
 
     move-result v2
 
-    if-nez v2, :cond_19
+    if-nez v2, :cond_18
 
-    goto/16 :goto_96
+    goto :goto_84
 
-    :cond_19
+    :cond_18
     invoke-virtual {v0}, Landroid/view/View;->getWidth()I
 
     move-result v2
@@ -1507,12 +1662,16 @@
 
     div-float/2addr v4, v3
 
-    :goto_27
-    iget-object v3, p0, LAnyBar;->glass:LAnyGlass;
+    :goto_26
+    invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
 
-    iget-object v3, v3, LAnyGlass;->page:Leightbitlab/com/blurview/BlurTarget;
+    move-result-object v3
 
-    if-eq v0, v3, :cond_51
+    invoke-virtual {p0}, LAnyBar;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v5
+
+    if-eq v3, v5, :cond_54
 
     invoke-virtual {v0}, Landroid/view/View;->getLeft()I
 
@@ -1536,11 +1695,11 @@
 
     instance-of v3, v0, Landroid/view/View;
 
-    if-nez v3, :cond_42
+    if-nez v3, :cond_45
 
     return v1
 
-    :cond_42
+    :cond_45
     check-cast v0, Landroid/view/View;
 
     invoke-virtual {v0}, Landroid/view/View;->getScrollX()I
@@ -1559,9 +1718,9 @@
 
     sub-float/2addr v4, v3
 
-    goto :goto_27
+    goto :goto_26
 
-    :cond_51
+    :cond_54
     invoke-virtual {v0}, Landroid/view/View;->getLeft()I
 
     move-result v3
@@ -1582,55 +1741,27 @@
 
     iput v4, p1, LAnyButton;->y:F
 
-    invoke-virtual {p0}, LAnyBar;->getRootWindowInsets()Landroid/view/WindowInsets;
+    iget-object v0, p0, LAnyBar;->ground:LAnyGround;
 
-    move-result-object v0
+    invoke-interface {v0}, LAnyGround;->top()F
 
-    if-nez v0, :cond_6a
+    move-result v0
 
-    sget-object v0, Landroid/graphics/Insets;->NONE:Landroid/graphics/Insets;
-
-    goto :goto_77
-
-    :cond_6a
-    invoke-static {}, Landroid/view/WindowInsets$Type;->statusBars()I
-
-    move-result v2
-
-    invoke-static {}, Landroid/view/WindowInsets$Type;->displayCutout()I
-
-    move-result v3
-
-    or-int/2addr v2, v3
-
-    invoke-virtual {v0, v2}, Landroid/view/WindowInsets;->getInsets(I)Landroid/graphics/Insets;
-
-    move-result-object v0
-
-    :goto_77
     iget v2, p1, LAnyButton;->y:F
 
-    iget v3, v0, Landroid/graphics/Insets;->top:I
+    const/high16 v3, 0x41c00000    # 24.0f
 
-    int-to-float v3, v3
+    iget v4, p0, LAnyBar;->dp:F
 
-    const/high16 v4, 0x41c00000    # 24.0f
+    mul-float/2addr v4, v3
 
-    iget v5, p0, LAnyBar;->dp:F
-
-    mul-float/2addr v5, v4
-
-    sub-float/2addr v3, v5
+    sub-float v3, v0, v4
 
     cmpl-float v2, v2, v3
 
-    if-lez v2, :cond_96
+    if-lez v2, :cond_84
 
     iget p1, p1, LAnyButton;->y:F
-
-    iget v0, v0, Landroid/graphics/Insets;->top:I
-
-    int-to-float v0, v0
 
     const/high16 v2, 0x42900000    # 72.0f
 
@@ -1642,12 +1773,12 @@
 
     cmpg-float p1, p1, v0
 
-    if-gez p1, :cond_96
+    if-gez p1, :cond_84
 
     const/4 v1, 0x1
 
-    :cond_96
-    :goto_96
+    :cond_84
+    :goto_84
     return v1
 .end method
 
@@ -1688,7 +1819,7 @@
     aput-object v5, v2, v3
 
     :goto_1c
-    if-ge v4, v1, :cond_3f
+    if-ge v4, v1, :cond_47
 
     aget-object v3, v2, v4
 
@@ -1700,15 +1831,23 @@
 
     cmpg-float v5, v5, v6
 
-    if-ltz v5, :cond_3c
+    if-ltz v5, :cond_44
+
+    iget-object v5, v3, LAnyBar$Shape;->size:LAnySpring;
+
+    iget v5, v5, LAnySpring;->x:F
+
+    cmpg-float v5, v5, v6
+
+    if-ltz v5, :cond_44
 
     iget-object v5, p0, LAnyBar;->away:LAnyBar$Shape;
 
-    if-ne v3, v5, :cond_2f
+    if-ne v3, v5, :cond_37
 
-    goto :goto_3c
+    goto :goto_44
 
-    :cond_2f
+    :cond_37
     invoke-direct {p0, v3, v0}, LAnyBar;->rect(LAnyBar$Shape;Landroid/graphics/RectF;)V
 
     invoke-virtual {v0}, Landroid/graphics/RectF;->height()F
@@ -1721,13 +1860,13 @@
 
     invoke-static {p1, v0, v3, p2}, LAnyGlass;->outline(Landroid/graphics/Path;Landroid/graphics/RectF;FF)V
 
-    :cond_3c
-    :goto_3c
+    :cond_44
+    :goto_44
     add-int/lit8 v4, v4, 0x1
 
     goto :goto_1c
 
-    :cond_3f
+    :cond_47
     return-void
 .end method
 
@@ -1804,31 +1943,47 @@
     goto :goto_6
 
     :cond_3c
-    iget-boolean v0, p0, LAnyBar;->joined:Z
+    iget-boolean v0, p0, LAnyBar;->two:Z
 
-    if-eqz v0, :cond_48
-
-    iget-object v0, p0, LAnyBar;->end:LAnyBar$Shape;
-
-    iget-object v1, p0, LAnyBar;->main:LAnyBar$Shape;
-
-    invoke-static {v0, v1}, LAnyBar;->along(LAnyBar$Shape;LAnyBar$Shape;)V
-
-    goto :goto_53
-
-    :cond_48
-    iget v0, p0, LAnyBar;->mains:I
-
-    if-nez v0, :cond_53
+    if-nez v0, :cond_62
 
     iget-object v0, p0, LAnyBar;->main:LAnyBar$Shape;
 
+    iget-object v0, v0, LAnyBar$Shape;->y:LAnySpring;
+
+    iget v1, v0, LAnySpring;->x:F
+
+    iget-object v2, p0, LAnyBar;->end:LAnyBar$Shape;
+
+    iget-object v2, v2, LAnyBar$Shape;->y:LAnySpring;
+
+    iget v2, v2, LAnySpring;->to:F
+
+    iget-object v3, p0, LAnyBar;->main:LAnyBar$Shape;
+
+    iget-object v3, v3, LAnyBar$Shape;->y:LAnySpring;
+
+    iget v3, v3, LAnySpring;->to:F
+
+    sub-float/2addr v2, v3
+
+    add-float/2addr v1, v2
+
+    iput v1, v0, LAnySpring;->x:F
+
+    iget-object v0, p0, LAnyBar;->main:LAnyBar$Shape;
+
+    iget-object v0, v0, LAnyBar$Shape;->y:LAnySpring;
+
     iget-object v1, p0, LAnyBar;->end:LAnyBar$Shape;
 
-    invoke-static {v0, v1}, LAnyBar;->along(LAnyBar$Shape;LAnyBar$Shape;)V
+    iget-object v1, v1, LAnyBar$Shape;->y:LAnySpring;
 
-    :cond_53
-    :goto_53
+    iget v1, v1, LAnySpring;->to:F
+
+    iput v1, v0, LAnySpring;->to:F
+
+    :cond_62
     return-void
 .end method
 
@@ -1849,9 +2004,9 @@
 
     if-eqz v0, :cond_21
 
-    iget-object v0, p0, LAnyBar;->glass:LAnyGlass;
+    iget-object v0, p0, LAnyBar;->ground:LAnyGround;
 
-    invoke-virtual {v0}, LAnyGlass;->covered()Z
+    invoke-interface {v0}, LAnyGround;->covered()Z
 
     move-result v0
 
@@ -1908,7 +2063,7 @@
 .end method
 
 .method private icon(Landroid/graphics/Canvas;LAnyButton;)V
-    .registers 7
+    .registers 12
 
     iget-object v0, p2, LAnyButton;->on:LAnyBar$Shape;
 
@@ -1925,50 +2080,89 @@
 
     if-ne v0, v1, :cond_11
 
-    iget-object v0, p0, LAnyBar;->pullX:LAnySpring;
+    iget-object v1, p0, LAnyBar;->pullX:LAnySpring;
 
-    iget v0, v0, LAnySpring;->x:F
+    iget v1, v1, LAnySpring;->x:F
 
     goto :goto_12
 
     :cond_11
-    move v0, v2
+    move v1, v2
 
     :goto_12
-    iget-object v1, p2, LAnyButton;->on:LAnyBar$Shape;
-
     iget-object v3, p0, LAnyBar;->pressed:LAnyBar$Shape;
 
-    if-ne v1, v3, :cond_1c
+    if-ne v0, v3, :cond_1b
 
-    iget-object v1, p0, LAnyBar;->pullY:LAnySpring;
+    iget-object v3, p0, LAnyBar;->pullY:LAnySpring;
 
-    iget v2, v1, LAnySpring;->x:F
+    iget v3, v3, LAnySpring;->x:F
 
-    :cond_1c
-    iget-object v1, p2, LAnyButton;->on:LAnyBar$Shape;
+    goto :goto_1c
 
-    iget-object v1, v1, LAnyBar$Shape;->x:LAnySpring;
+    :cond_1b
+    move v3, v2
 
-    iget v1, v1, LAnySpring;->x:F
+    :goto_1c
+    iget-object v4, v0, LAnyBar$Shape;->size:LAnySpring;
 
-    iget v3, p2, LAnyButton;->off:F
+    iget v4, v4, LAnySpring;->x:F
 
-    add-float/2addr v1, v3
+    invoke-static {v2, v4}, Ljava/lang/Math;->max(FF)F
 
-    add-float/2addr v1, v0
+    move-result v4
 
-    iget-object v0, p2, LAnyButton;->on:LAnyBar$Shape;
+    iget v5, p2, LAnyButton;->seat:F
+
+    const/high16 v6, 0x3f000000    # 0.5f
+
+    sub-float/2addr v5, v6
+
+    iget-object v6, v0, LAnyBar$Shape;->w:LAnySpring;
+
+    iget v6, v6, LAnySpring;->x:F
+
+    const/high16 v7, 0x42380000    # 46.0f
+
+    iget v8, p0, LAnyBar;->dp:F
+
+    mul-float/2addr v8, v7
+
+    sub-float/2addr v6, v8
+
+    invoke-static {v2, v6}, Ljava/lang/Math;->max(FF)F
+
+    move-result v6
+
+    mul-float/2addr v5, v6
+
+    mul-float/2addr v5, v4
+
+    invoke-virtual {p1}, Landroid/graphics/Canvas;->save()I
+
+    iget-object v6, v0, LAnyBar$Shape;->x:LAnySpring;
+
+    iget v6, v6, LAnySpring;->x:F
+
+    add-float/2addr v6, v5
+
+    add-float/2addr v6, v1
 
     iget-object v0, v0, LAnyBar$Shape;->y:LAnySpring;
 
     iget v0, v0, LAnySpring;->x:F
 
-    add-float/2addr v0, v2
+    add-float/2addr v0, v3
 
-    iget v2, p0, LAnyBar;->dp:F
+    invoke-virtual {p1, v6, v0}, Landroid/graphics/Canvas;->translate(FF)V
 
-    invoke-static {p1, p2, v1, v0, v2}, LAnyBar;->icon(Landroid/graphics/Canvas;LAnyButton;FFF)V
+    invoke-virtual {p1, v4, v4}, Landroid/graphics/Canvas;->scale(FF)V
+
+    iget v0, p0, LAnyBar;->dp:F
+
+    invoke-static {p1, p2, v2, v2, v0}, LAnyBar;->icon(Landroid/graphics/Canvas;LAnyButton;FFF)V
+
+    invoke-virtual {p1}, Landroid/graphics/Canvas;->restore()V
 
     return-void
 .end method
@@ -2231,9 +2425,9 @@
 
     invoke-virtual {p1, v2, v3, v0, v2}, LAnySpring;->go(FFFF)V
 
-    iget-object p1, p0, LAnyBar;->glass:LAnyGlass;
+    iget-object p1, p0, LAnyBar;->ground:LAnyGround;
 
-    invoke-virtual {p1}, LAnyGlass;->kick()V
+    invoke-interface {p1}, LAnyGround;->kick()V
 
     return-void
 .end method
@@ -2279,11 +2473,11 @@
 
     iget-object v0, p0, LAnyBar;->material:LAnyMaterial;
 
-    iget-object v1, p0, LAnyBar;->glass:LAnyGlass;
+    iget-object v1, p0, LAnyBar;->ground:LAnyGround;
 
-    iget-object v1, v1, LAnyGlass;->material:LAnyMaterial;
+    invoke-interface {v1}, LAnyGround;->backdrop()I
 
-    iget v1, v1, LAnyMaterial;->backdrop:I
+    move-result v1
 
     iput v1, v0, LAnyMaterial;->backdrop:I
 
@@ -2394,9 +2588,9 @@
     invoke-virtual {v3, v0, v4, v1, v2}, LAnySpring;->go(FFFF)V
 
     :goto_66
-    iget-object v0, p0, LAnyBar;->glass:LAnyGlass;
+    iget-object v0, p0, LAnyBar;->ground:LAnyGround;
 
-    invoke-virtual {v0}, LAnyGlass;->kick()V
+    invoke-interface {v0}, LAnyGround;->kick()V
 
     invoke-virtual {p0}, LAnyBar;->invalidate()V
 
@@ -2404,7 +2598,7 @@
 .end method
 
 .method static make(LAnyGlass;Landroid/view/ViewGroup;I)Ljava/lang/Object;
-    .registers 5
+    .registers 6
 
     new-instance v0, LAnyBar;
 
@@ -2412,7 +2606,9 @@
 
     move-result-object v1
 
-    invoke-direct {v0, p0, v1}, LAnyBar;-><init>(LAnyGlass;Landroid/content/Context;)V
+    iget v2, p0, LAnyGlass;->dp:F
+
+    invoke-direct {v0, p0, v1, v2}, LAnyBar;-><init>(LAnyGround;Landroid/content/Context;F)V
 
     new-instance p0, Landroid/view/ViewGroup$LayoutParams;
 
@@ -2518,7 +2714,7 @@
 .end method
 
 .method private paint(Landroid/graphics/Canvas;)V
-    .registers 16
+    .registers 15
 
     iget-object v0, p0, LAnyBar;->material:LAnyMaterial;
 
@@ -2573,85 +2769,70 @@
     invoke-direct/range {v3 .. v11}, LAnyBar;->pane(Landroid/graphics/Canvas;LAnyMaterial$Pane;Landroid/graphics/RectF;Landroid/graphics/RectF;FLAnyBar$Shape;LAnyBar$Shape;F)V
 
     :cond_32
-    iget-object v0, p0, LAnyBar;->main:LAnyBar$Shape;
+    iget-object v0, p0, LAnyBar;->end:LAnyBar$Shape;
 
     iget-object v0, v0, LAnyBar$Shape;->seen:LAnySpring;
 
-    iget v0, v0, LAnySpring;->x:F
-
-    iget-object v2, p0, LAnyBar;->end:LAnyBar$Shape;
-
-    iget-object v2, v2, LAnyBar$Shape;->seen:LAnySpring;
-
-    iget v2, v2, LAnySpring;->x:F
-
-    invoke-static {v0, v2}, Ljava/lang/Math;->max(FF)F
-
-    move-result v11
+    iget v10, v0, LAnySpring;->x:F
 
     iget-object v0, p0, LAnyBar;->away:LAnyBar$Shape;
 
     iget-object v2, p0, LAnyBar;->end:LAnyBar$Shape;
 
-    const/4 v12, 0x1
+    const/4 v11, 0x1
 
-    const/4 v13, 0x0
+    const/4 v12, 0x0
 
-    if-ne v0, v2, :cond_4c
+    if-ne v0, v2, :cond_42
 
+    move v2, v11
+
+    goto :goto_43
+
+    :cond_42
     move v2, v12
 
-    goto :goto_4d
-
-    :cond_4c
-    move v2, v13
-
-    :goto_4d
+    :goto_43
     iget-object v3, p0, LAnyBar;->main:LAnyBar$Shape;
 
-    if-eq v0, v3, :cond_5a
+    if-eq v0, v3, :cond_55
 
-    if-eqz v2, :cond_58
+    iget-object v0, v3, LAnyBar$Shape;->size:LAnySpring;
 
-    iget v0, p0, LAnyBar;->mains:I
+    iget v0, v0, LAnySpring;->x:F
 
-    if-nez v0, :cond_58
+    const v3, 0x3cf5c28f    # 0.03f
 
-    goto :goto_5a
+    cmpg-float v0, v0, v3
 
-    :cond_58
-    move v0, v13
+    if-gez v0, :cond_53
 
-    goto :goto_5b
+    goto :goto_55
 
-    :cond_5a
-    :goto_5a
+    :cond_53
     move v0, v12
 
-    :goto_5b
-    cmpl-float v1, v11, v1
+    goto :goto_56
 
-    if-lez v1, :cond_118
+    :cond_55
+    :goto_55
+    move v0, v11
 
-    if-eqz v2, :cond_63
+    :goto_56
+    cmpl-float v1, v10, v1
 
-    if-nez v0, :cond_118
+    if-lez v1, :cond_e1
 
-    :cond_63
-    if-eqz v0, :cond_6d
+    if-eqz v2, :cond_5e
 
-    iget-boolean v1, p0, LAnyBar;->joined:Z
+    if-nez v0, :cond_e1
 
-    if-nez v1, :cond_118
+    :cond_5e
+    iget-object v1, p0, LAnyBar;->main:LAnyBar$Shape;
 
-    iget v1, p0, LAnyBar;->mains:I
+    iget-object v3, p0, LAnyBar;->a:Landroid/graphics/RectF;
 
-    if-eqz v1, :cond_118
-
-    :cond_6d
-    iget-object v1, p0, LAnyBar;->a:Landroid/graphics/RectF;
-
-    invoke-direct {p0, v3, v1}, LAnyBar;->rect(LAnyBar$Shape;Landroid/graphics/RectF;)V
+    invoke-direct {p0, v1, v3}, LAnyBar;->rect(LAnyBar$Shape;Landroid/graphics/RectF;)V
 
     iget-object v1, p0, LAnyBar;->end:LAnyBar$Shape;
 
@@ -2659,235 +2840,168 @@
 
     invoke-direct {p0, v1, v3}, LAnyBar;->rect(LAnyBar$Shape;Landroid/graphics/RectF;)V
 
+    if-nez v2, :cond_c6
+
+    if-eqz v0, :cond_71
+
+    goto :goto_c6
+
+    :cond_71
+    iget-boolean v0, p0, LAnyBar;->two:Z
+
+    if-eqz v0, :cond_a8
+
+    iget-object v0, p0, LAnyBar;->bulge:LAnySpring;
+
+    iget v0, v0, LAnySpring;->x:F
+
+    const/high16 v1, 0x41300000    # 11.0f
+
+    mul-float/2addr v0, v1
+
+    iget-object v1, p0, LAnyBar;->flow:LAnySpring;
+
+    iget v1, v1, LAnySpring;->x:F
+
+    const/high16 v2, 0x41d00000    # 26.0f
+
+    mul-float/2addr v1, v2
+
+    invoke-static {v0, v1}, Ljava/lang/Math;->max(FF)F
+
+    move-result v0
+
+    const/high16 v1, 0x41200000    # 10.0f
+
+    add-float/2addr v0, v1
+
+    iget v1, p0, LAnyBar;->dp:F
+
+    mul-float/2addr v0, v1
+
     iget-object v1, p0, LAnyBar;->b:Landroid/graphics/RectF;
 
     iget v1, v1, Landroid/graphics/RectF;->right:F
 
-    iget-object v3, p0, LAnyBar;->a:Landroid/graphics/RectF;
+    iget-object v2, p0, LAnyBar;->a:Landroid/graphics/RectF;
 
-    iget v3, v3, Landroid/graphics/RectF;->right:F
+    iget v2, v2, Landroid/graphics/RectF;->right:F
 
-    sub-float/2addr v1, v3
+    sub-float/2addr v1, v2
 
     invoke-static {v1}, Ljava/lang/Math;->abs(F)F
 
     move-result v1
 
-    const/high16 v3, 0x41c00000    # 24.0f
+    const/high16 v2, 0x41c00000    # 24.0f
 
-    iget v4, p0, LAnyBar;->dp:F
+    iget v3, p0, LAnyBar;->dp:F
 
-    mul-float/2addr v4, v3
+    mul-float/2addr v3, v2
 
-    div-float/2addr v1, v4
+    div-float/2addr v1, v3
 
-    iget-object v3, p0, LAnyBar;->flow:LAnySpring;
+    const/high16 v2, 0x3f800000    # 1.0f
 
-    iget v3, v3, LAnySpring;->x:F
+    invoke-static {v2, v1}, Ljava/lang/Math;->min(FF)F
 
-    const/high16 v4, 0x41d00000    # 26.0f
+    move-result v1
 
-    mul-float/2addr v3, v4
+    mul-float/2addr v0, v1
 
-    const/high16 v4, 0x41200000    # 10.0f
+    goto :goto_ad
 
-    add-float/2addr v3, v4
+    :cond_a8
+    const/high16 v0, 0x3fc00000    # 1.5f
 
-    iget v4, p0, LAnyBar;->dp:F
+    iget v1, p0, LAnyBar;->dp:F
 
-    mul-float/2addr v3, v4
+    mul-float/2addr v0, v1
 
-    const/high16 v4, 0x3f800000    # 1.0f
+    :goto_ad
+    iget-object v4, p0, LAnyBar;->right:LAnyMaterial$Pane;
 
-    invoke-static {v4, v1}, Ljava/lang/Math;->min(FF)F
+    iget-object v5, p0, LAnyBar;->a:Landroid/graphics/RectF;
 
-    move-result v4
+    iget-object v6, p0, LAnyBar;->b:Landroid/graphics/RectF;
 
-    mul-float v8, v3, v4
+    const/high16 v1, 0x3f000000    # 0.5f
 
-    if-nez v2, :cond_b1
+    iget v2, p0, LAnyBar;->dp:F
 
-    if-nez v0, :cond_b1
+    mul-float/2addr v2, v1
 
-    const/high16 v3, 0x3f000000    # 0.5f
+    invoke-static {v2, v0}, Ljava/lang/Math;->max(FF)F
 
-    iget v4, p0, LAnyBar;->dp:F
+    move-result v7
 
-    mul-float/2addr v4, v3
+    iget-object v8, p0, LAnyBar;->main:LAnyBar$Shape;
 
-    cmpg-float v3, v8, v4
+    iget-object v9, p0, LAnyBar;->end:LAnyBar$Shape;
 
-    if-gez v3, :cond_af
+    move-object v2, p0
 
-    goto :goto_b1
+    move-object v3, p1
 
-    :cond_af
-    move v3, v13
+    invoke-direct/range {v2 .. v10}, LAnyBar;->pane(Landroid/graphics/Canvas;LAnyMaterial$Pane;Landroid/graphics/RectF;Landroid/graphics/RectF;FLAnyBar$Shape;LAnyBar$Shape;F)V
 
-    goto :goto_b2
+    goto :goto_e1
 
-    :cond_b1
-    :goto_b1
-    move v3, v12
+    :cond_c6
+    :goto_c6
+    iget-object v4, p0, LAnyBar;->right:LAnyMaterial$Pane;
 
-    :goto_b2
-    const v4, 0x3f666666    # 0.9f
-
-    cmpg-float v1, v1, v4
-
-    if-gez v1, :cond_c4
-
-    iget-object v1, p0, LAnyBar;->pressed:LAnyBar$Shape;
-
-    iget-object v4, p0, LAnyBar;->main:LAnyBar$Shape;
-
-    if-eq v1, v4, :cond_c5
-
-    iget-object v4, p0, LAnyBar;->end:LAnyBar$Shape;
-
-    if-ne v1, v4, :cond_c4
-
-    goto :goto_c5
-
-    :cond_c4
-    const/4 v1, 0x0
-
-    :cond_c5
-    :goto_c5
-    if-nez v2, :cond_dc
-
-    if-nez v0, :cond_da
+    if-eqz v2, :cond_cd
 
     iget-object v0, p0, LAnyBar;->a:Landroid/graphics/RectF;
 
-    invoke-virtual {v0}, Landroid/graphics/RectF;->width()F
+    goto :goto_cf
 
-    move-result v0
+    :cond_cd
+    iget-object v0, p0, LAnyBar;->b:Landroid/graphics/RectF;
 
-    iget-object v2, p0, LAnyBar;->b:Landroid/graphics/RectF;
+    :goto_cf
+    move-object v5, v0
 
-    invoke-virtual {v2}, Landroid/graphics/RectF;->width()F
-
-    move-result v2
-
-    cmpl-float v0, v0, v2
-
-    if-ltz v0, :cond_da
-
-    goto :goto_dc
-
-    :cond_da
-    move v0, v13
-
-    goto :goto_dd
-
-    :cond_dc
-    :goto_dc
-    move v0, v12
-
-    :goto_dd
-    if-eqz v3, :cond_ff
-
-    iget-object v5, p0, LAnyBar;->right:LAnyMaterial$Pane;
-
-    if-eqz v0, :cond_e6
-
-    iget-object v2, p0, LAnyBar;->a:Landroid/graphics/RectF;
-
-    goto :goto_e8
-
-    :cond_e6
-    iget-object v2, p0, LAnyBar;->b:Landroid/graphics/RectF;
-
-    :goto_e8
-    move-object v6, v2
-
-    if-eqz v1, :cond_ed
-
-    move-object v9, v1
-
-    goto :goto_f5
-
-    :cond_ed
-    if-eqz v0, :cond_f2
+    if-eqz v2, :cond_d5
 
     iget-object v0, p0, LAnyBar;->main:LAnyBar$Shape;
 
-    goto :goto_f4
+    goto :goto_d7
 
-    :cond_f2
+    :cond_d5
     iget-object v0, p0, LAnyBar;->end:LAnyBar$Shape;
 
-    :goto_f4
-    move-object v9, v0
+    :goto_d7
+    move-object v8, v0
 
-    :goto_f5
-    iget-object v10, p0, LAnyBar;->end:LAnyBar$Shape;
+    iget-object v9, p0, LAnyBar;->end:LAnyBar$Shape;
+
+    const/4 v6, 0x0
 
     const/4 v7, 0x0
 
-    const/4 v8, 0x0
+    move-object v2, p0
 
-    move-object v3, p0
+    move-object v3, p1
 
-    move-object v4, p1
+    invoke-direct/range {v2 .. v10}, LAnyBar;->pane(Landroid/graphics/Canvas;LAnyMaterial$Pane;Landroid/graphics/RectF;Landroid/graphics/RectF;FLAnyBar$Shape;LAnyBar$Shape;F)V
 
-    invoke-direct/range {v3 .. v11}, LAnyBar;->pane(Landroid/graphics/Canvas;LAnyMaterial$Pane;Landroid/graphics/RectF;Landroid/graphics/RectF;FLAnyBar$Shape;LAnyBar$Shape;F)V
-
-    goto :goto_118
-
-    :cond_ff
-    iget-object v5, p0, LAnyBar;->right:LAnyMaterial$Pane;
-
-    iget-object v6, p0, LAnyBar;->a:Landroid/graphics/RectF;
-
-    iget-object v7, p0, LAnyBar;->b:Landroid/graphics/RectF;
-
-    if-eqz v1, :cond_109
-
-    move-object v9, v1
-
-    goto :goto_10c
-
-    :cond_109
-    iget-object v0, p0, LAnyBar;->main:LAnyBar$Shape;
-
-    move-object v9, v0
-
-    :goto_10c
-    if-eqz v1, :cond_110
-
-    move-object v10, v1
-
-    goto :goto_113
-
-    :cond_110
-    iget-object v0, p0, LAnyBar;->end:LAnyBar$Shape;
-
-    move-object v10, v0
-
-    :goto_113
-    move-object v3, p0
-
-    move-object v4, p1
-
-    invoke-direct/range {v3 .. v11}, LAnyBar;->pane(Landroid/graphics/Canvas;LAnyMaterial$Pane;Landroid/graphics/RectF;Landroid/graphics/RectF;FLAnyBar$Shape;LAnyBar$Shape;F)V
-
-    :cond_118
-    :goto_118
+    :cond_e1
+    :goto_e1
     iget-object v0, p0, LAnyBar;->leaving:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v0
 
-    :cond_11e
-    :goto_11e
+    :cond_e7
+    :goto_e7
     invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v1
 
-    if-eqz v1, :cond_144
+    if-eqz v1, :cond_10d
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -2897,55 +3011,55 @@
 
     iget-object v2, p0, LAnyBar;->away:LAnyBar$Shape;
 
-    if-eqz v2, :cond_140
+    if-eqz v2, :cond_109
 
     iget-object v2, v1, LAnyButton;->on:LAnyBar$Shape;
 
     iget-object v3, p0, LAnyBar;->back:LAnyBar$Shape;
 
-    if-ne v2, v3, :cond_136
+    if-ne v2, v3, :cond_ff
 
+    move v2, v11
+
+    goto :goto_100
+
+    :cond_ff
     move v2, v12
 
-    goto :goto_137
-
-    :cond_136
-    move v2, v13
-
-    :goto_137
+    :goto_100
     iget-object v4, p0, LAnyBar;->away:LAnyBar$Shape;
 
-    if-ne v4, v3, :cond_13d
+    if-ne v4, v3, :cond_106
 
+    move v3, v11
+
+    goto :goto_107
+
+    :cond_106
     move v3, v12
 
-    goto :goto_13e
+    :goto_107
+    if-eq v2, v3, :cond_e7
 
-    :cond_13d
-    move v3, v13
-
-    :goto_13e
-    if-eq v2, v3, :cond_11e
-
-    :cond_140
+    :cond_109
     invoke-direct {p0, p1, v1}, LAnyBar;->icon(Landroid/graphics/Canvas;LAnyButton;)V
 
-    goto :goto_11e
+    goto :goto_e7
 
-    :cond_144
+    :cond_10d
     iget-object v0, p0, LAnyBar;->row:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v0
 
-    :cond_14a
-    :goto_14a
+    :cond_113
+    :goto_113
     invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v1
 
-    if-eqz v1, :cond_164
+    if-eqz v1, :cond_12d
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -2955,19 +3069,19 @@
 
     iget-object v2, v1, LAnyButton;->on:LAnyBar$Shape;
 
-    if-eqz v2, :cond_14a
+    if-eqz v2, :cond_113
 
     iget-object v2, v1, LAnyButton;->on:LAnyBar$Shape;
 
     iget-object v3, p0, LAnyBar;->away:LAnyBar$Shape;
 
-    if-eq v2, v3, :cond_14a
+    if-eq v2, v3, :cond_113
 
     invoke-direct {p0, p1, v1}, LAnyBar;->icon(Landroid/graphics/Canvas;LAnyButton;)V
 
-    goto :goto_14a
+    goto :goto_113
 
-    :cond_164
+    :cond_12d
     return-void
 .end method
 
@@ -3370,7 +3484,7 @@
 .end method
 
 .method private rect(LAnyBar$Shape;Landroid/graphics/RectF;)V
-    .registers 12
+    .registers 13
 
     const/high16 v0, 0x40200000    # 2.5f
 
@@ -3384,134 +3498,199 @@
 
     mul-float/2addr v1, v0
 
-    iget-object v0, p0, LAnyBar;->pressed:LAnyBar$Shape;
+    iget-object v0, p0, LAnyBar;->end:LAnyBar$Shape;
 
-    const/4 v2, 0x0
+    const/high16 v2, 0x3f800000    # 1.0f
 
-    if-eq p1, v0, :cond_23
+    if-ne p1, v0, :cond_39
 
-    if-eqz v0, :cond_20
+    iget v0, p0, LAnyBar;->dp:F
 
-    iget-boolean v3, p0, LAnyBar;->joined:Z
+    const/high16 v3, 0x40900000    # 4.5f
 
-    if-nez v3, :cond_19
+    mul-float/2addr v0, v3
 
-    iget v3, p0, LAnyBar;->mains:I
-
-    if-nez v3, :cond_20
-
-    :cond_19
-    iget-object v3, p0, LAnyBar;->back:LAnyBar$Shape;
-
-    if-eq p1, v3, :cond_20
-
-    if-eq v0, v3, :cond_20
-
-    goto :goto_23
-
-    :cond_20
-    move v0, v2
-
-    move v3, v0
-
-    goto :goto_36
-
-    :cond_23
-    :goto_23
-    const/high16 v0, 0x40a00000    # 5.0f
-
-    iget v3, p0, LAnyBar;->dp:F
-
-    mul-float/2addr v3, v0
-
-    iget-object v0, p0, LAnyBar;->press:LAnySpring;
-
-    iget v0, v0, LAnySpring;->x:F
-
-    mul-float/2addr v3, v0
-
-    add-float/2addr v1, v3
-
-    iget-object v0, p0, LAnyBar;->pullX:LAnySpring;
-
-    iget v0, v0, LAnySpring;->x:F
-
-    iget-object v3, p0, LAnyBar;->pullY:LAnySpring;
-
-    iget v3, v3, LAnySpring;->x:F
-
-    :goto_36
-    iget-object v4, p1, LAnyBar$Shape;->seen:LAnySpring;
+    iget-object v4, p0, LAnyBar;->bulge:LAnySpring;
 
     iget v4, v4, LAnySpring;->x:F
 
-    const/high16 v5, 0x3f800000    # 1.0f
+    mul-float/2addr v0, v4
 
-    invoke-static {v5, v4}, Ljava/lang/Math;->min(FF)F
+    add-float/2addr v0, v1
+
+    iget-object v4, p1, LAnyBar$Shape;->w:LAnySpring;
+
+    iget v4, v4, LAnySpring;->to:F
+
+    iget v5, p0, LAnyBar;->dp:F
+
+    const v6, 0x42533334    # 52.800003f
+
+    mul-float/2addr v6, v5
+
+    cmpl-float v4, v4, v6
+
+    if-lez v4, :cond_2c
+
+    const/high16 v4, 0x3fc00000    # 1.5f
+
+    goto :goto_2d
+
+    :cond_2c
+    move v4, v2
+
+    :goto_2d
+    mul-float/2addr v4, v3
+
+    mul-float/2addr v4, v5
+
+    iget-object v3, p0, LAnyBar;->bulge:LAnySpring;
+
+    iget v3, v3, LAnySpring;->x:F
+
+    mul-float/2addr v4, v3
+
+    add-float/2addr v1, v4
+
+    move v9, v1
+
+    move v1, v0
+
+    move v0, v9
+
+    goto :goto_3a
+
+    :cond_39
+    move v0, v1
+
+    :goto_3a
+    iget-object v3, p0, LAnyBar;->pressed:LAnyBar$Shape;
+
+    const/4 v4, 0x0
+
+    if-ne p1, v3, :cond_5c
+
+    iget v3, p0, LAnyBar;->dp:F
+
+    const/high16 v5, 0x40a00000    # 5.0f
+
+    mul-float/2addr v3, v5
+
+    iget-object v6, p0, LAnyBar;->press:LAnySpring;
+
+    iget v6, v6, LAnySpring;->x:F
+
+    mul-float/2addr v3, v6
+
+    add-float/2addr v1, v3
+
+    iget v3, p0, LAnyBar;->dp:F
+
+    mul-float/2addr v3, v5
+
+    iget-object v5, p0, LAnyBar;->press:LAnySpring;
+
+    iget v5, v5, LAnySpring;->x:F
+
+    mul-float/2addr v3, v5
+
+    add-float/2addr v0, v3
+
+    iget-object v3, p0, LAnyBar;->pullX:LAnySpring;
+
+    iget v3, v3, LAnySpring;->x:F
+
+    iget-object v5, p0, LAnyBar;->pullY:LAnySpring;
+
+    iget v5, v5, LAnySpring;->x:F
+
+    goto :goto_5e
+
+    :cond_5c
+    move v3, v4
+
+    move v5, v3
+
+    :goto_5e
+    iget-object v6, p1, LAnyBar$Shape;->seen:LAnySpring;
+
+    iget v6, v6, LAnySpring;->x:F
+
+    invoke-static {v2, v6}, Ljava/lang/Math;->min(FF)F
+
+    move-result v6
+
+    invoke-static {v4, v6}, Ljava/lang/Math;->max(FF)F
+
+    move-result v6
+
+    sub-float v6, v2, v6
+
+    const v7, 0x3de147ae    # 0.11f
+
+    mul-float/2addr v6, v7
+
+    add-float/2addr v6, v2
+
+    iget-object v7, p1, LAnyBar$Shape;->size:LAnySpring;
+
+    iget v7, v7, LAnySpring;->x:F
+
+    invoke-static {v4, v7}, Ljava/lang/Math;->max(FF)F
 
     move-result v4
 
-    invoke-static {v2, v4}, Ljava/lang/Math;->max(FF)F
-
-    move-result v2
-
-    sub-float v2, v5, v2
-
-    const v4, 0x3de147ae    # 0.11f
-
-    mul-float/2addr v2, v4
-
-    add-float/2addr v2, v5
+    mul-float/2addr v6, v4
 
     iget-object v4, p1, LAnyBar$Shape;->w:LAnySpring;
 
     iget v4, v4, LAnySpring;->x:F
 
-    mul-float/2addr v4, v2
+    mul-float/2addr v4, v6
 
-    const/high16 v6, 0x40000000    # 2.0f
+    const/high16 v7, 0x40000000    # 2.0f
 
-    div-float/2addr v4, v6
+    div-float/2addr v4, v7
 
-    add-float/2addr v4, v1
+    add-float/2addr v4, v0
 
-    invoke-static {v5, v4}, Ljava/lang/Math;->max(FF)F
+    invoke-static {v2, v4}, Ljava/lang/Math;->max(FF)F
 
-    move-result v4
+    move-result v0
 
-    const/high16 v7, 0x42300000    # 44.0f
+    const/high16 v4, 0x42300000    # 44.0f
 
     iget v8, p0, LAnyBar;->dp:F
 
-    mul-float/2addr v8, v7
+    mul-float/2addr v8, v4
 
-    mul-float/2addr v8, v2
+    mul-float/2addr v8, v6
 
-    div-float/2addr v8, v6
+    div-float/2addr v8, v7
 
     add-float/2addr v8, v1
 
     const v1, 0x3df5c28f    # 0.12f
 
-    invoke-static {v0}, Ljava/lang/Math;->abs(F)F
+    invoke-static {v3}, Ljava/lang/Math;->abs(F)F
 
-    move-result v2
+    move-result v4
 
-    mul-float/2addr v2, v1
+    mul-float/2addr v4, v1
 
-    add-float/2addr v4, v2
+    add-float/2addr v0, v4
 
     const v1, 0x3da3d70a    # 0.08f
 
-    invoke-static {v0}, Ljava/lang/Math;->abs(F)F
+    invoke-static {v3}, Ljava/lang/Math;->abs(F)F
 
-    move-result v2
+    move-result v4
 
-    mul-float/2addr v2, v1
+    mul-float/2addr v4, v1
 
-    sub-float/2addr v8, v2
+    sub-float/2addr v8, v4
 
-    invoke-static {v5, v8}, Ljava/lang/Math;->max(FF)F
+    invoke-static {v2, v8}, Ljava/lang/Math;->max(FF)F
 
     move-result v1
 
@@ -3519,35 +3698,35 @@
 
     iget v2, v2, LAnySpring;->x:F
 
-    add-float/2addr v2, v0
+    add-float/2addr v2, v3
 
-    sub-float/2addr v2, v4
+    sub-float/2addr v2, v0
 
-    iget-object v5, p1, LAnyBar$Shape;->y:LAnySpring;
+    iget-object v4, p1, LAnyBar$Shape;->y:LAnySpring;
 
-    iget v5, v5, LAnySpring;->x:F
+    iget v4, v4, LAnySpring;->x:F
 
-    add-float/2addr v5, v3
+    add-float/2addr v4, v5
 
-    sub-float/2addr v5, v1
+    sub-float/2addr v4, v1
 
     iget-object v6, p1, LAnyBar$Shape;->x:LAnySpring;
 
     iget v6, v6, LAnySpring;->x:F
 
-    add-float/2addr v6, v0
+    add-float/2addr v6, v3
 
-    add-float/2addr v6, v4
+    add-float/2addr v6, v0
 
     iget-object p1, p1, LAnyBar$Shape;->y:LAnySpring;
 
     iget p1, p1, LAnySpring;->x:F
 
-    add-float/2addr p1, v3
+    add-float/2addr p1, v5
 
     add-float/2addr p1, v1
 
-    invoke-virtual {p2, v2, v5, v6, p1}, Landroid/graphics/RectF;->set(FFFF)V
+    invoke-virtual {p2, v2, v4, v6, p1}, Landroid/graphics/RectF;->set(FFFF)V
 
     return-void
 .end method
@@ -3691,217 +3870,33 @@
 .end method
 
 .method static stale()V
-    .registers 1
+    .registers 2
 
-    sget-object v0, LAnyBar;->last:LAnyBar;
+    sget-object v0, LAnyBar;->bars:Ljava/util/List;
 
-    if-eqz v0, :cond_7
+    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
-    invoke-virtual {v0}, LAnyBar;->invalidate()V
+    move-result-object v0
 
-    :cond_7
-    return-void
-.end method
-
-.method private step(F)Z
-    .registers 7
-
-    const v0, 0x3d4ccccd    # 0.05f
-
-    iget v1, p0, LAnyBar;->dp:F
-
-    mul-float/2addr v1, v0
-
-    iget-object v0, p0, LAnyBar;->back:LAnyBar$Shape;
-
-    invoke-virtual {v0, p1, v1}, LAnyBar$Shape;->step(FF)Z
-
-    move-result v0
-
-    iget-object v2, p0, LAnyBar;->main:LAnyBar$Shape;
-
-    invoke-virtual {v2, p1, v1}, LAnyBar$Shape;->step(FF)Z
-
-    move-result v2
-
-    or-int/2addr v0, v2
-
-    iget-object v2, p0, LAnyBar;->end:LAnyBar$Shape;
-
-    invoke-virtual {v2, p1, v1}, LAnyBar$Shape;->step(FF)Z
-
-    move-result v2
-
-    or-int/2addr v0, v2
-
-    iget-object v2, p0, LAnyBar;->flow:LAnySpring;
-
-    const v3, 0x3b83126f    # 0.004f
-
-    invoke-virtual {v2, p1, v3}, LAnySpring;->step(FF)Z
-
-    move-result v2
-
-    or-int/2addr v0, v2
-
-    iget-object v2, p0, LAnyBar;->dark:LAnySpring;
-
-    const v4, 0x3c23d70a    # 0.01f
-
-    invoke-virtual {v2, p1, v4}, LAnySpring;->step(FF)Z
-
-    move-result v2
-
-    or-int/2addr v0, v2
-
-    iget-object v2, p0, LAnyBar;->press:LAnySpring;
-
-    invoke-virtual {v2, p1, v3}, LAnySpring;->step(FF)Z
-
-    move-result v2
-
-    iget-object v4, p0, LAnyBar;->glow:LAnySpring;
-
-    invoke-virtual {v4, p1, v3}, LAnySpring;->step(FF)Z
-
-    move-result v4
-
-    or-int/2addr v2, v4
-
-    iget-object v4, p0, LAnyBar;->pullX:LAnySpring;
-
-    invoke-virtual {v4, p1, v1}, LAnySpring;->step(FF)Z
-
-    move-result v4
-
-    or-int/2addr v2, v4
-
-    iget-object v4, p0, LAnyBar;->pullY:LAnySpring;
-
-    invoke-virtual {v4, p1, v1}, LAnySpring;->step(FF)Z
+    :goto_6
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v1
 
-    or-int/2addr v1, v2
+    if-eqz v1, :cond_16
 
-    or-int/2addr v0, v1
-
-    iget-object v1, p0, LAnyBar;->row:Ljava/util/List;
-
-    invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v1
 
-    :goto_50
-    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
+    check-cast v1, LAnyBar;
 
-    move-result v2
+    invoke-virtual {v1}, LAnyBar;->invalidate()V
 
-    if-eqz v2, :cond_64
+    goto :goto_6
 
-    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v2
-
-    check-cast v2, LAnyButton;
-
-    iget-object v2, v2, LAnyButton;->seen:LAnySpring;
-
-    invoke-virtual {v2, p1, v3}, LAnySpring;->step(FF)Z
-
-    move-result v2
-
-    or-int/2addr v0, v2
-
-    goto :goto_50
-
-    :cond_64
-    iget-object v1, p0, LAnyBar;->leaving:Ljava/util/List;
-
-    invoke-interface {v1}, Ljava/util/List;->size()I
-
-    move-result v1
-
-    const/4 v2, 0x1
-
-    sub-int/2addr v1, v2
-
-    :goto_6c
-    if-ltz v1, :cond_95
-
-    iget-object v4, p0, LAnyBar;->leaving:Ljava/util/List;
-
-    invoke-interface {v4, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
-
-    move-result-object v4
-
-    check-cast v4, LAnyButton;
-
-    iget-object v4, v4, LAnyButton;->seen:LAnySpring;
-
-    invoke-virtual {v4, p1, v3}, LAnySpring;->step(FF)Z
-
-    move-result v4
-
-    or-int/2addr v0, v4
-
-    iget-object v4, p0, LAnyBar;->leaving:Ljava/util/List;
-
-    invoke-interface {v4, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
-
-    move-result-object v4
-
-    check-cast v4, LAnyButton;
-
-    iget-object v4, v4, LAnyButton;->seen:LAnySpring;
-
-    iget v4, v4, LAnySpring;->x:F
-
-    cmpg-float v4, v4, v3
-
-    if-gtz v4, :cond_92
-
-    iget-object v4, p0, LAnyBar;->leaving:Ljava/util/List;
-
-    invoke-interface {v4, v1}, Ljava/util/List;->remove(I)Ljava/lang/Object;
-
-    :cond_92
-    add-int/lit8 v1, v1, -0x1
-
-    goto :goto_6c
-
-    :cond_95
-    if-eqz v0, :cond_9a
-
-    invoke-virtual {p0}, LAnyBar;->invalidate()V
-
-    :cond_9a
-    if-nez v0, :cond_ae
-
-    iget-wide v0, p0, LAnyBar;->emptyAt:J
-
-    const-wide/16 v3, 0x0
-
-    cmp-long p1, v0, v3
-
-    if-eqz p1, :cond_ad
-
-    iget-object p1, p0, LAnyBar;->row:Ljava/util/List;
-
-    invoke-interface {p1}, Ljava/util/List;->isEmpty()Z
-
-    move-result p1
-
-    if-nez p1, :cond_ad
-
-    goto :goto_ae
-
-    :cond_ad
-    const/4 v2, 0x0
-
-    :cond_ae
-    :goto_ae
-    return v2
+    :cond_16
+    return-void
 .end method
 
 .method static step(Ljava/lang/Object;F)Z
@@ -3915,7 +3910,7 @@
 
     if-nez v0, :cond_10
 
-    invoke-direct {p0, p1}, LAnyBar;->step(F)Z
+    invoke-virtual {p0, p1}, LAnyBar;->step(F)Z
 
     move-result p0
 
@@ -3932,277 +3927,6 @@
     return p0
 .end method
 
-.method private sync()V
-    .registers 11
-
-    invoke-virtual {p0}, LAnyBar;->getWidth()I
-
-    move-result v0
-
-    if-nez v0, :cond_7
-
-    return-void
-
-    :cond_7
-    sget-object v0, LAnyBar;->all:Ljava/util/List;
-
-    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    move-result-object v0
-
-    const/4 v1, 0x0
-
-    :cond_e
-    :goto_e
-    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v2
-
-    const-wide/16 v3, 0x0
-
-    if-eqz v2, :cond_56
-
-    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v2
-
-    check-cast v2, LAnyButton;
-
-    invoke-direct {p0, v2}, LAnyBar;->find(LAnyButton;)Z
-
-    move-result v5
-
-    if-nez v5, :cond_31
-
-    iget-boolean v6, v2, LAnyButton;->fresh:Z
-
-    if-eqz v6, :cond_31
-
-    invoke-direct {p0, v2}, LAnyBar;->settle(LAnyButton;)Z
-
-    move-result v6
-
-    if-eqz v6, :cond_31
-
-    iget-object v6, p0, LAnyBar;->glass:LAnyGlass;
-
-    invoke-virtual {v6}, LAnyGlass;->kick()V
-
-    :cond_31
-    if-nez v5, :cond_36
-
-    iput-wide v3, v2, LAnyButton;->since:J
-
-    goto :goto_45
-
-    :cond_36
-    iget-wide v6, v2, LAnyButton;->since:J
-
-    cmp-long v3, v6, v3
-
-    if-nez v3, :cond_45
-
-    iget-wide v3, p0, LAnyBar;->count:J
-
-    const-wide/16 v6, 0x1
-
-    add-long/2addr v3, v6
-
-    iput-wide v3, p0, LAnyBar;->count:J
-
-    iput-wide v3, v2, LAnyButton;->since:J
-
-    :cond_45
-    :goto_45
-    invoke-virtual {v2, v5}, LAnyButton;->take(Z)V
-
-    if-eqz v5, :cond_e
-
-    if-eqz v1, :cond_54
-
-    iget-wide v3, v2, LAnyButton;->since:J
-
-    iget-wide v5, v1, LAnyButton;->since:J
-
-    cmp-long v3, v3, v5
-
-    if-lez v3, :cond_e
-
-    :cond_54
-    move-object v1, v2
-
-    goto :goto_e
-
-    :cond_56
-    new-instance v0, Ljava/util/ArrayList;
-
-    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
-
-    invoke-direct {p0}, LAnyBar;->buried()Z
-
-    move-result v2
-
-    if-eqz v2, :cond_6f
-
-    iget-object v1, p0, LAnyBar;->row:Ljava/util/List;
-
-    invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
-
-    move-result v1
-
-    if-nez v1, :cond_6c
-
-    invoke-direct {p0}, LAnyBar;->goOnTop()V
-
-    :cond_6c
-    iput-wide v3, p0, LAnyBar;->emptyAt:J
-
-    goto :goto_d7
-
-    :cond_6f
-    if-eqz v1, :cond_b4
-
-    invoke-static {v1}, LAnyBar;->host(LAnyButton;)Landroid/view/View;
-
-    move-result-object v2
-
-    sget-object v5, LAnyBar;->all:Ljava/util/List;
-
-    invoke-interface {v5}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    move-result-object v5
-
-    :cond_7b
-    :goto_7b
-    invoke-interface {v5}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v6
-
-    if-eqz v6, :cond_a9
-
-    invoke-interface {v5}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v6
-
-    check-cast v6, LAnyButton;
-
-    iget-wide v7, v6, LAnyButton;->since:J
-
-    cmp-long v7, v7, v3
-
-    if-eqz v7, :cond_7b
-
-    invoke-static {v6}, LAnyBar;->host(LAnyButton;)Landroid/view/View;
-
-    move-result-object v7
-
-    if-ne v7, v2, :cond_7b
-
-    iget v7, v6, LAnyButton;->y:F
-
-    iget v8, v1, LAnyButton;->y:F
-
-    sub-float/2addr v7, v8
-
-    invoke-static {v7}, Ljava/lang/Math;->abs(F)F
-
-    move-result v7
-
-    const/high16 v8, 0x41600000    # 14.0f
-
-    iget v9, p0, LAnyBar;->dp:F
-
-    mul-float/2addr v9, v8
-
-    cmpg-float v7, v7, v9
-
-    if-gez v7, :cond_7b
-
-    invoke-interface {v0, v6}, Ljava/util/List;->add(Ljava/lang/Object;)Z
-
-    goto :goto_7b
-
-    :cond_a9
-    new-instance v1, LAnyBar$2;
-
-    invoke-direct {v1, p0}, LAnyBar$2;-><init>(LAnyBar;)V
-
-    invoke-static {v0, v1}, Ljava/util/Collections;->sort(Ljava/util/List;Ljava/util/Comparator;)V
-
-    iput-wide v3, p0, LAnyBar;->emptyAt:J
-
-    goto :goto_d7
-
-    :cond_b4
-    iget-object v1, p0, LAnyBar;->row:Ljava/util/List;
-
-    invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
-
-    move-result v1
-
-    if-nez v1, :cond_d7
-
-    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
-
-    move-result-wide v1
-
-    iget-wide v5, p0, LAnyBar;->emptyAt:J
-
-    cmp-long v3, v5, v3
-
-    if-nez v3, :cond_c8
-
-    iput-wide v1, p0, LAnyBar;->emptyAt:J
-
-    :cond_c8
-    iget-wide v3, p0, LAnyBar;->emptyAt:J
-
-    sub-long/2addr v1, v3
-
-    const-wide/16 v3, 0x6e
-
-    cmp-long v1, v1, v3
-
-    if-gez v1, :cond_d7
-
-    iget-object v0, p0, LAnyBar;->glass:LAnyGlass;
-
-    invoke-virtual {v0}, LAnyGlass;->kick()V
-
-    return-void
-
-    :cond_d7
-    :goto_d7
-    iget-object v1, p0, LAnyBar;->row:Ljava/util/List;
-
-    invoke-virtual {v0, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
-
-    move-result v1
-
-    if-nez v1, :cond_e3
-
-    invoke-direct {p0, v0}, LAnyBar;->change(Ljava/util/List;)V
-
-    goto :goto_ee
-
-    :cond_e3
-    iget-object v0, p0, LAnyBar;->row:Ljava/util/List;
-
-    invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
-
-    move-result v0
-
-    if-nez v0, :cond_ee
-
-    invoke-direct {p0}, LAnyBar;->follow()V
-
-    :cond_ee
-    :goto_ee
-    invoke-direct {p0}, LAnyBar;->look()V
-
-    return-void
-.end method
-
 .method static sync(Ljava/lang/Object;)V
     .registers 1
 
@@ -4210,7 +3934,7 @@
 
     check-cast p0, LAnyBar;
 
-    invoke-direct {p0}, LAnyBar;->sync()V
+    invoke-virtual {p0}, LAnyBar;->sync()V
 
     :cond_7
     return-void
@@ -4330,22 +4054,26 @@
 
     invoke-super {p0}, Landroid/view/View;->onAttachedToWindow()V
 
+    sget-object v0, LAnyBar;->bars:Ljava/util/List;
+
+    invoke-interface {v0, p0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
     invoke-virtual {p0}, LAnyBar;->getRootView()Landroid/view/View;
 
     move-result-object v0
 
     instance-of v1, v0, Landroid/view/ViewGroup;
 
-    if-eqz v1, :cond_e
+    if-eqz v1, :cond_13
 
     check-cast v0, Landroid/view/ViewGroup;
 
-    goto :goto_f
+    goto :goto_14
 
-    :cond_e
+    :cond_13
     const/4 v0, 0x0
 
-    :goto_f
+    :goto_14
     iput-object v0, p0, LAnyBar;->window:Landroid/view/ViewGroup;
 
     return-void
@@ -4356,17 +4084,25 @@
 
     invoke-super {p0}, Landroid/view/View;->onDetachedFromWindow()V
 
+    sget-object v0, LAnyBar;->bars:Ljava/util/List;
+
+    invoke-interface {v0, p0}, Ljava/util/List;->remove(Ljava/lang/Object;)Z
+
     iget-object v0, p0, LAnyBar;->row:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
 
     move-result v0
 
-    if-nez v0, :cond_1a
+    if-nez v0, :cond_23
 
     iget-object v0, p0, LAnyBar;->going:LAnyBar$Last;
 
-    if-nez v0, :cond_1a
+    if-nez v0, :cond_23
+
+    sget-object v0, LAnyBar;->last:LAnyBar;
+
+    if-ne p0, v0, :cond_23
 
     invoke-direct {p0}, LAnyBar;->goOnTop()V
 
@@ -4376,34 +4112,77 @@
 
     invoke-direct {p0, v0}, LAnyBar;->change(Ljava/util/List;)V
 
-    :cond_1a
+    :cond_23
     return-void
 .end method
 
 .method protected onDraw(Landroid/graphics/Canvas;)V
-    .registers 3
+    .registers 4
 
     invoke-virtual {p1}, Landroid/graphics/Canvas;->isHardwareAccelerated()Z
 
     move-result v0
 
-    if-eqz v0, :cond_15
+    if-eqz v0, :cond_3c
 
-    iget-object v0, p0, LAnyBar;->glass:LAnyGlass;
+    iget-object v0, p0, LAnyBar;->ground:LAnyGround;
 
-    invoke-virtual {v0}, LAnyGlass;->covered()Z
+    invoke-interface {v0}, LAnyGround;->covered()Z
 
     move-result v0
 
-    if-nez v0, :cond_15
+    if-nez v0, :cond_3c
 
     iget-object v0, p0, LAnyBar;->going:LAnyBar$Last;
 
-    if-nez v0, :cond_15
+    if-eqz v0, :cond_13
 
+    goto :goto_3c
+
+    :cond_13
+    sget-object v0, LAnyBar;->last:LAnyBar;
+
+    if-eq p0, v0, :cond_39
+
+    iget-object v0, p0, LAnyBar;->main:LAnyBar$Shape;
+
+    iget-object v0, v0, LAnyBar$Shape;->seen:LAnySpring;
+
+    iget v0, v0, LAnySpring;->x:F
+
+    iget-object v1, p0, LAnyBar;->end:LAnyBar$Shape;
+
+    iget-object v1, v1, LAnyBar$Shape;->seen:LAnySpring;
+
+    iget v1, v1, LAnySpring;->x:F
+
+    add-float/2addr v0, v1
+
+    iget-object v1, p0, LAnyBar;->back:LAnyBar$Shape;
+
+    iget-object v1, v1, LAnyBar$Shape;->seen:LAnySpring;
+
+    iget v1, v1, LAnySpring;->x:F
+
+    add-float/2addr v0, v1
+
+    const v1, 0x3b83126f    # 0.004f
+
+    cmpl-float v0, v0, v1
+
+    if-lez v0, :cond_39
+
+    iget-object v0, p0, LAnyBar;->ground:LAnyGround;
+
+    check-cast v0, LAnyPlace;
+
+    invoke-virtual {v0}, LAnyPlace;->draw()V
+
+    :cond_39
     invoke-direct {p0, p1}, LAnyBar;->paint(Landroid/graphics/Canvas;)V
 
-    :cond_15
+    :cond_3c
+    :goto_3c
     return-void
 .end method
 
@@ -4591,9 +4370,9 @@
     invoke-virtual {p1, v0, v1, v4, v3}, LAnySpring;->go(FFFF)V
 
     :cond_9c
-    iget-object p1, p0, LAnyBar;->glass:LAnyGlass;
+    iget-object p1, p0, LAnyBar;->ground:LAnyGround;
 
-    invoke-virtual {p1}, LAnyGlass;->kick()V
+    invoke-interface {p1}, LAnyGround;->kick()V
 
     invoke-virtual {p0}, LAnyBar;->invalidate()V
 
@@ -4661,6 +4440,10 @@
 
     invoke-virtual {v0, v4, v1, v4, v3}, LAnySpring;->go(FFFF)V
 
+    sget-object v0, LAnyBar;->last:LAnyBar;
+
+    if-ne p0, v0, :cond_f0
+
     new-instance v0, LAnyBar$Grip;
 
     iget-object v1, p1, LAnyButton;->on:LAnyBar$Shape;
@@ -4669,9 +4452,10 @@
 
     invoke-static {v0}, LAnyMenu;->anchor(LAnyMenu$Anchor;)V
 
+    :cond_f0
     iget p1, p1, LAnyButton;->kind:I
 
-    if-ne p1, v5, :cond_f7
+    if-ne p1, v5, :cond_fb
 
     iget-object p1, p0, LAnyBar;->hold:Ljava/lang/Runnable;
 
@@ -4679,10 +4463,543 @@
 
     invoke-virtual {p0, p1, v0, v1}, LAnyBar;->postDelayed(Ljava/lang/Runnable;J)Z
 
-    :cond_f7
-    iget-object p1, p0, LAnyBar;->glass:LAnyGlass;
+    :cond_fb
+    iget-object p1, p0, LAnyBar;->ground:LAnyGround;
 
-    invoke-virtual {p1}, LAnyGlass;->kick()V
+    invoke-interface {p1}, LAnyGround;->kick()V
 
     return v5
+.end method
+
+.method step(F)Z
+    .registers 9
+
+    const v0, 0x3d4ccccd    # 0.05f
+
+    iget v1, p0, LAnyBar;->dp:F
+
+    mul-float/2addr v1, v0
+
+    iget-object v0, p0, LAnyBar;->back:LAnyBar$Shape;
+
+    invoke-virtual {v0, p1, v1}, LAnyBar$Shape;->step(FF)Z
+
+    move-result v0
+
+    iget-object v2, p0, LAnyBar;->main:LAnyBar$Shape;
+
+    invoke-virtual {v2, p1, v1}, LAnyBar$Shape;->step(FF)Z
+
+    move-result v2
+
+    or-int/2addr v0, v2
+
+    iget-object v2, p0, LAnyBar;->end:LAnyBar$Shape;
+
+    invoke-virtual {v2, p1, v1}, LAnyBar$Shape;->step(FF)Z
+
+    move-result v2
+
+    or-int/2addr v0, v2
+
+    iget-object v2, p0, LAnyBar;->flow:LAnySpring;
+
+    const v3, 0x3b83126f    # 0.004f
+
+    invoke-virtual {v2, p1, v3}, LAnySpring;->step(FF)Z
+
+    move-result v2
+
+    or-int/2addr v0, v2
+
+    iget-object v2, p0, LAnyBar;->dark:LAnySpring;
+
+    const v4, 0x3c23d70a    # 0.01f
+
+    invoke-virtual {v2, p1, v4}, LAnySpring;->step(FF)Z
+
+    move-result v2
+
+    or-int/2addr v0, v2
+
+    iget v2, p0, LAnyBar;->bulging:F
+
+    const/4 v4, 0x0
+
+    cmpl-float v5, v2, v4
+
+    const/4 v6, 0x1
+
+    if-lez v5, :cond_47
+
+    sub-float/2addr v2, p1
+
+    iput v2, p0, LAnyBar;->bulging:F
+
+    cmpg-float v0, v2, v4
+
+    if-gtz v0, :cond_46
+
+    iget-object v0, p0, LAnyBar;->bulge:LAnySpring;
+
+    const/high16 v2, 0x42000000    # 32.0f
+
+    const/high16 v5, 0x3f800000    # 1.0f
+
+    invoke-virtual {v0, v4, v2, v5, v4}, LAnySpring;->go(FFFF)V
+
+    :cond_46
+    move v0, v6
+
+    :cond_47
+    iget-object v2, p0, LAnyBar;->bulge:LAnySpring;
+
+    const v4, 0x3b449ba6    # 0.003f
+
+    invoke-virtual {v2, p1, v4}, LAnySpring;->step(FF)Z
+
+    move-result v2
+
+    iget-object v4, p0, LAnyBar;->press:LAnySpring;
+
+    invoke-virtual {v4, p1, v3}, LAnySpring;->step(FF)Z
+
+    move-result v4
+
+    or-int/2addr v2, v4
+
+    iget-object v4, p0, LAnyBar;->glow:LAnySpring;
+
+    invoke-virtual {v4, p1, v3}, LAnySpring;->step(FF)Z
+
+    move-result v4
+
+    or-int/2addr v2, v4
+
+    iget-object v4, p0, LAnyBar;->pullX:LAnySpring;
+
+    invoke-virtual {v4, p1, v1}, LAnySpring;->step(FF)Z
+
+    move-result v4
+
+    or-int/2addr v2, v4
+
+    iget-object v4, p0, LAnyBar;->pullY:LAnySpring;
+
+    invoke-virtual {v4, p1, v1}, LAnySpring;->step(FF)Z
+
+    move-result v1
+
+    or-int/2addr v1, v2
+
+    or-int/2addr v0, v1
+
+    iget-object v1, p0, LAnyBar;->row:Ljava/util/List;
+
+    invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v1
+
+    :goto_73
+    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_87
+
+    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v2
+
+    check-cast v2, LAnyButton;
+
+    iget-object v2, v2, LAnyButton;->seen:LAnySpring;
+
+    invoke-virtual {v2, p1, v3}, LAnySpring;->step(FF)Z
+
+    move-result v2
+
+    or-int/2addr v0, v2
+
+    goto :goto_73
+
+    :cond_87
+    iget-object v1, p0, LAnyBar;->leaving:Ljava/util/List;
+
+    invoke-interface {v1}, Ljava/util/List;->size()I
+
+    move-result v1
+
+    sub-int/2addr v1, v6
+
+    :goto_8e
+    if-ltz v1, :cond_b7
+
+    iget-object v2, p0, LAnyBar;->leaving:Ljava/util/List;
+
+    invoke-interface {v2, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
+
+    move-result-object v2
+
+    check-cast v2, LAnyButton;
+
+    iget-object v2, v2, LAnyButton;->seen:LAnySpring;
+
+    invoke-virtual {v2, p1, v3}, LAnySpring;->step(FF)Z
+
+    move-result v2
+
+    or-int/2addr v0, v2
+
+    iget-object v2, p0, LAnyBar;->leaving:Ljava/util/List;
+
+    invoke-interface {v2, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
+
+    move-result-object v2
+
+    check-cast v2, LAnyButton;
+
+    iget-object v2, v2, LAnyButton;->seen:LAnySpring;
+
+    iget v2, v2, LAnySpring;->x:F
+
+    cmpg-float v2, v2, v3
+
+    if-gtz v2, :cond_b4
+
+    iget-object v2, p0, LAnyBar;->leaving:Ljava/util/List;
+
+    invoke-interface {v2, v1}, Ljava/util/List;->remove(I)Ljava/lang/Object;
+
+    :cond_b4
+    add-int/lit8 v1, v1, -0x1
+
+    goto :goto_8e
+
+    :cond_b7
+    if-eqz v0, :cond_bc
+
+    invoke-virtual {p0}, LAnyBar;->invalidate()V
+
+    :cond_bc
+    if-nez v0, :cond_d0
+
+    iget-wide v0, p0, LAnyBar;->emptyAt:J
+
+    const-wide/16 v2, 0x0
+
+    cmp-long p1, v0, v2
+
+    if-eqz p1, :cond_cf
+
+    iget-object p1, p0, LAnyBar;->row:Ljava/util/List;
+
+    invoke-interface {p1}, Ljava/util/List;->isEmpty()Z
+
+    move-result p1
+
+    if-nez p1, :cond_cf
+
+    goto :goto_d0
+
+    :cond_cf
+    const/4 v6, 0x0
+
+    :cond_d0
+    :goto_d0
+    return v6
+.end method
+
+.method sync()V
+    .registers 11
+
+    invoke-virtual {p0}, LAnyBar;->getWidth()I
+
+    move-result v0
+
+    if-nez v0, :cond_7
+
+    return-void
+
+    :cond_7
+    sget-object v0, LAnyBar;->all:Ljava/util/List;
+
+    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    const/4 v1, 0x0
+
+    :cond_e
+    :goto_e
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v2
+
+    const-wide/16 v3, 0x0
+
+    if-eqz v2, :cond_61
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v2
+
+    check-cast v2, LAnyButton;
+
+    iget-object v5, p0, LAnyBar;->ground:LAnyGround;
+
+    iget-object v6, v2, LAnyButton;->mark:LAnyButton$Mark;
+
+    invoke-interface {v5, v6}, LAnyGround;->holds(Landroid/view/View;)Z
+
+    move-result v5
+
+    if-nez v5, :cond_27
+
+    goto :goto_e
+
+    :cond_27
+    invoke-direct {p0, v2}, LAnyBar;->find(LAnyButton;)Z
+
+    move-result v5
+
+    if-nez v5, :cond_3c
+
+    iget-boolean v6, v2, LAnyButton;->fresh:Z
+
+    if-eqz v6, :cond_3c
+
+    invoke-direct {p0, v2}, LAnyBar;->settle(LAnyButton;)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_3c
+
+    iget-object v6, p0, LAnyBar;->ground:LAnyGround;
+
+    invoke-interface {v6}, LAnyGround;->kick()V
+
+    :cond_3c
+    if-nez v5, :cond_41
+
+    iput-wide v3, v2, LAnyButton;->since:J
+
+    goto :goto_50
+
+    :cond_41
+    iget-wide v6, v2, LAnyButton;->since:J
+
+    cmp-long v3, v6, v3
+
+    if-nez v3, :cond_50
+
+    iget-wide v3, p0, LAnyBar;->count:J
+
+    const-wide/16 v6, 0x1
+
+    add-long/2addr v3, v6
+
+    iput-wide v3, p0, LAnyBar;->count:J
+
+    iput-wide v3, v2, LAnyButton;->since:J
+
+    :cond_50
+    :goto_50
+    invoke-virtual {v2, v5}, LAnyButton;->take(Z)V
+
+    if-eqz v5, :cond_e
+
+    if-eqz v1, :cond_5f
+
+    iget-wide v3, v2, LAnyButton;->since:J
+
+    iget-wide v5, v1, LAnyButton;->since:J
+
+    cmp-long v3, v3, v5
+
+    if-lez v3, :cond_e
+
+    :cond_5f
+    move-object v1, v2
+
+    goto :goto_e
+
+    :cond_61
+    new-instance v0, Ljava/util/ArrayList;
+
+    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+
+    invoke-direct {p0}, LAnyBar;->buried()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_7b
+
+    iget-object v1, p0, LAnyBar;->row:Ljava/util/List;
+
+    invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
+
+    move-result v1
+
+    if-nez v1, :cond_77
+
+    invoke-direct {p0}, LAnyBar;->goOnTop()V
+
+    :cond_77
+    iput-wide v3, p0, LAnyBar;->emptyAt:J
+
+    goto/16 :goto_ed
+
+    :cond_7b
+    if-eqz v1, :cond_ca
+
+    invoke-static {v1}, LAnyBar;->host(LAnyButton;)Landroid/view/View;
+
+    move-result-object v2
+
+    sget-object v5, LAnyBar;->all:Ljava/util/List;
+
+    invoke-interface {v5}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v5
+
+    :cond_87
+    :goto_87
+    invoke-interface {v5}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v6
+
+    if-eqz v6, :cond_bf
+
+    invoke-interface {v5}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v6
+
+    check-cast v6, LAnyButton;
+
+    iget-wide v7, v6, LAnyButton;->since:J
+
+    cmp-long v7, v7, v3
+
+    if-eqz v7, :cond_87
+
+    iget-object v7, p0, LAnyBar;->ground:LAnyGround;
+
+    iget-object v8, v6, LAnyButton;->mark:LAnyButton$Mark;
+
+    invoke-interface {v7, v8}, LAnyGround;->holds(Landroid/view/View;)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_87
+
+    invoke-static {v6}, LAnyBar;->host(LAnyButton;)Landroid/view/View;
+
+    move-result-object v7
+
+    if-ne v7, v2, :cond_87
+
+    iget v7, v6, LAnyButton;->y:F
+
+    iget v8, v1, LAnyButton;->y:F
+
+    sub-float/2addr v7, v8
+
+    invoke-static {v7}, Ljava/lang/Math;->abs(F)F
+
+    move-result v7
+
+    const/high16 v8, 0x41600000    # 14.0f
+
+    iget v9, p0, LAnyBar;->dp:F
+
+    mul-float/2addr v9, v8
+
+    cmpg-float v7, v7, v9
+
+    if-gez v7, :cond_87
+
+    invoke-interface {v0, v6}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    goto :goto_87
+
+    :cond_bf
+    new-instance v1, LAnyBar$2;
+
+    invoke-direct {v1, p0}, LAnyBar$2;-><init>(LAnyBar;)V
+
+    invoke-static {v0, v1}, Ljava/util/Collections;->sort(Ljava/util/List;Ljava/util/Comparator;)V
+
+    iput-wide v3, p0, LAnyBar;->emptyAt:J
+
+    goto :goto_ed
+
+    :cond_ca
+    iget-object v1, p0, LAnyBar;->row:Ljava/util/List;
+
+    invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
+
+    move-result v1
+
+    if-nez v1, :cond_ed
+
+    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
+
+    move-result-wide v1
+
+    iget-wide v5, p0, LAnyBar;->emptyAt:J
+
+    cmp-long v3, v5, v3
+
+    if-nez v3, :cond_de
+
+    iput-wide v1, p0, LAnyBar;->emptyAt:J
+
+    :cond_de
+    iget-wide v3, p0, LAnyBar;->emptyAt:J
+
+    sub-long/2addr v1, v3
+
+    const-wide/16 v3, 0x6e
+
+    cmp-long v1, v1, v3
+
+    if-gez v1, :cond_ed
+
+    iget-object v0, p0, LAnyBar;->ground:LAnyGround;
+
+    invoke-interface {v0}, LAnyGround;->kick()V
+
+    return-void
+
+    :cond_ed
+    :goto_ed
+    iget-object v1, p0, LAnyBar;->row:Ljava/util/List;
+
+    invoke-virtual {v0, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_f9
+
+    invoke-direct {p0, v0}, LAnyBar;->change(Ljava/util/List;)V
+
+    goto :goto_104
+
+    :cond_f9
+    iget-object v0, p0, LAnyBar;->row:Ljava/util/List;
+
+    invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
+
+    move-result v0
+
+    if-nez v0, :cond_104
+
+    invoke-direct {p0}, LAnyBar;->follow()V
+
+    :cond_104
+    :goto_104
+    invoke-direct {p0}, LAnyBar;->look()V
+
+    return-void
 .end method

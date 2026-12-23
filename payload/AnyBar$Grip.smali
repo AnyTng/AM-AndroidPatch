@@ -78,7 +78,7 @@
     iget v0, p0, LAnyBar$Grip;->y:F
 
     # invokes: LAnyBar;->over(FF)Ljava/util/List;
-    invoke-static {p1, p2, v0}, LAnyBar;->access$1200(LAnyBar;FF)Ljava/util/List;
+    invoke-static {p1, p2, v0}, LAnyBar;->access$1100(LAnyBar;FF)Ljava/util/List;
 
     move-result-object p1
 
@@ -97,7 +97,7 @@
     iget-object v0, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->row:Ljava/util/List;
-    invoke-static {v0}, LAnyBar;->access$1300(LAnyBar;)Ljava/util/List;
+    invoke-static {v0}, LAnyBar;->access$1200(LAnyBar;)Ljava/util/List;
 
     move-result-object v0
 
@@ -246,7 +246,7 @@
     iget-object v0, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->dark:LAnySpring;
-    invoke-static {v0}, LAnyBar;->access$2200(LAnyBar;)LAnySpring;
+    invoke-static {v0}, LAnyBar;->access$2000(LAnyBar;)LAnySpring;
 
     move-result-object v0
 
@@ -294,7 +294,7 @@
     iget-object v3, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->dp:F
-    invoke-static {v3}, LAnyBar;->access$1900(LAnyBar;)F
+    invoke-static {v3}, LAnyBar;->access$1700(LAnyBar;)F
 
     move-result v3
 
@@ -326,106 +326,82 @@
     iget-object v1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->back:LAnyBar$Shape;
-    invoke-static {v1}, LAnyBar;->access$800(LAnyBar;)LAnyBar$Shape;
+    invoke-static {v1}, LAnyBar;->access$700(LAnyBar;)LAnyBar$Shape;
 
     move-result-object v1
 
-    if-ne v0, v1, :cond_11
-
-    iget-object v0, p0, LAnyBar$Grip;->this$0:LAnyBar;
-
-    # getter for: LAnyBar;->back:LAnyBar$Shape;
-    invoke-static {v0}, LAnyBar;->access$800(LAnyBar;)LAnyBar$Shape;
-
-    move-result-object v0
-
-    goto :goto_39
-
-    :cond_11
-    iget-object v0, p0, LAnyBar$Grip;->this$0:LAnyBar;
-
-    # getter for: LAnyBar;->joined:Z
-    invoke-static {v0}, LAnyBar;->access$1400(LAnyBar;)Z
-
-    move-result v0
-
-    if-nez v0, :cond_33
+    if-eq v0, v1, :cond_24
 
     iget-object v0, p0, LAnyBar$Grip;->s:LAnyBar$Shape;
 
     iget-object v1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->main:LAnyBar$Shape;
-    invoke-static {v1}, LAnyBar;->access$600(LAnyBar;)LAnyBar$Shape;
+    invoke-static {v1}, LAnyBar;->access$500(LAnyBar;)LAnyBar$Shape;
 
     move-result-object v1
 
-    if-ne v0, v1, :cond_2c
+    if-ne v0, v1, :cond_1d
 
     iget-object v0, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
-    # getter for: LAnyBar;->mains:I
-    invoke-static {v0}, LAnyBar;->access$1500(LAnyBar;)I
+    # getter for: LAnyBar;->two:Z
+    invoke-static {v0}, LAnyBar;->access$1300(LAnyBar;)Z
 
     move-result v0
 
-    if-lez v0, :cond_2c
+    if-eqz v0, :cond_1d
 
-    goto :goto_33
+    goto :goto_24
 
-    :cond_2c
+    :cond_1d
     iget-object v0, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->end:LAnyBar$Shape;
-    invoke-static {v0}, LAnyBar;->access$700(LAnyBar;)LAnyBar$Shape;
-
-    move-result-object v0
-
-    goto :goto_39
-
-    :cond_33
-    :goto_33
-    iget-object v0, p0, LAnyBar$Grip;->this$0:LAnyBar;
-
-    # getter for: LAnyBar;->main:LAnyBar$Shape;
     invoke-static {v0}, LAnyBar;->access$600(LAnyBar;)LAnyBar$Shape;
 
     move-result-object v0
 
-    :goto_39
+    goto :goto_26
+
+    :cond_24
+    :goto_24
+    iget-object v0, p0, LAnyBar$Grip;->s:LAnyBar$Shape;
+
+    :goto_26
     iget-object v1, p0, LAnyBar$Grip;->s:LAnyBar$Shape;
 
-    if-eq v0, v1, :cond_56
+    if-eq v0, v1, :cond_43
 
     iget-object v1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->away:LAnyBar$Shape;
-    invoke-static {v1}, LAnyBar;->access$1600(LAnyBar;)LAnyBar$Shape;
+    invoke-static {v1}, LAnyBar;->access$1400(LAnyBar;)LAnyBar$Shape;
 
     move-result-object v1
 
     iget-object v2, p0, LAnyBar$Grip;->s:LAnyBar$Shape;
 
-    if-ne v1, v2, :cond_54
+    if-ne v1, v2, :cond_41
 
     iget-object v1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->taker:LAnyBar$Grip;
-    invoke-static {v1}, LAnyBar;->access$1700(LAnyBar;)LAnyBar$Grip;
+    invoke-static {v1}, LAnyBar;->access$1500(LAnyBar;)LAnyBar$Grip;
 
     move-result-object v1
 
-    if-ne v1, p0, :cond_54
+    if-ne v1, p0, :cond_41
 
     iget-object v1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # setter for: LAnyBar;->away:LAnyBar$Shape;
-    invoke-static {v1, v0}, LAnyBar;->access$1602(LAnyBar;LAnyBar$Shape;)LAnyBar$Shape;
+    invoke-static {v1, v0}, LAnyBar;->access$1402(LAnyBar;LAnyBar$Shape;)LAnyBar$Shape;
 
-    :cond_54
+    :cond_41
     iput-object v0, p0, LAnyBar$Grip;->s:LAnyBar$Shape;
 
-    :cond_56
+    :cond_43
     const/4 v0, 0x0
 
     invoke-direct {p0, v0}, LAnyBar$Grip;->read(LAnyButton;)V
@@ -440,7 +416,7 @@
 
     cmpl-float v0, v0, v1
 
-    if-lez v0, :cond_79
+    if-lez v0, :cond_66
 
     iget-object v0, p0, LAnyBar$Grip;->clear:Ljava/util/List;
 
@@ -451,7 +427,7 @@
     iget v3, p0, LAnyBar$Grip;->y:F
 
     # invokes: LAnyBar;->over(FF)Ljava/util/List;
-    invoke-static {v1, v2, v3}, LAnyBar;->access$1200(LAnyBar;FF)Ljava/util/List;
+    invoke-static {v1, v2, v3}, LAnyBar;->access$1100(LAnyBar;FF)Ljava/util/List;
 
     move-result-object v1
 
@@ -459,16 +435,16 @@
 
     move-result v0
 
-    if-eqz v0, :cond_79
+    if-eqz v0, :cond_66
 
     const/4 v0, 0x1
 
-    goto :goto_7a
+    goto :goto_67
 
-    :cond_79
+    :cond_66
     const/4 v0, 0x0
 
-    :goto_7a
+    :goto_67
     return v0
 .end method
 
@@ -480,7 +456,7 @@
     iget-object v1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->pressed:LAnyBar$Shape;
-    invoke-static {v1}, LAnyBar;->access$1800(LAnyBar;)LAnyBar$Shape;
+    invoke-static {v1}, LAnyBar;->access$1600(LAnyBar;)LAnyBar$Shape;
 
     move-result-object v1
 
@@ -491,7 +467,7 @@
     iget-object v0, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->glow:LAnySpring;
-    invoke-static {v0}, LAnyBar;->access$2100(LAnyBar;)LAnySpring;
+    invoke-static {v0}, LAnyBar;->access$1900(LAnyBar;)LAnySpring;
 
     move-result-object v0
 
@@ -515,31 +491,31 @@
     iget-object v0, p0, LAnyBar$Grip;->s:LAnyBar$Shape;
 
     # setter for: LAnyBar;->away:LAnyBar$Shape;
-    invoke-static {p1, v0}, LAnyBar;->access$1602(LAnyBar;LAnyBar$Shape;)LAnyBar$Shape;
+    invoke-static {p1, v0}, LAnyBar;->access$1402(LAnyBar;LAnyBar$Shape;)LAnyBar$Shape;
 
     iget-object p1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # setter for: LAnyBar;->taker:LAnyBar$Grip;
-    invoke-static {p1, p0}, LAnyBar;->access$1702(LAnyBar;LAnyBar$Grip;)LAnyBar$Grip;
+    invoke-static {p1, p0}, LAnyBar;->access$1502(LAnyBar;LAnyBar$Grip;)LAnyBar$Grip;
 
     iget-object p1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     const-wide/16 v0, 0x0
 
     # setter for: LAnyBar;->tapped:J
-    invoke-static {p1, v0, v1}, LAnyBar;->access$2302(LAnyBar;J)J
+    invoke-static {p1, v0, v1}, LAnyBar;->access$2102(LAnyBar;J)J
 
     iget-object p1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     const/4 v0, 0x0
 
     # invokes: LAnyBar;->letGo(Z)V
-    invoke-static {p1, v0}, LAnyBar;->access$2400(LAnyBar;Z)V
+    invoke-static {p1, v0}, LAnyBar;->access$2200(LAnyBar;Z)V
 
     iget-object p1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->press:LAnySpring;
-    invoke-static {p1}, LAnyBar;->access$2000(LAnyBar;)LAnySpring;
+    invoke-static {p1}, LAnyBar;->access$1800(LAnyBar;)LAnySpring;
 
     move-result-object p1
 
@@ -550,7 +526,7 @@
     iget-object p1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->glow:LAnySpring;
-    invoke-static {p1}, LAnyBar;->access$2100(LAnyBar;)LAnySpring;
+    invoke-static {p1}, LAnyBar;->access$1900(LAnyBar;)LAnySpring;
 
     move-result-object p1
 
@@ -559,7 +535,7 @@
     iget-object p1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->pullX:LAnySpring;
-    invoke-static {p1}, LAnyBar;->access$2500(LAnyBar;)LAnySpring;
+    invoke-static {p1}, LAnyBar;->access$2300(LAnyBar;)LAnySpring;
 
     move-result-object p1
 
@@ -568,7 +544,7 @@
     iget-object p1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->pullY:LAnySpring;
-    invoke-static {p1}, LAnyBar;->access$2600(LAnyBar;)LAnySpring;
+    invoke-static {p1}, LAnyBar;->access$2400(LAnyBar;)LAnySpring;
 
     move-result-object p1
 
@@ -580,7 +556,7 @@
     iget-object p1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->taker:LAnyBar$Grip;
-    invoke-static {p1}, LAnyBar;->access$1700(LAnyBar;)LAnyBar$Grip;
+    invoke-static {p1}, LAnyBar;->access$1500(LAnyBar;)LAnyBar$Grip;
 
     move-result-object p1
 
@@ -591,12 +567,12 @@
     const/4 v0, 0x0
 
     # setter for: LAnyBar;->away:LAnyBar$Shape;
-    invoke-static {p1, v0}, LAnyBar;->access$1602(LAnyBar;LAnyBar$Shape;)LAnyBar$Shape;
+    invoke-static {p1, v0}, LAnyBar;->access$1402(LAnyBar;LAnyBar$Shape;)LAnyBar$Shape;
 
     iget-object p1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # setter for: LAnyBar;->taker:LAnyBar$Grip;
-    invoke-static {p1, v0}, LAnyBar;->access$1702(LAnyBar;LAnyBar$Grip;)LAnyBar$Grip;
+    invoke-static {p1, v0}, LAnyBar;->access$1502(LAnyBar;LAnyBar$Grip;)LAnyBar$Grip;
 
     :cond_54
     :goto_54
@@ -615,7 +591,7 @@
     iget-object v1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->pressed:LAnyBar$Shape;
-    invoke-static {v1}, LAnyBar;->access$1800(LAnyBar;)LAnyBar$Shape;
+    invoke-static {v1}, LAnyBar;->access$1600(LAnyBar;)LAnyBar$Shape;
 
     move-result-object v1
 
@@ -626,7 +602,7 @@
     iget-object v0, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->dp:F
-    invoke-static {v0}, LAnyBar;->access$1900(LAnyBar;)F
+    invoke-static {v0}, LAnyBar;->access$1700(LAnyBar;)F
 
     move-result v0
 
@@ -637,7 +613,7 @@
     iget-object v1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->press:LAnySpring;
-    invoke-static {v1}, LAnyBar;->access$2000(LAnyBar;)LAnySpring;
+    invoke-static {v1}, LAnyBar;->access$1800(LAnyBar;)LAnySpring;
 
     move-result-object v1
 

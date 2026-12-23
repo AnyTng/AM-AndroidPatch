@@ -19,9 +19,13 @@
 # static fields
 .field static final BACK:I = 0x2
 
+.field static final CLOSE:I = 0x5
+
 .field static final DONE:I = 0x4
 
 .field static final MORE:I = 0x1
+
+.field private static final NAMES:[[Ljava/lang/String;
 
 .field static final OTHER:I = 0x0
 
@@ -30,6 +34,10 @@
 .field private static final TAG:Ljava/lang/String; = "AnyButton"
 
 .field private static glass:LAnyGlass;
+
+.field private static in:Landroid/app/Activity;
+
+.field private static nothing:Leightbitlab/com/blurview/BlurTarget;
 
 .field private static now:LAnyButton;
 
@@ -65,6 +73,8 @@
 
 .field private ring:I
 
+.field seat:F
+
 .field final seen:LAnySpring;
 
 .field final shown:Landroid/graphics/RenderNode;
@@ -87,6 +97,84 @@
 
 
 # direct methods
+.method static constructor <clinit>()V
+    .registers 7
+
+    const/4 v0, 0x5
+
+    new-array v0, v0, [[Ljava/lang/String;
+
+    const/4 v1, 0x1
+
+    new-array v2, v1, [Ljava/lang/String;
+
+    const-string v3, "more_options"
+
+    const/4 v4, 0x0
+
+    aput-object v3, v2, v4
+
+    aput-object v2, v0, v4
+
+    const/4 v2, 0x2
+
+    new-array v3, v2, [Ljava/lang/String;
+
+    const-string v5, "navigate_up"
+
+    aput-object v5, v3, v4
+
+    const-string v5, "nav_app_bar_navigate_up_description"
+
+    aput-object v5, v3, v1
+
+    aput-object v3, v0, v1
+
+    new-array v3, v1, [Ljava/lang/String;
+
+    const-string v5, "share"
+
+    aput-object v5, v3, v4
+
+    aput-object v3, v0, v2
+
+    const/4 v3, 0x3
+
+    new-array v5, v3, [Ljava/lang/String;
+
+    const-string v6, "library_edit_done"
+
+    aput-object v6, v5, v4
+
+    const-string v6, "done"
+
+    aput-object v6, v5, v1
+
+    const-string v6, "ok"
+
+    aput-object v6, v5, v2
+
+    aput-object v5, v0, v3
+
+    new-array v2, v2, [Ljava/lang/String;
+
+    const-string v3, "ax_close_button"
+
+    aput-object v3, v2, v4
+
+    const-string v3, "cancel"
+
+    aput-object v3, v2, v1
+
+    const/4 v1, 0x4
+
+    aput-object v2, v0, v1
+
+    sput-object v0, LAnyButton;->NAMES:[[Ljava/lang/String;
+
+    return-void
+.end method
+
 .method private constructor <init>(Lapple/Function1;)V
     .registers 5
 
@@ -194,7 +282,7 @@
 .end method
 
 .method public static activity(Landroid/app/Activity;)Landroid/app/Activity;
-    .registers 3
+    .registers 5
 
     const/4 v0, 0x0
 
@@ -206,43 +294,49 @@
 
     sput-object v1, LAnyButton;->glass:LAnyGlass;
 
-    if-nez v1, :cond_d
-
-    move-object v1, v0
-
-    goto :goto_17
-
-    :cond_d
-    iget-object v1, v1, LAnyGlass;->root:Landroid/view/ViewGroup;
-
-    invoke-virtual {v1}, Landroid/view/ViewGroup;->getContext()Landroid/content/Context;
+    invoke-static {}, LAnyGlass;->activity()Landroid/app/Activity;
 
     move-result-object v1
 
-    invoke-static {v1}, LAnyGlass;->activity(Landroid/content/Context;)Landroid/app/Activity;
+    if-eqz v1, :cond_13
 
-    move-result-object v1
+    if-eqz p0, :cond_15
 
-    :goto_17
-    if-eqz v1, :cond_1d
+    if-eq p0, v1, :cond_15
 
-    if-eqz p0, :cond_1f
-
-    if-eq p0, v1, :cond_1f
-
-    :cond_1d
+    :cond_13
     sput-object v0, LAnyButton;->glass:LAnyGlass;
 
-    :cond_1f
-    if-nez p0, :cond_26
+    :cond_15
+    sget v2, Landroid/os/Build$VERSION;->SDK_INT:I
 
-    sget-object v0, LAnyButton;->glass:LAnyGlass;
+    const/16 v3, 0x21
 
-    if-eqz v0, :cond_26
+    if-ge v2, v3, :cond_1c
 
-    move-object p0, v1
+    goto :goto_21
+
+    :cond_1c
+    if-eqz p0, :cond_20
+
+    move-object v0, p0
+
+    goto :goto_21
+
+    :cond_20
+    move-object v0, v1
+
+    :goto_21
+    sput-object v0, LAnyButton;->in:Landroid/app/Activity;
+
+    if-nez v0, :cond_26
+
+    goto :goto_27
 
     :cond_26
+    move-object p0, v0
+
+    :goto_27
     return-object p0
 .end method
 
@@ -515,101 +609,82 @@
 .end method
 
 .method private static kind(Ljava/lang/String;)I
-    .registers 5
-
-    invoke-static {}, LAnyGlass;->live()LAnyGlass;
-
-    move-result-object v0
+    .registers 9
 
     invoke-virtual {p0}, Ljava/lang/String;->isEmpty()Z
 
-    move-result v1
+    move-result v0
 
-    const/4 v2, 0x0
+    const/4 v1, 0x0
 
-    if-nez v1, :cond_4d
+    if-nez v0, :cond_39
 
-    if-nez v0, :cond_e
+    sget-object v0, LAnyButton;->in:Landroid/app/Activity;
 
-    goto :goto_4d
+    if-nez v0, :cond_c
 
-    :cond_e
-    iget-object v1, v0, LAnyGlass;->root:Landroid/view/ViewGroup;
+    goto :goto_39
 
-    const-string v3, "more_options"
+    :cond_c
+    move v0, v1
 
-    invoke-static {v1, v3}, LAnyButton;->string(Landroid/view/View;Ljava/lang/String;)Ljava/lang/String;
+    :goto_d
+    sget-object v2, LAnyButton;->NAMES:[[Ljava/lang/String;
 
-    move-result-object v1
+    array-length v3, v2
 
-    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    if-ge v0, v3, :cond_39
 
-    move-result v1
+    aget-object v2, v2, v0
 
-    if-eqz v1, :cond_1e
+    array-length v3, v2
 
-    const/4 p0, 0x1
+    move v4, v1
 
-    return p0
+    :goto_16
+    if-ge v4, v3, :cond_36
 
-    :cond_1e
-    iget-object v1, v0, LAnyGlass;->root:Landroid/view/ViewGroup;
+    aget-object v5, v2, v4
 
-    const-string v3, "navigate_up"
+    sget-object v6, LAnyButton;->in:Landroid/app/Activity;
 
-    invoke-static {v1, v3}, LAnyButton;->string(Landroid/view/View;Ljava/lang/String;)Ljava/lang/String;
+    const-string v7, "string"
 
-    move-result-object v1
+    invoke-static {v6, v5, v7}, LAnyNames;->id(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I
 
-    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v5
 
-    move-result v1
+    if-eqz v5, :cond_33
 
-    if-eqz v1, :cond_2e
+    sget-object v6, LAnyButton;->in:Landroid/app/Activity;
 
-    const/4 p0, 0x2
+    invoke-virtual {v6, v5}, Landroid/app/Activity;->getString(I)Ljava/lang/String;
 
-    return p0
+    move-result-object v5
 
-    :cond_2e
-    iget-object v1, v0, LAnyGlass;->root:Landroid/view/ViewGroup;
+    invoke-virtual {p0, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    const-string v3, "library_edit_done"
+    move-result v5
 
-    invoke-static {v1, v3}, LAnyButton;->string(Landroid/view/View;Ljava/lang/String;)Ljava/lang/String;
+    if-eqz v5, :cond_33
 
-    move-result-object v1
+    add-int/lit8 v0, v0, 0x1
 
-    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    return v0
 
-    move-result v1
+    :cond_33
+    add-int/lit8 v4, v4, 0x1
 
-    if-eqz v1, :cond_3e
+    goto :goto_16
 
-    const/4 p0, 0x4
+    :cond_36
+    add-int/lit8 v0, v0, 0x1
 
-    return p0
+    goto :goto_d
 
-    :cond_3e
-    iget-object v0, v0, LAnyGlass;->root:Landroid/view/ViewGroup;
-
-    const-string v1, "share"
-
-    invoke-static {v0, v1}, LAnyButton;->string(Landroid/view/View;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p0
-
-    if-eqz p0, :cond_4d
-
-    const/4 v2, 0x3
-
-    :cond_4d
-    :goto_4d
-    return v2
+    :cond_39
+    :goto_39
+    return v1
 .end method
 
 .method private picture()V
@@ -757,38 +832,6 @@
     return p0
 .end method
 
-.method private static string(Landroid/view/View;Ljava/lang/String;)Ljava/lang/String;
-    .registers 4
-
-    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
-
-    move-result-object v0
-
-    const-string v1, "string"
-
-    invoke-static {v0, p1, v1}, LAnyNames;->id(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I
-
-    move-result p1
-
-    if-nez p1, :cond_f
-
-    const-string p0, ""
-
-    goto :goto_17
-
-    :cond_f
-    invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
-
-    move-result-object p0
-
-    invoke-virtual {p0, p1}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
-
-    move-result-object p0
-
-    :goto_17
-    return-object p0
-.end method
-
 .method public static tap(Lapple/Function0;)Lapple/Function0;
     .registers 2
 
@@ -808,15 +851,45 @@
 .method public static target(Leightbitlab/com/blurview/BlurTarget;)Leightbitlab/com/blurview/BlurTarget;
     .registers 2
 
-    if-nez p0, :cond_8
+    if-nez p0, :cond_21
 
-    sget-object v0, LAnyButton;->glass:LAnyGlass;
+    sget-object v0, LAnyButton;->in:Landroid/app/Activity;
 
-    if-eqz v0, :cond_8
+    if-nez v0, :cond_7
 
-    iget-object p0, v0, LAnyGlass;->page:Leightbitlab/com/blurview/BlurTarget;
+    goto :goto_21
 
-    :cond_8
+    :cond_7
+    sget-object p0, LAnyButton;->glass:LAnyGlass;
+
+    if-eqz p0, :cond_e
+
+    iget-object p0, p0, LAnyGlass;->page:Leightbitlab/com/blurview/BlurTarget;
+
+    return-object p0
+
+    :cond_e
+    sget-object p0, LAnyButton;->nothing:Leightbitlab/com/blurview/BlurTarget;
+
+    if-nez p0, :cond_1f
+
+    new-instance p0, Leightbitlab/com/blurview/BlurTarget;
+
+    sget-object v0, LAnyButton;->in:Landroid/app/Activity;
+
+    invoke-virtual {v0}, Landroid/app/Activity;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    invoke-direct {p0, v0}, Leightbitlab/com/blurview/BlurTarget;-><init>(Landroid/content/Context;)V
+
+    sput-object p0, LAnyButton;->nothing:Leightbitlab/com/blurview/BlurTarget;
+
+    :cond_1f
+    sget-object p0, LAnyButton;->nothing:Leightbitlab/com/blurview/BlurTarget;
+
+    :cond_21
+    :goto_21
     return-object p0
 .end method
 
@@ -910,7 +983,7 @@
 .method public static view(Lapple/Function1;)Lapple/Function1;
     .registers 2
 
-    sget-object v0, LAnyButton;->glass:LAnyGlass;
+    sget-object v0, LAnyButton;->in:Landroid/app/Activity;
 
     if-nez v0, :cond_5
 
@@ -1204,6 +1277,8 @@
 
     const/4 v3, 0x4
 
+    const v5, 0x40d33333    # 6.6f
+
     if-ne v0, v3, :cond_c1
 
     iget-object v0, p0, LAnyButton;->paint:Landroid/graphics/Paint;
@@ -1228,11 +1303,9 @@
 
     mul-float/2addr v1, p2
 
-    const v2, 0x40d33333    # 6.6f
+    mul-float/2addr v5, p2
 
-    mul-float/2addr v2, p2
-
-    invoke-virtual {v0, v1, v2}, Landroid/graphics/Path;->lineTo(FF)V
+    invoke-virtual {v0, v1, v5}, Landroid/graphics/Path;->lineTo(FF)V
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
@@ -1246,10 +1319,39 @@
 
     invoke-virtual {v0, v1, p2}, Landroid/graphics/Path;->lineTo(FF)V
 
-    goto/16 :goto_167
+    goto/16 :goto_185
 
     :cond_c1
-    if-ne v0, v1, :cond_e3
+    const/4 v2, 0x5
+
+    if-ne v0, v2, :cond_df
+
+    iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
+
+    const v1, -0x3f2ccccd    # -6.6f
+
+    mul-float/2addr v1, p2
+
+    invoke-virtual {v0, v1, v1}, Landroid/graphics/Path;->moveTo(FF)V
+
+    iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
+
+    mul-float/2addr p2, v5
+
+    invoke-virtual {v0, p2, p2}, Landroid/graphics/Path;->lineTo(FF)V
+
+    iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
+
+    invoke-virtual {v0, p2, v1}, Landroid/graphics/Path;->moveTo(FF)V
+
+    iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
+
+    invoke-virtual {v0, v1, p2}, Landroid/graphics/Path;->lineTo(FF)V
+
+    goto/16 :goto_185
+
+    :cond_df
+    if-ne v0, v1, :cond_101
 
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
@@ -1279,9 +1381,9 @@
 
     invoke-virtual {v0, v1, p2}, Landroid/graphics/Path;->lineTo(FF)V
 
-    goto/16 :goto_167
+    goto/16 :goto_185
 
-    :cond_e3
+    :cond_101
     iget-object v0, p0, LAnyButton;->path:Landroid/graphics/Path;
 
     const v1, -0x3f6ccccd    # -4.6f
@@ -1402,7 +1504,7 @@
 
     invoke-virtual {v0, p2, v1}, Landroid/graphics/Path;->lineTo(FF)V
 
-    :goto_167
+    :goto_185
     iget-object p2, p0, LAnyButton;->path:Landroid/graphics/Path;
 
     iget-object v0, p0, LAnyButton;->paint:Landroid/graphics/Paint;
