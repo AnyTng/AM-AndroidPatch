@@ -69,7 +69,7 @@ def put_dex_first(source, target, dex):
     if listed:
         # Without it, Android runs the app through its interpreter for days.
         new.update({prof.PROFILE: listed[0], prof.SUMMARY: listed[1]})
-        last[prof.EARLY] = (listed[0], zipfile.ZIP_STORED)
+        last[prof.EARLY] = (listed[2], zipfile.ZIP_STORED)
     rewrite(source, target, dict(new, **{dex_name(1): dex}), last)
 
 
