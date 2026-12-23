@@ -3388,8 +3388,36 @@
 
     const/4 v2, 0x0
 
-    if-ne p1, v0, :cond_23
+    if-eq p1, v0, :cond_23
 
+    if-eqz v0, :cond_20
+
+    iget-boolean v3, p0, LAnyBar;->joined:Z
+
+    if-nez v3, :cond_19
+
+    iget v3, p0, LAnyBar;->mains:I
+
+    if-nez v3, :cond_20
+
+    :cond_19
+    iget-object v3, p0, LAnyBar;->back:LAnyBar$Shape;
+
+    if-eq p1, v3, :cond_20
+
+    if-eq v0, v3, :cond_20
+
+    goto :goto_23
+
+    :cond_20
+    move v0, v2
+
+    move v3, v0
+
+    goto :goto_36
+
+    :cond_23
+    :goto_23
     const/high16 v0, 0x40a00000    # 5.0f
 
     iget v3, p0, LAnyBar;->dp:F
@@ -3412,14 +3440,7 @@
 
     iget v3, v3, LAnySpring;->x:F
 
-    goto :goto_25
-
-    :cond_23
-    move v0, v2
-
-    move v3, v0
-
-    :goto_25
+    :goto_36
     iget-object v4, p1, LAnyBar$Shape;->seen:LAnySpring;
 
     iget v4, v4, LAnySpring;->x:F

@@ -758,33 +758,25 @@
 .end method
 
 .method private static string(Landroid/view/View;Ljava/lang/String;)Ljava/lang/String;
-    .registers 5
-
-    invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
-
-    move-result-object v0
+    .registers 4
 
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
-    move-result-object v1
+    move-result-object v0
 
-    invoke-virtual {v1}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+    const-string v1, "string"
 
-    move-result-object v1
-
-    const-string v2, "string"
-
-    invoke-virtual {v0, p1, v2, v1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+    invoke-static {v0, p1, v1}, LAnyNames;->id(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result p1
 
-    if-nez p1, :cond_17
+    if-nez p1, :cond_f
 
     const-string p0, ""
 
-    goto :goto_1f
+    goto :goto_17
 
-    :cond_17
+    :cond_f
     invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
 
     move-result-object p0
@@ -793,7 +785,7 @@
 
     move-result-object p0
 
-    :goto_1f
+    :goto_17
     return-object p0
 .end method
 

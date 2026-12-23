@@ -135,6 +135,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     private static final List<String> NESTS = Arrays.asList("SLEEP_TIMER", "SORT_PLAYLIST");
     /** How long a menu takes to look like its button again. A page without that button comes only then. */
     private static final long FOLD = 240;
+    /** By then a menu's window has shown something, or Android doesn't say so, in seconds. */
+    private static final float LATEST = 0.06f;
     /** After this long, the app isn't going to bring them any more. */
     private static final long PATIENCE = 1200;
 
@@ -218,7 +220,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     /** Only this menu closes, and the one above stays. */
     private boolean back;
     /** The menu before this one, still on its way back. */
-    private final AnyMenu old;
+    private AnyMenu old;
     private final float flash;
     private ActionSheetDialogFragment sheet;
     private final Picture icon;
@@ -247,6 +249,10 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     };
 
     private boolean started;
+    /** Its window can show something by now. Until then the button stays where it is, or it would be gone for a moment. */
+    private boolean moves;
+    private volatile boolean shows;
+    private float waited;
     private boolean closing;
     private boolean gone;
     private boolean running;
@@ -295,7 +301,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         try {
             AnyMenu o = open;
             if (f.getClass() != ActionSheetDialogFragment.class) {
-                if (o == null || !o.nests || !o.started || o.closing) return null;
+                if (o == null || !o.nests || !o.moves || o.closing) return null;
                 if (o.inner != null) o.inner.finish();
                 // That one gave its option back, but it is the one that leads here again.
                 o.nests = true;
@@ -673,7 +679,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     }
 
     private void font(TextView t, String name) {
-        int f = getContext().getResources().getIdentifier(name, "font", getContext().getPackageName());
+        int f = AnyNames.id(getContext(), name, "font");
         try {
             if (f != 0) t.setTypeface(getContext().getResources().getFont(f));
         } catch (Resources.NotFoundException e) {
@@ -686,7 +692,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     }
 
     private int id(String name) {
-        return getContext().getResources().getIdentifier(name, "id", getContext().getPackageName());
+        return AnyNames.id(getContext(), name, "id");
     }
 
     private static void leave(View v) {
@@ -695,7 +701,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
     /** The glass goes back into the button first, and the window closes after it. */
     @Override public void dismiss() {
-        if (Looper.myLooper() != Looper.getMainLooper() || !started || gone) {
+        if (Looper.myLooper() != Looper.getMainLooper() || !moves || gone) {
             if (Looper.myLooper() == Looper.getMainLooper()) finish();
             else super.dismiss();
             return;
@@ -756,6 +762,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     private void finish() {
         if (gone) return;
         gone = true;
+        stage.free();
         // Without a start it had nothing to close.
         if (above != null && !closing) above.release(true);
         if (above != null) above.alone();
@@ -780,6 +787,17 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
     private void start() {
         started = true;
+        stage.getViewTreeObserver().registerFrameCommitCallback(new Runnable() {
+            @Override public void run() {
+                shows = true;
+            }
+        });
+        kick();
+    }
+
+    /** Takes the button or the cover off the page, and starts from there in the same frame. */
+    private void go() {
+        moves = true;
         if (anchor != null) drop.swell = anchor.swell();
         // A quick finger can open the menu again before the last one is back. The glass turns round where it is.
         boolean turns = old != null && !old.gone && (anchor != null ? old.anchor != null : button != null && old.button == button);
@@ -805,7 +823,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         } else if (lift != null) lift.open();
         else drop.open();
         if (turns) drop.from(old.drop);
-        kick();
+        old = null;
     }
 
     /** One drawing of the main window. Its views redraw themselves inside it. */
@@ -830,6 +848,15 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         if (gone) return;
         float dt = last == 0 ? 1f / 120f : Math.max(0f, Math.min(1f / 30f, (now - last) / 1e9f));
         last = now;
+        if (!moves) {
+            waited += dt;
+            if (!shows && waited < LATEST) {
+                running = true;
+                choreographer.postFrameCallback(this);
+                return;
+            }
+            go();
+        }
         if (!ValueAnimator.areAnimatorsEnabled()) dt = 10f;
         if (closing && anchor != null) {
             if (!anchor.find()) {
@@ -875,7 +902,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         CharSequence words = v.getContentDescription();
         if (words == null) return;
         for (String s : BUTTON_WORDS) {
-            int id = r.getIdentifier(s, "string", v.getContext().getPackageName());
+            int id = AnyNames.id(v.getContext(), s, "string");
             if (id != 0 && words.toString().contentEquals(r.getString(id))) {
                 hush(v);
                 return;
@@ -919,13 +946,13 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         final Rows rows;
         private final ScrollView scroll;
         private final AnyMaterial.Pane pane = material.new Pane();
-        private final RuntimeShader bend = new RuntimeShader(AnyShaders.ROWS);
+        private final RuntimeShader bend = AnyShaders.take(AnyShaders.ROWS);
         private final RenderNode list = new RenderNode("menu rows");
         private final RenderNode bent = new RenderNode("menu rows bent");
         private final RenderNode ghost = new RenderNode("menu icon");
         private final AnyMaterial.Light light = new AnyMaterial.Light();
         private final AnyMaterial.Light flare = new AnyMaterial.Light();
-        private final RuntimeShader iconBend = new RuntimeShader(AnyShaders.ROWS);
+        private final RuntimeShader iconBend = AnyShaders.take(AnyShaders.ROWS);
         private final RenderNode cover = new RenderNode("menu cover");
         private final RenderNode card = new RenderNode("menu card");
         private final RenderNode lifted = new RenderNode("menu cover and card");
@@ -935,6 +962,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         private final RectF a = new RectF();
         private final RectF b = new RectF();
         private final RectF tmp = new RectF();
+        /** Where [a] would be without the pull of the finger. */
+        private final RectF calm = new RectF();
         private final int slop;
         private Picture kept;
         /** The menu below as it was when this one opened. */
@@ -963,6 +992,10 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         private boolean outside;
         private boolean moved;
         private boolean scrolled;
+        /** The finger has been in the menu. One that still rests on the cover doesn't pull. */
+        private boolean entered;
+        /** How far the finger has gone on since the options couldn't scroll any further. */
+        private float past;
         private float startX;
         private float startY;
         private float x;
@@ -992,9 +1025,16 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             thumb.setSize((int) (3 * dp), (int) (24 * dp));
             scroll.setVerticalScrollbarThumbDrawable(new InsetDrawable(thumb, 0, (int) (24 * dp), (int) (3 * dp), (int) (24 * dp)));
             scroll.setScrollBarSize((int) (6 * dp));
-            scroll.setOverScrollMode(OVER_SCROLL_IF_CONTENT_SCROLLS);
+            scroll.setOverScrollMode(OVER_SCROLL_NEVER);
             scroll.addView(rows, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             addView(scroll);
+        }
+
+        /** Nothing is drawn any more. */
+        void free() {
+            pane.free();
+            AnyShaders.give(AnyShaders.ROWS, bend);
+            AnyShaders.give(AnyShaders.ROWS, iconBend);
         }
 
         void source(View v, ViewGroup list) {
@@ -1186,7 +1226,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             drop.place(bx, by, ix, iy, ix + w, iy + h);
             if (h == 0) return;
             if (!started) start();
-            else if (!closing) {
+            else if (!closing && moves) {
                 drop.settle();
                 kick();
             }
@@ -1222,13 +1262,32 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             b.set(drop.buttonX() - wide, drop.buttonY() - s, drop.buttonX() + wide, drop.buttonY() + s);
         }
 
+        /** Stretches [a] the way the finger pulls, for a menu that hangs from what is above it. */
+        private void pull() {
+            calm.set(a);
+            float px = pullX.x, py = pullY.x;
+            float w = Math.max(1f, a.width() - 1.05f * py + 0.15f * Math.abs(px)), h = Math.max(1f, a.height() + 0.75f * py - 0.9f * Math.abs(px));
+            float cx = a.centerX() + px, cy = a.centerY() + py;
+            a.set(cx - w / 2f, cy - h / 2f, cx + w / 2f, cy + h / 2f);
+        }
+
+        /** Whatever is drawn after this for [calm] ends up in [a]. */
+        private void along(Canvas c) {
+            c.translate(a.left, a.top);
+            c.scale(a.width() / Math.max(1f, calm.width()), a.height() / Math.max(1f, calm.height()));
+            c.translate(-calm.left, -calm.top);
+        }
+
         private boolean still() {
             return !closing && drop.x.idle() && drop.y.idle() && drop.w.idle() && drop.h.idle() && drop.r.idle()
                 && drop.scale.idle() && drop.rowsY.idle();
         }
 
         @Override protected void dispatchDraw(Canvas screen) {
-            if (!started || gone || !screen.isHardwareAccelerated()) return;
+            if (!moves || gone || !screen.isHardwareAccelerated()) return;
+            // While the app is out of sight, Android empties every drawing that isn't a view's own.
+            if (!page.hasDisplayList()) picturePage();
+            if (lift != null && lift.cover && !cover.hasDisplayList() && hold.view.isAttachedToWindow()) takeCover();
             whole.setPosition(0, 0, getWidth(), getHeight());
             RecordingCanvas c = whole.beginRecording();
             paint(c);
@@ -1355,6 +1414,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             int w = (int) Math.ceil(Math.min(getWidth(), tmp.right)) - left, h = (int) Math.ceil(Math.min(getHeight(), tmp.bottom)) - top;
             if (w <= 0 || h <= 0) return;
             a.offset(-left, -top);
+            calm.offset(-left, -top);
             light.at(x - left, y - top);
             light.all = 0f;
             light.spot = glow.x * (night ? 0.30f : 0.06f);
@@ -1366,7 +1426,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             writeRows();
             bent.setPosition(0, 0, w, h);
             RecordingCanvas r = bent.beginRecording();
-            r.translate(a.left, a.top);
+            along(r);
+            r.translate(calm.left, calm.top);
             r.scale(s, s);
             r.translate(-lift.menu.left, -lift.menu.top);
             r.drawRenderNode(list);
@@ -1396,6 +1457,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
                 a.set(x, y, x + nest.rest.width() * s, y + nest.rest.height() * s);
                 dy = 0f;
             }
+            pull();
             float corner = Math.min(a.height() / 2f, nest.corner(AnyDrop.CORNER * dp)) * s;
             tmp.set(a);
             tmp.inset(-SHADOW * dp, -SHADOW * dp);
@@ -1408,6 +1470,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             if (!above.gone) u.drawRenderNode(above.stage.whole);
             behind.endRecording();
             a.offset(-left, -top);
+            calm.offset(-left, -top);
             light.at(x - left, y - top);
             light.all = 0f;
             light.spot = glow.x * (night ? 0.30f : 0.06f);
@@ -1420,11 +1483,12 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             writeRows();
             bent.setPosition(0, 0, w, h);
             RecordingCanvas r = bent.beginRecording();
-            r.translate(a.left, nest.both ? a.top : nest.rest.top + dy - top);
+            along(r);
+            r.translate(calm.left, nest.both ? calm.top : nest.rest.top + dy - top);
             r.scale(s, s);
             r.translate(-nest.rest.left, -nest.rest.top);
             // The title stays in the middle of both menus' options, so it moves only up and down.
-            r.translate(nest.both ? 0f : nest.rest.left - left - a.left, 0f);
+            r.translate(nest.both ? 0f : nest.rest.left - left - calm.left, 0f);
             r.drawRenderNode(list);
             bent.endRecording();
             bent.setRenderEffect(null);
@@ -1435,7 +1499,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             bent.setAlpha(nest.items());
             line.setPosition(0, 0, w, h);
             r = line.beginRecording();
-            r.translate(nest.both ? a.left : nest.rest.left - left, nest.both ? a.top : nest.rest.top + dy - top);
+            along(r);
+            r.translate(nest.both ? calm.left : nest.rest.left - left, nest.both ? calm.top : nest.rest.top + dy - top);
             r.scale(s, s);
             drawTitle(r);
             line.endRecording();
@@ -1452,15 +1517,15 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         private void drawTitle(Canvas c) {
             float k = nest.title(), head = nest.head - nest.rest.top, w = nest.rest.width();
             View was = above.chosen;
-            if (k < 1f && was != null && !nest.both) {
-                c.saveLayerAlpha(null, (int) (255 * Math.min(1f, 2f * (1f - k))));
-                c.translate(0f, head - was.getHeight() / 2f);
-                was.draw(c);
-                c.restore();
+            c.save();
+            if (k >= 1f || nest.both || was == null) {
+                c.translate(0f, head - title.getHeight() / 2f);
+                title.draw(c);
+            } else if (!(was instanceof ViewGroup) || !bolder(c, (ViewGroup) was, (ViewGroup) title, head, k)) {
+                View v = k < 0.5f ? was : title;
+                c.translate(0f, head - v.getHeight() / 2f);
+                v.draw(c);
             }
-            c.saveLayerAlpha(null, (int) (255 * Math.min(1f, 2f * k)));
-            c.translate(0f, head - title.getHeight() / 2f);
-            title.draw(c);
             c.restore();
             c.save();
             c.translate(w - 22 * dp, head);
@@ -1470,13 +1535,75 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             c.restore();
         }
 
+        /**
+         * The words of an option turn into those of a title letter by letter, each where it is half way between the two.
+         * One text fading into the other would show both. False if the words don't allow it.
+         */
+        private boolean bolder(Canvas c, ViewGroup was, ViewGroup is, float head, float k) {
+            TextView from = above.stage.rows.title(was), to = rows.text(is);
+            if (from == null || to == null || !one(from) || !one(to) || !from.getText().toString().contentEquals(to.getText())) return false;
+            CharSequence s = to.getText();
+            // Beyond these, letters can depend on their neighbours.
+            for (int i = 0; i < s.length(); i++) if (s.charAt(i) >= 0x590) return false;
+            c.translate(0f, head);
+            for (int i = 0; i < is.getChildCount(); i++) {
+                View v = is.getChildAt(i);
+                if (v == to) continue;
+                c.save();
+                c.translate(v.getLeft(), v.getTop() - is.getHeight() / 2f);
+                v.draw(c);
+                c.restore();
+            }
+            // What stands below the words belongs to the option only.
+            ViewGroup column = from.getParent() instanceof ViewGroup ? (ViewGroup) from.getParent() : was;
+            if (column != was) for (int i = 0; i < column.getChildCount(); i++) {
+                View v = column.getChildAt(i);
+                if (v == from || v.getVisibility() != VISIBLE || k > 0.5f) continue;
+                c.saveLayerAlpha(null, (int) (255 * (1f - 2f * k)));
+                c.translate(inside(v, was, true), inside(v, was, false) - was.getHeight() / 2f);
+                v.draw(c);
+                c.restore();
+            }
+            Layout f = from.getLayout(), t = to.getLayout();
+            Paint thin = from.getPaint(), bold = to.getPaint();
+            thin.setColor(ink());
+            bold.setColor(ink());
+            float fx = inside(from, was, true) + from.getTotalPaddingLeft(), tx = inside(to, is, true) + to.getTotalPaddingLeft();
+            float fy = inside(from, was, false) + from.getTotalPaddingTop() + f.getLineBaseline(0) - was.getHeight() / 2f;
+            float ty = inside(to, is, false) + to.getTotalPaddingTop() + t.getLineBaseline(0) - is.getHeight() / 2f;
+            float y = AnyDrop.mix(fy, ty, k);
+            for (int i = 0; i < s.length(); i++) {
+                float a = thin.measureText(s, i, i + 1), b = bold.measureText(s, i, i + 1);
+                float x = AnyDrop.mix(fx + f.getPrimaryHorizontal(i) + a / 2f, tx + t.getPrimaryHorizontal(i) + b / 2f, k);
+                c.drawText(s, i, i + 1, x - a / 2f, y, thin);
+                bold.setAlpha((int) (255 * k));
+                c.drawText(s, i, i + 1, x - b / 2f, y, bold);
+                bold.setAlpha(255);
+            }
+            return true;
+        }
+
+        private boolean one(TextView t) {
+            Layout l = t.getLayout();
+            return l != null && l.getLineCount() == 1 && l.getParagraphDirection(0) == Layout.DIR_LEFT_TO_RIGHT;
+        }
+
+        /** How far right, or down, [v] lies in [of]. */
+        private float inside(View v, View of, boolean right) {
+            float d = 0f;
+            for (; v != of && v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) d += right ? v.getLeft() : v.getTop();
+            return d;
+        }
+
         private void drawLift(Canvas c) {
             float dim = lift.dim();
             c.drawColor(Color.argb((int) (255 * dim * (night ? 0.53f : 0.25f)), 0, 0, 0));
             material.veil = dim * (night ? 0.3f : 0.1f);
             lift.menuAt(a);
             float s = lift.menuScale();
-            drawMenu(c, s * step(a));
+            s *= step(a);
+            pull();
+            drawMenu(c, s);
             lift.cardAt(b);
             float is = lift.isCard(), was = lift.isCover();
             int w = Math.max(1, Math.round(b.width())), h = Math.max(1, Math.round(b.height()));
@@ -1588,7 +1715,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         // ---- Fingers
 
         @Override public boolean dispatchTouchEvent(MotionEvent e) {
-            if (closing || !started) return true;
+            if (closing || !moves) return true;
             if (scrolls && !outside) super.dispatchTouchEvent(e);
             follow(e.getActionMasked(), e.getX(), e.getY(), false);
             return true;
@@ -1607,7 +1734,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
                 }
                 on = true;
                 moved = !passed;
-                scrolled = false;
+                scrolled = entered = false;
+                past = 0f;
                 startX = lastX = px;
                 startY = lastY = py;
                 lastAt = now;
@@ -1619,11 +1747,17 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
                 return;
             }
             if (!on) return;
+            float d = py - y;
             x = px;
             y = py;
             if (!moved && Math.hypot(px - startX, py - startY) > slop) moved = true;
             if (action == MotionEvent.ACTION_MOVE) {
                 if (scrolls && Math.abs(py - startY) > slop) scrolled = true;
+                if (scrolled && (past != 0f || !scroll.canScrollVertically(d > 0f ? -1 : 1))) {
+                    float was = past;
+                    past += d;
+                    if (was * past < 0f) past = 0f;
+                }
                 if (moved && !scrolled) light(rows.at(px, py), true);
                 kick();
                 return;
@@ -1653,6 +1787,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
         void letGo() {
             on = false;
+            past = 0f;
             glow.go(0f, 12f, 1f, 0f);
             pullX.go(0f, 15f, 0.55f, 0f);
             pullY.go(0f, 15f, 0.55f, 0f);
@@ -1678,15 +1813,18 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
         /** The glass leans the way the finger moves, and follows it a little when it leaves the menu. */
         private void aim() {
-            if (lift != null || nest != null) return;
+            if (nest != null) tmp.set(nest.rest);
+            else base(tmp);
+            entered |= lift == null && nest == null || tmp.contains(x, y);
+            if (!entered) return;
             long now = SystemClock.uptimeMillis();
             float dt = Math.max(0.004f, (now - lastAt) / 1000f);
             float vx = (x - lastX) / dt, vy = (y - lastY) / dt, k = Math.min(1f, dt / 0.06f);
             lastX += (x - lastX) * k;
             lastY += (y - lastY) * k;
             lastAt = now;
-            float outX = x - Math.max(drop.mx - drop.mw / 2f, Math.min(drop.mx + drop.mw / 2f, x));
-            float outY = y - Math.max(drop.my - drop.mh / 2f, Math.min(drop.my + drop.mh / 2f, y));
+            float outX = x - Math.max(tmp.left, Math.min(tmp.right, x)), outY = y - Math.max(tmp.top, Math.min(tmp.bottom, y));
+            if (Math.abs(past) > Math.abs(outY)) outY = past;
             float toX = lean(outX), toY = lean(outY);
             if (!scrolls && moved) toY += Math.max(-8f * dp, Math.min(8f * dp, vy * 0.0065f));
             pullX.go(toX, 16f, 0.8f, 0f);
@@ -1701,12 +1839,13 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             if (row == lit) return;
             View was = lit;
             lit = row;
-            if (row == null) {
+            // The title of a second menu only gets the light of the finger.
+            if (row == null || row == title) {
                 shown.go(0f, 20f, 1f, 0f);
                 return;
             }
             rows.place(row, tmp);
-            if (was == null && shown.x < 0.05f) {
+            if ((was == null || was == title) && shown.x < 0.05f) {
                 lx.snap(tmp.centerX());
                 ly.snap(tmp.centerY());
                 lw.snap(tmp.width());
@@ -1904,7 +2043,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         }
 
         @Override public void draw(Canvas c) {
-            if (lift == null || !started || gone || !lift.cover || lift.still()) return;
+            if (lift == null || !moves || gone || !lift.cover || lift.still()) return;
             host.getLocationInWindow(at);
             int hx = at[0], hy = at[1];
             lift.cardAt(r);
@@ -2097,7 +2236,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         }
 
         private String string(String name) {
-            int id = getResources().getIdentifier(name, "string", getContext().getPackageName());
+            int id = AnyNames.id(getContext(), name, "string");
             return id == 0 ? null : getResources().getString(id);
         }
 
@@ -2437,7 +2576,18 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             hold();
             long now = getDrawingTime();
             for (Item i : items) {
-                if (i.v == away) continue;
+                if (i.v == away) {
+                    if (c.isHardwareAccelerated() && i.v.getParent() != null) {
+                        // Android empties a drawing that no window shows any more, and the second menu's window goes
+                        // before this one draws the row again. So the row stays in here too, at no strength.
+                        unseen.setPosition(0, 0, getWidth(), getHeight());
+                        unseen.setAlpha(0f);
+                        drawChild(unseen.beginRecording(), i.v, now);
+                        unseen.endRecording();
+                        c.drawRenderNode(unseen);
+                    }
+                    continue;
+                }
                 if (i.v.getParent() != null) drawChild(c, i.v, now);
                 if (i.top || !NESTS.contains(i.name)) continue;
                 int x = i.left + i.width - px(22), y = i.y + i.height / 2;
@@ -2484,11 +2634,18 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
         /** The option that has become the title of a second menu. That one draws it. */
         private View away;
+        private final RenderNode unseen = new RenderNode("menu row, unseen");
 
         void lend(View row) {
             if (row == away) return;
+            if (away != null) anew(away);
             away = row;
             invalidate();
+        }
+
+        private void anew(View v) {
+            v.invalidate();
+            if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) anew(((ViewGroup) v).getChildAt(i));
         }
 
         /** The app's name for an option, or nothing. */

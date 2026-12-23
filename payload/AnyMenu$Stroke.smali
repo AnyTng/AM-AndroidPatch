@@ -105,14 +105,14 @@
     iget-object v0, p0, LAnyMenu$Stroke;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static {v0}, LAnyMenu;->access$1300(LAnyMenu;)F
+    invoke-static {v0}, LAnyMenu;->access$1400(LAnyMenu;)F
 
     move-result v0
 
     iget-object v1, p0, LAnyMenu$Stroke;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static {v1}, LAnyMenu;->access$1300(LAnyMenu;)F
+    invoke-static {v1}, LAnyMenu;->access$1400(LAnyMenu;)F
 
     move-result v1
 

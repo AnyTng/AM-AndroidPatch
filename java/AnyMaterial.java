@@ -108,7 +108,7 @@ final class AnyMaterial {
 
     final class Pane {
         final RenderNode node = new RenderNode("glass pane");
-        final RuntimeShader shader = new RuntimeShader(AnyShaders.GLASS);
+        final RuntimeShader shader = AnyShaders.take(AnyShaders.GLASS);
         private RenderEffect fine = blur(0.8f * dp);
         private boolean menu;
         /** How much colour the glass has of its own. At 0 it is clear and only bends what lies behind it. */
@@ -136,6 +136,13 @@ final class AnyMaterial {
         void dye(int a, float strongA, int b, float strongB) {
             shader.setFloatUniform("dyea", red(a) * strongA, green(a) * strongA, blue(a) * strongA, strongA);
             shader.setFloatUniform("dyeb", red(b) * strongB, green(b) * strongB, blue(b) * strongB, strongB);
+        }
+
+        /** For the last time: this pane is never drawn again. */
+        void free() {
+            shader.setFloatUniform("deep", 0f, 0f, 0f);
+            dye(0, 0f, 0, 0f);
+            AnyShaders.give(AnyShaders.GLASS, shader);
         }
 
         /** Blurs what lies behind by [sigma] and does without the wide blur, for small glass on its own. */

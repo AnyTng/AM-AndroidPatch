@@ -1,6 +1,26 @@
 
+import android.graphics.RuntimeShader;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /** The glass and the lens over the chosen tab, in Android's shader language. */
 final class AnyShaders {
+    private static final Map<String, List<RuntimeShader>> spare = new HashMap<>();
+
+    /** Android compiles every new shader on the main thread, so a menu takes those of an earlier one if it can. */
+    static RuntimeShader take(String code) {
+        List<RuntimeShader> all = spare.get(code);
+        return all == null || all.isEmpty() ? new RuntimeShader(code) : all.remove(all.size() - 1);
+    }
+
+    static void give(String code, RuntimeShader s) {
+        List<RuntimeShader> all = spare.get(code);
+        if (all == null) spare.put(code, all = new ArrayList<>());
+        if (all.size() < 6) all.add(s);
+    }
+
     static final String GLASS =
         "uniform shader content;\n" +
         "uniform float4 ra;\n" +

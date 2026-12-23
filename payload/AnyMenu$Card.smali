@@ -79,7 +79,7 @@
     invoke-direct {p0, v8}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
     # getter for: LAnyMenu;->night:Z
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1200(LAnyMenu;)Z
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)Z
 
     move-result v0
 
@@ -124,7 +124,7 @@
     invoke-virtual {p0, v0}, LAnyMenu$Card;->setGravity(I)V
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1400(LAnyMenu;)F
 
     move-result v0
 
@@ -137,7 +137,7 @@
     const/high16 v0, 0x42b80000    # 92.0f
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1400(LAnyMenu;)F
 
     move-result v1
 
@@ -150,7 +150,7 @@
     const/high16 v0, 0x437a0000    # 250.0f
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1400(LAnyMenu;)F
 
     move-result v1
 
@@ -233,7 +233,7 @@
     const-string v4, "semibold"
 
     # invokes: LAnyMenu;->ink()I
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1100(LAnyMenu;)I
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1200(LAnyMenu;)I
 
     move-result v5
 
@@ -252,7 +252,7 @@
 
     :cond_a3
     # getter for: LAnyMenu;->night:Z
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1200(LAnyMenu;)Z
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)Z
 
     move-result v0
 
@@ -309,7 +309,7 @@
     new-instance v1, LAnyMenu$Arrow;
 
     # getter for: LAnyMenu;->night:Z
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1200(LAnyMenu;)Z
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)Z
 
     move-result v2
 
@@ -334,7 +334,7 @@
     const/high16 v2, 0x41100000    # 9.0f
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1400(LAnyMenu;)F
 
     move-result v3
 
@@ -343,7 +343,7 @@
     float-to-int v2, v3
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1400(LAnyMenu;)F
 
     move-result v3
 
@@ -356,7 +356,7 @@
     const/high16 v2, 0x41400000    # 12.0f
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1400(LAnyMenu;)F
 
     move-result v3
 
@@ -371,7 +371,7 @@
     return-void
 .end method
 
-.method static synthetic access$4000(LAnyMenu$Card;)Landroid/graphics/Path;
+.method static synthetic access$4500(LAnyMenu$Card;)Landroid/graphics/Path;
     .registers 1
 
     iget-object p0, p0, LAnyMenu$Card;->round:Landroid/graphics/Path;
@@ -379,7 +379,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$4100(LAnyMenu$Card;)Landroid/widget/ImageView;
+.method static synthetic access$4600(LAnyMenu$Card;)Landroid/widget/ImageView;
     .registers 1
 
     iget-object p0, p0, LAnyMenu$Card;->theirs:Landroid/widget/ImageView;
@@ -462,7 +462,7 @@
     iget-object p1, p0, LAnyMenu$Card;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->font(Landroid/widget/TextView;Ljava/lang/String;)V
-    invoke-static {p1, v0, p4}, LAnyMenu;->access$4300(LAnyMenu;Landroid/widget/TextView;Ljava/lang/String;)V
+    invoke-static {p1, v0, p4}, LAnyMenu;->access$4800(LAnyMenu;Landroid/widget/TextView;Ljava/lang/String;)V
 
     return-object v0
 .end method
@@ -481,7 +481,7 @@
     if-eqz v0, :cond_10
 
     # invokes: LAnyMenu;->loaded(Landroid/widget/ImageView;)Z
-    invoke-static {v0}, LAnyMenu;->access$4200(Landroid/widget/ImageView;)Z
+    invoke-static {v0}, LAnyMenu;->access$4700(Landroid/widget/ImageView;)Z
 
     move-result v0
 

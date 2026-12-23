@@ -465,7 +465,8 @@ public final class AnyBar extends View {
 
     private void rect(Shape s, RectF r) {
         float more = 2.5f * dp * flow.x, px = 0f, py = 0f;
-        if (s == pressed) {
+        // The two on the right can be one glass, and then a finger moves both.
+        if (s == pressed || pressed != null && (joined || mains == 0) && s != back && pressed != back) {
             more += SWELL * dp * press.x;
             px = pullX.x;
             py = pullY.x;

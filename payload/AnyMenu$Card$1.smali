@@ -225,7 +225,7 @@
     iget-object v0, p0, LAnyMenu$Card$1;->this$1:LAnyMenu$Card;
 
     # getter for: LAnyMenu$Card;->round:Landroid/graphics/Path;
-    invoke-static {v0}, LAnyMenu$Card;->access$4000(LAnyMenu$Card;)Landroid/graphics/Path;
+    invoke-static {v0}, LAnyMenu$Card;->access$4500(LAnyMenu$Card;)Landroid/graphics/Path;
 
     move-result-object v0
 
@@ -234,7 +234,7 @@
     iget-object v0, p0, LAnyMenu$Card$1;->this$1:LAnyMenu$Card;
 
     # getter for: LAnyMenu$Card;->round:Landroid/graphics/Path;
-    invoke-static {v0}, LAnyMenu$Card;->access$4000(LAnyMenu$Card;)Landroid/graphics/Path;
+    invoke-static {v0}, LAnyMenu$Card;->access$4500(LAnyMenu$Card;)Landroid/graphics/Path;
 
     move-result-object v1
 
@@ -255,7 +255,7 @@
     iget-object v0, v0, LAnyMenu$Card;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static {v0}, LAnyMenu;->access$1300(LAnyMenu;)F
+    invoke-static {v0}, LAnyMenu;->access$1400(LAnyMenu;)F
 
     move-result v0
 
@@ -268,7 +268,7 @@
     iget-object v0, v0, LAnyMenu$Card;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static {v0}, LAnyMenu;->access$1300(LAnyMenu;)F
+    invoke-static {v0}, LAnyMenu;->access$1400(LAnyMenu;)F
 
     move-result v0
 
@@ -285,7 +285,7 @@
     iget-object v0, p0, LAnyMenu$Card$1;->this$1:LAnyMenu$Card;
 
     # getter for: LAnyMenu$Card;->round:Landroid/graphics/Path;
-    invoke-static {v0}, LAnyMenu$Card;->access$4000(LAnyMenu$Card;)Landroid/graphics/Path;
+    invoke-static {v0}, LAnyMenu$Card;->access$4500(LAnyMenu$Card;)Landroid/graphics/Path;
 
     move-result-object v0
 
@@ -298,7 +298,7 @@
     iget-object v0, p0, LAnyMenu$Card$1;->this$1:LAnyMenu$Card;
 
     # getter for: LAnyMenu$Card;->theirs:Landroid/widget/ImageView;
-    invoke-static {v0}, LAnyMenu$Card;->access$4100(LAnyMenu$Card;)Landroid/widget/ImageView;
+    invoke-static {v0}, LAnyMenu$Card;->access$4600(LAnyMenu$Card;)Landroid/widget/ImageView;
 
     move-result-object v0
 
@@ -329,12 +329,12 @@
     iget-object v0, p0, LAnyMenu$Card$1;->this$1:LAnyMenu$Card;
 
     # getter for: LAnyMenu$Card;->theirs:Landroid/widget/ImageView;
-    invoke-static {v0}, LAnyMenu$Card;->access$4100(LAnyMenu$Card;)Landroid/widget/ImageView;
+    invoke-static {v0}, LAnyMenu$Card;->access$4600(LAnyMenu$Card;)Landroid/widget/ImageView;
 
     move-result-object v0
 
     # invokes: LAnyMenu;->loaded(Landroid/widget/ImageView;)Z
-    invoke-static {v0}, LAnyMenu;->access$4200(Landroid/widget/ImageView;)Z
+    invoke-static {v0}, LAnyMenu;->access$4700(Landroid/widget/ImageView;)Z
 
     move-result v0
 
@@ -367,7 +367,7 @@
     iget-object v0, p0, LAnyMenu$Card$1;->this$1:LAnyMenu$Card;
 
     # getter for: LAnyMenu$Card;->theirs:Landroid/widget/ImageView;
-    invoke-static {v0}, LAnyMenu$Card;->access$4100(LAnyMenu$Card;)Landroid/widget/ImageView;
+    invoke-static {v0}, LAnyMenu$Card;->access$4600(LAnyMenu$Card;)Landroid/widget/ImageView;
 
     move-result-object v1
 

@@ -192,7 +192,7 @@ public final class AnyButton implements Function1, Function0 {
     }
 
     private static String string(View v, String name) {
-        int id = v.getResources().getIdentifier(name, "string", v.getContext().getPackageName());
+        int id = AnyNames.id(v.getContext(), name, "string");
         return id == 0 ? "" : v.getResources().getString(id);
     }
 

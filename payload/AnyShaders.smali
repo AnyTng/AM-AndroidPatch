@@ -10,12 +10,118 @@
 
 .field static final ROWS:Ljava/lang/String; = "uniform shader content;\nuniform float4 ra;\nuniform float4 rb;\nuniform float rad;\nuniform float k;\nuniform float power;\nuniform float vis;\n\nfloat3 cap(float2 p, float4 r, float m) {\n    float2 c = (r.xy + r.zw) * 0.5;\n    float2 h = max((r.zw - r.xy) * 0.5, float2(0.01));\n    m = min(m, min(h.x, h.y));\n    float2 q = p - c;\n    q = sign(q) * max(abs(q) - (h - m), float2(0.0));\n    float l = length(q);\n    return float3(l - m, q / max(l, 0.001));\n}\n\nhalf4 main(float2 p) {\n    float3 a = cap(p, ra, rad);\n    float ma = min(rad, min(ra.z - ra.x, ra.w - ra.y) * 0.5);\n    if (k > 0.0) {\n        float3 b = cap(p, rb, 9999.0);\n        float mb = min(rb.z - rb.x, rb.w - rb.y) * 0.5;\n        float w = clamp(0.5 + 0.5 * (b.x - a.x) / k, 0.0, 1.0);\n        a = float3(mix(b.x, a.x, w) - k * w * (1.0 - w), mix(b.yz, a.yz, w));\n        ma = mix(mb, ma, w);\n    }\n    float sd = a.x;\n    float cov = clamp(0.5 - sd, 0.0, 1.0);\n    if (cov <= 0.0) return half4(0.0);\n    float2 n = a.yz / max(length(a.yz), 0.001);\n    float t = clamp(1.0 - max(-sd, 0.0) / (ma * 0.5), 0.0, 1.0);\n    return content.eval(p - n * (power * ma * (1.0 - sqrt(max(1.0 - t * t, 0.0))))) * half(cov * vis);\n}\n"
 
+.field private static final spare:Ljava/util/Map;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/util/List<",
+            "Landroid/graphics/RuntimeShader;",
+            ">;>;"
+        }
+    .end annotation
+.end field
+
 
 # direct methods
+.method static constructor <clinit>()V
+    .registers 1
+
+    new-instance v0, Ljava/util/HashMap;
+
+    invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
+
+    sput-object v0, LAnyShaders;->spare:Ljava/util/Map;
+
+    return-void
+.end method
+
 .method private constructor <init>()V
     .registers 1
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
+.end method
+
+.method static give(Ljava/lang/String;Landroid/graphics/RuntimeShader;)V
+    .registers 4
+
+    sget-object v0, LAnyShaders;->spare:Ljava/util/Map;
+
+    invoke-interface {v0, p0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/util/List;
+
+    if-nez v1, :cond_12
+
+    new-instance v1, Ljava/util/ArrayList;
+
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+
+    invoke-interface {v0, p0, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    :cond_12
+    invoke-interface {v1}, Ljava/util/List;->size()I
+
+    move-result p0
+
+    const/4 v0, 0x6
+
+    if-ge p0, v0, :cond_1c
+
+    invoke-interface {v1, p1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    :cond_1c
+    return-void
+.end method
+
+.method static take(Ljava/lang/String;)Landroid/graphics/RuntimeShader;
+    .registers 3
+
+    sget-object v0, LAnyShaders;->spare:Ljava/util/Map;
+
+    invoke-interface {v0, p0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/util/List;
+
+    if-eqz v0, :cond_1e
+
+    invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_11
+
+    goto :goto_1e
+
+    :cond_11
+    invoke-interface {v0}, Ljava/util/List;->size()I
+
+    move-result p0
+
+    add-int/lit8 p0, p0, -0x1
+
+    invoke-interface {v0, p0}, Ljava/util/List;->remove(I)Ljava/lang/Object;
+
+    move-result-object p0
+
+    check-cast p0, Landroid/graphics/RuntimeShader;
+
+    goto :goto_24
+
+    :cond_1e
+    :goto_1e
+    new-instance v0, Landroid/graphics/RuntimeShader;
+
+    invoke-direct {v0, p0}, Landroid/graphics/RuntimeShader;-><init>(Ljava/lang/String;)V
+
+    move-object p0, v0
+
+    :goto_24
+    return-object p0
 .end method

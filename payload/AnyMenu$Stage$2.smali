@@ -50,7 +50,7 @@
     iget-object v0, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->nests:Z
-    invoke-static {v0}, LAnyMenu;->access$3600(LAnyMenu;)Z
+    invoke-static {v0}, LAnyMenu;->access$4100(LAnyMenu;)Z
 
     move-result v0
 
@@ -61,7 +61,7 @@
     iget-object v0, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->inner:LAnyMenu;
-    invoke-static {v0}, LAnyMenu;->access$3800(LAnyMenu;)LAnyMenu;
+    invoke-static {v0}, LAnyMenu;->access$4300(LAnyMenu;)LAnyMenu;
 
     move-result-object v0
 
@@ -74,7 +74,7 @@
     const/4 v1, 0x0
 
     # invokes: LAnyMenu;->release(Z)V
-    invoke-static {v0, v1}, LAnyMenu;->access$3900(LAnyMenu;Z)V
+    invoke-static {v0, v1}, LAnyMenu;->access$4400(LAnyMenu;Z)V
 
     :cond_1c
     return-void
