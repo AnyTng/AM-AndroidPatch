@@ -137,8 +137,11 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
     private final AnySpring swell = new AnySpring(0f);
     private final AnySpring[] dots = {new AnySpring(0f), new AnySpring(0f)};
     final AnySpring press = new AnySpring(0f);
+    /** Only says how far the light of [press] has run. */
+    final AnyGlow lamp = new AnyGlow();
     /** How lit the tab bar is while a finger is on it, how long the light has had to settle, and where it is. */
-    private final AnySpring shine = new AnySpring(0f);
+    private final AnyGlow beam = new AnyGlow();
+    private final AnySpring shine = beam.on;
     private final AnySpring settled = new AnySpring(1f);
     private final AnySpring shineX = new AnySpring(0f);
     final AnySpring pull = new AnySpring(0f);
@@ -847,7 +850,7 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
         m |= f | solid.step(dt, 0.004f) | body.step(dt, 0.004f) | label.step(dt, 0.004f) | sag.step(dt, 0.2f);
         if (!fly.idle() || !solid.idle() || !body.idle() || !label.idle()) blendPlayer();
         m |= press.step(dt, e) | pull.step(dt, 0.2f) | text.step(dt, 0.3f) | dark.step(dt, 0.01f);
-        m |= shine.step(dt, e) | settled.step(dt, e) | shineX.step(dt, 0.4f);
+        m |= beam.step(dt) | lamp.step(dt) | settled.step(dt, e) | shineX.step(dt, 0.4f);
         m |= dots[0].step(dt, e) | dots[1].step(dt, e) | swell.step(dt, e) | lensX.step(dt, 0.2f);
         lensStretch.go(Math.min(1f, Math.abs(lensX.v) / (900 * dp)), 24f, 1f, 0f);
         m |= lensStretch.step(dt, 0.01f);
@@ -944,6 +947,7 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
             }
             if (miniHeld) {
                 press.go(0f, 13f, 1f, 0f);
+                lamp.run();
                 sag.go(0f, 21f, 0.45f, 0f);
                 pull.go(0f, 21f, 0.5f, 0f);
                 kick();
@@ -1129,7 +1133,7 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
             int h = height - top;
             r.offset(0f, -top);
             pane.record(width, h, 0f, top, over ? frost : material.soft, over ? bar.layer : null, AnyMaterial.mix(material.haze(), 0.97f, clamp(open * 4f)));
-            pane.set(r, open > 0f ? openingRadius() : 9999f, null, 0f, null, 0f, light.at(r.left + pressX, r.centerY()).pressed(press.x), dim, 1f);
+            pane.set(r, open > 0f ? openingRadius() : 9999f, null, 0f, null, 0f, light.at(r.left + pressX, r.centerY()).pressed(press.x, lamp, material.dark), dim, 1f);
             c.save();
             c.translate(0f, top);
             c.drawRenderNode(pane.node);
@@ -1187,12 +1191,11 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
         /** The light under a finger that moves along the tabs, or on the circle they become. */
         private AnyMaterial.Light barLight(RectF a, float cy) {
             float s = Math.max(0f, shine.x);
-            if (s <= 0.002f) return light.at(a.centerX(), cy).pressed(dots[0].x * split.x);
+            if (s <= 0.002f) return light.at(a.centerX(), cy).pressed(dots[0].x * split.x, material.dark);
             float t = Math.max(0f, Math.min(1f, settled.x));
             light.at(shineX.x, cy);
-            light.all = s * AnyMaterial.mix(0.10f, 0.14f, t);
-            light.spot = s * AnyMaterial.mix(0.42f, 0.22f, t);
-            light.reach = AnyMaterial.mix(100f, 150f, t);
+            light.shine(s, AnyMaterial.mix(0.10f, 0.14f, t), AnyMaterial.mix(0.42f, 0.22f, t), material.dark);
+            light.reach = beam.reach(AnyMaterial.mix(100f, 150f, t));
             return light;
         }
 
@@ -1225,7 +1228,7 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
                 pill.left = Math.max(a.left + PILL_INSET * dp, Math.min(pill.right - 1, pill.left));
             }
             pane.record(width, h, 0f, top, material.soft, null, material.haze());
-            pane.set(a, 9999f, split.x > 0f ? b : null, 8 * dp * ease(split.x / 0.5f), pill, rest * Math.max(0f, 1f - split.x * (selected == search ? 6f : 2f)), barLight(a, cy), searchLight.at(b.centerX(), cy).pressed(dots[1].x * split.x), 1f);
+            pane.set(a, 9999f, split.x > 0f ? b : null, 8 * dp * ease(split.x / 0.5f), pill, rest * Math.max(0f, 1f - split.x * (selected == search ? 6f : 2f)), barLight(a, cy), searchLight.at(b.centerX(), cy).pressed(dots[1].x * split.x, material.dark), 1f);
             c.save();
             c.translate(0f, top);
             c.drawRenderNode(pane.node);
@@ -1417,6 +1420,7 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
                         shineX.go(x, 40f, 1f, 0f);
                     }
                     shine.go(1f, 26f, 1f, 0.07f);
+                    beam.gather(shine.x);
                     settled.go(1f, 7f, 1f, 0.12f);
                     landing = -1;
                     if (lens.x < 0.05f) lensX.snap(center(Math.max(0, selected)));
@@ -1453,6 +1457,7 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
                     if (!lensHeld) return false;
                     lensHeld = false;
                     shine.go(0f, 13f, 1f, 0f);
+                    beam.run();
                     int to = up ? nearest(reach(fingerX)) : selected;
                     lensX.go(center(Math.max(0, to)), 22f, 0.85f, 0f);
                     landing = Math.max(0, to);

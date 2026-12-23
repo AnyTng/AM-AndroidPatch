@@ -264,7 +264,7 @@
 .end method
 
 .method private barLight(Landroid/graphics/RectF;F)LAnyMaterial$Light;
-    .registers 6
+    .registers 7
 
     iget-object v0, p0, LAnyGlass$Bar;->this$0:LAnyGlass;
 
@@ -285,7 +285,7 @@
 
     cmpg-float v2, v0, v2
 
-    if-gtz v2, :cond_37
+    if-gtz v2, :cond_3d
 
     iget-object v0, p0, LAnyGlass$Bar;->light:LAnyMaterial$Light;
 
@@ -321,13 +321,19 @@
 
     mul-float/2addr p2, v0
 
-    invoke-virtual {p1, p2}, LAnyMaterial$Light;->pressed(F)LAnyMaterial$Light;
+    iget-object v0, p0, LAnyGlass$Bar;->this$0:LAnyGlass;
+
+    iget-object v0, v0, LAnyGlass;->material:LAnyMaterial;
+
+    iget v0, v0, LAnyMaterial;->dark:F
+
+    invoke-virtual {p1, p2, v0}, LAnyMaterial$Light;->pressed(FF)LAnyMaterial$Light;
 
     move-result-object p1
 
     return-object p1
 
-    :cond_37
+    :cond_3d
     iget-object p1, p0, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->settled:LAnySpring;
@@ -370,31 +376,40 @@
 
     move-result v1
 
-    mul-float/2addr v1, v0
+    const v2, 0x3ed70a3d    # 0.42f
 
-    iput v1, p2, LAnyMaterial$Light;->all:F
+    const v3, 0x3e6147ae    # 0.22f
+
+    invoke-static {v2, v3, p1}, LAnyMaterial;->mix(FFF)F
+
+    move-result v2
+
+    iget-object v3, p0, LAnyGlass$Bar;->this$0:LAnyGlass;
+
+    iget-object v3, v3, LAnyGlass;->material:LAnyMaterial;
+
+    iget v3, v3, LAnyMaterial;->dark:F
+
+    invoke-virtual {p2, v0, v1, v2, v3}, LAnyMaterial$Light;->shine(FFFF)LAnyMaterial$Light;
 
     iget-object p2, p0, LAnyGlass$Bar;->light:LAnyMaterial$Light;
 
-    const v1, 0x3ed70a3d    # 0.42f
+    iget-object v0, p0, LAnyGlass$Bar;->this$0:LAnyGlass;
 
-    const v2, 0x3e6147ae    # 0.22f
+    # getter for: LAnyGlass;->beam:LAnyGlow;
+    invoke-static {v0}, LAnyGlass;->access$2300(LAnyGlass;)LAnyGlow;
+
+    move-result-object v0
+
+    const/high16 v1, 0x42c80000    # 100.0f
+
+    const/high16 v2, 0x43160000    # 150.0f
 
     invoke-static {v1, v2, p1}, LAnyMaterial;->mix(FFF)F
 
-    move-result v1
+    move-result p1
 
-    mul-float/2addr v0, v1
-
-    iput v0, p2, LAnyMaterial$Light;->spot:F
-
-    iget-object p2, p0, LAnyGlass$Bar;->light:LAnyMaterial$Light;
-
-    const/high16 v0, 0x42c80000    # 100.0f
-
-    const/high16 v1, 0x43160000    # 150.0f
-
-    invoke-static {v0, v1, p1}, LAnyMaterial;->mix(FFF)F
+    invoke-virtual {v0, p1}, LAnyGlow;->reach(F)F
 
     move-result p1
 
@@ -517,7 +532,7 @@
     iget-object p4, p0, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->labels:[Ljava/lang/String;
-    invoke-static {p4}, LAnyGlass;->access$3900(LAnyGlass;)[Ljava/lang/String;
+    invoke-static {p4}, LAnyGlass;->access$4000(LAnyGlass;)[Ljava/lang/String;
 
     move-result-object p4
 
@@ -539,7 +554,7 @@
     iget-object v1, p0, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->side:F
-    invoke-static {v1}, LAnyGlass;->access$2700(LAnyGlass;)F
+    invoke-static {v1}, LAnyGlass;->access$2800(LAnyGlass;)F
 
     move-result v1
 
@@ -607,7 +622,7 @@
     iget-object p3, p0, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->labels:[Ljava/lang/String;
-    invoke-static {p3}, LAnyGlass;->access$3900(LAnyGlass;)[Ljava/lang/String;
+    invoke-static {p3}, LAnyGlass;->access$4000(LAnyGlass;)[Ljava/lang/String;
 
     move-result-object p3
 
@@ -973,14 +988,14 @@
     iget-object v1, v8, LAnyGlass$Bar;->a:Landroid/graphics/RectF;
 
     # invokes: LAnyGlass;->barRect(Landroid/graphics/RectF;)V
-    invoke-static {v0, v1}, LAnyGlass;->access$2300(LAnyGlass;Landroid/graphics/RectF;)V
+    invoke-static {v0, v1}, LAnyGlass;->access$2400(LAnyGlass;Landroid/graphics/RectF;)V
 
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     iget-object v1, v8, LAnyGlass$Bar;->b:Landroid/graphics/RectF;
 
     # invokes: LAnyGlass;->searchRect(Landroid/graphics/RectF;)V
-    invoke-static {v0, v1}, LAnyGlass;->access$2400(LAnyGlass;Landroid/graphics/RectF;)V
+    invoke-static {v0, v1}, LAnyGlass;->access$2500(LAnyGlass;Landroid/graphics/RectF;)V
 
     iget-object v0, v8, LAnyGlass$Bar;->a:Landroid/graphics/RectF;
 
@@ -999,14 +1014,14 @@
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # invokes: LAnyGlass;->scale()F
-    invoke-static {v0}, LAnyGlass;->access$2500(LAnyGlass;)F
+    invoke-static {v0}, LAnyGlass;->access$2600(LAnyGlass;)F
 
     move-result v19
 
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->lens:LAnySpring;
-    invoke-static {v0}, LAnyGlass;->access$2600(LAnyGlass;)LAnySpring;
+    invoke-static {v0}, LAnyGlass;->access$2700(LAnyGlass;)LAnySpring;
 
     move-result-object v0
 
@@ -1037,14 +1052,14 @@
     iget-object v4, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->side:F
-    invoke-static {v4}, LAnyGlass;->access$2700(LAnyGlass;)F
+    invoke-static {v4}, LAnyGlass;->access$2800(LAnyGlass;)F
 
     move-result v4
 
     iget-object v5, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->lensX:LAnySpring;
-    invoke-static {v5}, LAnyGlass;->access$2800(LAnyGlass;)LAnySpring;
+    invoke-static {v5}, LAnyGlass;->access$2900(LAnyGlass;)LAnySpring;
 
     move-result-object v5
 
@@ -1053,7 +1068,7 @@
     iget-object v6, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->side:F
-    invoke-static {v6}, LAnyGlass;->access$2700(LAnyGlass;)F
+    invoke-static {v6}, LAnyGlass;->access$2800(LAnyGlass;)F
 
     move-result v6
 
@@ -1114,7 +1129,7 @@
     iget-object v11, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # invokes: LAnyGlass;->pillWidth()F
-    invoke-static {v11}, LAnyGlass;->access$2900(LAnyGlass;)F
+    invoke-static {v11}, LAnyGlass;->access$3000(LAnyGlass;)F
 
     move-result v11
 
@@ -1138,7 +1153,7 @@
     iget-object v14, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->lensStretch:LAnySpring;
-    invoke-static {v14}, LAnyGlass;->access$3000(LAnyGlass;)LAnySpring;
+    invoke-static {v14}, LAnyGlass;->access$3100(LAnyGlass;)LAnySpring;
 
     move-result-object v14
 
@@ -1374,7 +1389,7 @@
     div-float/2addr v12, v13
 
     # invokes: LAnyGlass;->ease(F)F
-    invoke-static {v12}, LAnyGlass;->access$3100(F)F
+    invoke-static {v12}, LAnyGlass;->access$3200(F)F
 
     move-result v12
 
@@ -1394,14 +1409,14 @@
     iget-object v13, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {v13}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {v13}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result v13
 
     iget-object v14, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->search:I
-    invoke-static {v14}, LAnyGlass;->access$3300(LAnyGlass;)I
+    invoke-static {v14}, LAnyGlass;->access$3400(LAnyGlass;)I
 
     move-result v14
 
@@ -1467,7 +1482,13 @@
 
     mul-float/2addr v1, v13
 
-    invoke-virtual {v0, v1}, LAnyMaterial$Light;->pressed(F)LAnyMaterial$Light;
+    iget-object v13, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
+
+    iget-object v13, v13, LAnyGlass;->material:LAnyMaterial;
+
+    iget v13, v13, LAnyMaterial;->dark:F
+
+    invoke-virtual {v0, v1, v13}, LAnyMaterial$Light;->pressed(FF)LAnyMaterial$Light;
 
     move-result-object v28
 
@@ -1500,7 +1521,7 @@
     const/4 v2, -0x1
 
     # invokes: LAnyGlass;->colour(II)I
-    invoke-static {v0, v1, v2}, LAnyGlass;->access$3400(LAnyGlass;II)I
+    invoke-static {v0, v1, v2}, LAnyGlass;->access$3500(LAnyGlass;II)I
 
     move-result v11
 
@@ -1511,7 +1532,7 @@
     const v2, -0xca5601
 
     # invokes: LAnyGlass;->colour(II)I
-    invoke-static {v0, v1, v2}, LAnyGlass;->access$3400(LAnyGlass;II)I
+    invoke-static {v0, v1, v2}, LAnyGlass;->access$3500(LAnyGlass;II)I
 
     move-result v13
 
@@ -1526,7 +1547,7 @@
 
     cmpl-float v0, v0, v3
 
-    if-lez v0, :cond_232
+    if-lez v0, :cond_238
 
     move-object/from16 v0, p0
 
@@ -1544,9 +1565,9 @@
 
     invoke-direct/range {v0 .. v5}, LAnyGlass$Bar;->shrinking(Landroid/graphics/Canvas;IIFF)V
 
-    goto/16 :goto_2a5
+    goto/16 :goto_2ab
 
-    :cond_232
+    :cond_238
     move v14, v4
 
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->save()I
@@ -1557,15 +1578,15 @@
 
     const/4 v1, 0x0
 
-    if-lez v0, :cond_23f
+    if-lez v0, :cond_245
 
-    goto :goto_240
+    goto :goto_246
 
-    :cond_23f
+    :cond_245
     move v12, v1
 
-    :goto_240
-    if-eqz v12, :cond_263
+    :goto_246
+    if-eqz v12, :cond_269
 
     iget-object v0, v8, LAnyGlass$Bar;->clip:Landroid/graphics/Path;
 
@@ -1599,10 +1620,10 @@
 
     invoke-virtual {v9, v0}, Landroid/graphics/Canvas;->clipOutPath(Landroid/graphics/Path;)Z
 
-    :cond_263
+    :cond_269
     move v15, v1
 
-    :goto_264
+    :goto_26a
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->ids:[I
@@ -1612,27 +1633,27 @@
 
     array-length v0, v0
 
-    if-ge v15, v0, :cond_290
+    if-ge v15, v0, :cond_296
 
-    if-nez v12, :cond_279
+    if-nez v12, :cond_27f
 
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {v0}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {v0}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result v0
 
-    if-ne v15, v0, :cond_279
+    if-ne v15, v0, :cond_27f
 
     move v3, v13
 
-    goto :goto_27a
+    goto :goto_280
 
-    :cond_279
+    :cond_27f
     move v3, v11
 
-    :goto_27a
+    :goto_280
     const/high16 v4, 0x3f800000    # 1.0f
 
     const/high16 v5, 0x3f800000    # 1.0f
@@ -1655,14 +1676,14 @@
 
     move/from16 v7, v16
 
-    goto :goto_264
+    goto :goto_26a
 
-    :cond_290
+    :cond_296
     move/from16 v16, v7
 
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->restore()V
 
-    if-eqz v12, :cond_2a5
+    if-eqz v12, :cond_2ab
 
     move-object/from16 v0, p0
 
@@ -1680,8 +1701,8 @@
 
     invoke-direct/range {v0 .. v6}, LAnyGlass$Bar;->lens(Landroid/graphics/Canvas;IFFFI)V
 
-    :cond_2a5
-    :goto_2a5
+    :cond_2ab
+    :goto_2ab
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->restore()V
 
     return-void
@@ -1708,14 +1729,14 @@
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {v0}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {v0}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result v0
 
     iget-object v1, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->search:I
-    invoke-static {v1}, LAnyGlass;->access$3300(LAnyGlass;)I
+    invoke-static {v1}, LAnyGlass;->access$3400(LAnyGlass;)I
 
     move-result v1
 
@@ -1726,7 +1747,7 @@
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->before:I
-    invoke-static {v0}, LAnyGlass;->access$3500(LAnyGlass;)I
+    invoke-static {v0}, LAnyGlass;->access$3600(LAnyGlass;)I
 
     move-result v0
 
@@ -1735,14 +1756,14 @@
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->before:I
-    invoke-static {v0}, LAnyGlass;->access$3500(LAnyGlass;)I
+    invoke-static {v0}, LAnyGlass;->access$3600(LAnyGlass;)I
 
     move-result v0
 
     iget-object v1, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->search:I
-    invoke-static {v1}, LAnyGlass;->access$3300(LAnyGlass;)I
+    invoke-static {v1}, LAnyGlass;->access$3400(LAnyGlass;)I
 
     move-result v1
 
@@ -1751,7 +1772,7 @@
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->before:I
-    invoke-static {v0}, LAnyGlass;->access$3500(LAnyGlass;)I
+    invoke-static {v0}, LAnyGlass;->access$3600(LAnyGlass;)I
 
     move-result v0
 
@@ -1766,7 +1787,7 @@
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {v0}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {v0}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result v0
 
@@ -1915,7 +1936,7 @@
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {v0}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {v0}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result v0
 
@@ -1955,7 +1976,7 @@
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {v0}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {v0}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result v0
 
@@ -2070,7 +2091,7 @@
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->lone:[Landroid/graphics/drawable/Drawable;
-    invoke-static {v0}, LAnyGlass;->access$3600(LAnyGlass;)[Landroid/graphics/drawable/Drawable;
+    invoke-static {v0}, LAnyGlass;->access$3700(LAnyGlass;)[Landroid/graphics/drawable/Drawable;
 
     move-result-object v0
 
@@ -2091,7 +2112,7 @@
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {v0}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {v0}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result v0
 
@@ -2139,21 +2160,21 @@
     div-float v0, v11, v0
 
     # invokes: LAnyGlass;->ease(F)F
-    invoke-static {v0}, LAnyGlass;->access$3100(F)F
+    invoke-static {v0}, LAnyGlass;->access$3200(F)F
 
     move-result v0
 
     iget-object v1, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->lone:[Landroid/graphics/drawable/Drawable;
-    invoke-static {v1}, LAnyGlass;->access$3600(LAnyGlass;)[Landroid/graphics/drawable/Drawable;
+    invoke-static {v1}, LAnyGlass;->access$3700(LAnyGlass;)[Landroid/graphics/drawable/Drawable;
 
     move-result-object v1
 
     iget-object v2, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->search:I
-    invoke-static {v2}, LAnyGlass;->access$3300(LAnyGlass;)I
+    invoke-static {v2}, LAnyGlass;->access$3400(LAnyGlass;)I
 
     move-result v2
 
@@ -2162,7 +2183,7 @@
     iget-object v1, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->search:I
-    invoke-static {v1}, LAnyGlass;->access$3300(LAnyGlass;)I
+    invoke-static {v1}, LAnyGlass;->access$3400(LAnyGlass;)I
 
     move-result v1
 
@@ -2203,14 +2224,14 @@
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->search:I
-    invoke-static {v0}, LAnyGlass;->access$3300(LAnyGlass;)I
+    invoke-static {v0}, LAnyGlass;->access$3400(LAnyGlass;)I
 
     move-result v0
 
     iget-object v1, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {v1}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {v1}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result v1
 
@@ -2278,7 +2299,7 @@
     iget-object v2, p0, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # invokes: LAnyGlass;->center(I)F
-    invoke-static {v2, p1}, LAnyGlass;->access$3700(LAnyGlass;I)F
+    invoke-static {v2, p1}, LAnyGlass;->access$3800(LAnyGlass;I)F
 
     move-result p1
 
@@ -2349,7 +2370,7 @@
     iget-object v0, v8, LAnyGlass$Bar;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->icons:[Landroid/graphics/drawable/Drawable;
-    invoke-static {v0}, LAnyGlass;->access$3800(LAnyGlass;)[Landroid/graphics/drawable/Drawable;
+    invoke-static {v0}, LAnyGlass;->access$3900(LAnyGlass;)[Landroid/graphics/drawable/Drawable;
 
     move-result-object v0
 

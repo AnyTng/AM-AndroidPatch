@@ -58,6 +58,8 @@
 
 .field private final bar:LAnyGlass$Bar;
 
+.field private final beam:LAnyGlow;
+
 .field private before:I
 
 .field private final body:LAnySpring;
@@ -113,6 +115,8 @@
 .field private final label:LAnySpring;
 
 .field private labels:[Ljava/lang/String;
+
+.field final lamp:LAnyGlow;
 
 .field private landing:I
 
@@ -413,9 +417,19 @@
 
     iput-object v0, p0, LAnyGlass;->press:LAnySpring;
 
-    new-instance v0, LAnySpring;
+    new-instance v0, LAnyGlow;
 
-    invoke-direct {v0, v3}, LAnySpring;-><init>(F)V
+    invoke-direct {v0}, LAnyGlow;-><init>()V
+
+    iput-object v0, p0, LAnyGlass;->lamp:LAnyGlow;
+
+    new-instance v0, LAnyGlow;
+
+    invoke-direct {v0}, LAnyGlow;-><init>()V
+
+    iput-object v0, p0, LAnyGlass;->beam:LAnyGlow;
+
+    iget-object v0, v0, LAnyGlow;->on:LAnySpring;
 
     iput-object v0, p0, LAnyGlass;->shine:LAnySpring;
 
@@ -738,7 +752,15 @@
     return-object p0
 .end method
 
-.method static synthetic access$2300(LAnyGlass;Landroid/graphics/RectF;)V
+.method static synthetic access$2300(LAnyGlass;)LAnyGlow;
+    .registers 1
+
+    iget-object p0, p0, LAnyGlass;->beam:LAnyGlow;
+
+    return-object p0
+.end method
+
+.method static synthetic access$2400(LAnyGlass;Landroid/graphics/RectF;)V
     .registers 2
 
     invoke-direct {p0, p1}, LAnyGlass;->barRect(Landroid/graphics/RectF;)V
@@ -746,7 +768,7 @@
     return-void
 .end method
 
-.method static synthetic access$2400(LAnyGlass;Landroid/graphics/RectF;)V
+.method static synthetic access$2500(LAnyGlass;Landroid/graphics/RectF;)V
     .registers 2
 
     invoke-direct {p0, p1}, LAnyGlass;->searchRect(Landroid/graphics/RectF;)V
@@ -754,7 +776,7 @@
     return-void
 .end method
 
-.method static synthetic access$2500(LAnyGlass;)F
+.method static synthetic access$2600(LAnyGlass;)F
     .registers 1
 
     invoke-direct {p0}, LAnyGlass;->scale()F
@@ -764,7 +786,7 @@
     return p0
 .end method
 
-.method static synthetic access$2600(LAnyGlass;)LAnySpring;
+.method static synthetic access$2700(LAnyGlass;)LAnySpring;
     .registers 1
 
     iget-object p0, p0, LAnyGlass;->lens:LAnySpring;
@@ -772,7 +794,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$2700(LAnyGlass;)F
+.method static synthetic access$2800(LAnyGlass;)F
     .registers 1
 
     iget p0, p0, LAnyGlass;->side:F
@@ -780,22 +802,12 @@
     return p0
 .end method
 
-.method static synthetic access$2800(LAnyGlass;)LAnySpring;
+.method static synthetic access$2900(LAnyGlass;)LAnySpring;
     .registers 1
 
     iget-object p0, p0, LAnyGlass;->lensX:LAnySpring;
 
     return-object p0
-.end method
-
-.method static synthetic access$2900(LAnyGlass;)F
-    .registers 1
-
-    invoke-direct {p0}, LAnyGlass;->pillWidth()F
-
-    move-result p0
-
-    return p0
 .end method
 
 .method static synthetic access$300(LAnyGlass;Landroid/graphics/RectF;)V
@@ -806,7 +818,17 @@
     return-void
 .end method
 
-.method static synthetic access$3000(LAnyGlass;)LAnySpring;
+.method static synthetic access$3000(LAnyGlass;)F
+    .registers 1
+
+    invoke-direct {p0}, LAnyGlass;->pillWidth()F
+
+    move-result p0
+
+    return p0
+.end method
+
+.method static synthetic access$3100(LAnyGlass;)LAnySpring;
     .registers 1
 
     iget-object p0, p0, LAnyGlass;->lensStretch:LAnySpring;
@@ -814,7 +836,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$3100(F)F
+.method static synthetic access$3200(F)F
     .registers 1
 
     invoke-static {p0}, LAnyGlass;->ease(F)F
@@ -824,7 +846,7 @@
     return p0
 .end method
 
-.method static synthetic access$3200(LAnyGlass;)I
+.method static synthetic access$3300(LAnyGlass;)I
     .registers 1
 
     iget p0, p0, LAnyGlass;->selected:I
@@ -832,7 +854,7 @@
     return p0
 .end method
 
-.method static synthetic access$3202(LAnyGlass;I)I
+.method static synthetic access$3302(LAnyGlass;I)I
     .registers 2
 
     iput p1, p0, LAnyGlass;->selected:I
@@ -840,7 +862,7 @@
     return p1
 .end method
 
-.method static synthetic access$3300(LAnyGlass;)I
+.method static synthetic access$3400(LAnyGlass;)I
     .registers 1
 
     iget p0, p0, LAnyGlass;->search:I
@@ -848,7 +870,7 @@
     return p0
 .end method
 
-.method static synthetic access$3400(LAnyGlass;II)I
+.method static synthetic access$3500(LAnyGlass;II)I
     .registers 3
 
     invoke-direct {p0, p1, p2}, LAnyGlass;->colour(II)I
@@ -858,7 +880,7 @@
     return p0
 .end method
 
-.method static synthetic access$3500(LAnyGlass;)I
+.method static synthetic access$3600(LAnyGlass;)I
     .registers 1
 
     iget p0, p0, LAnyGlass;->before:I
@@ -866,7 +888,7 @@
     return p0
 .end method
 
-.method static synthetic access$3502(LAnyGlass;I)I
+.method static synthetic access$3602(LAnyGlass;I)I
     .registers 2
 
     iput p1, p0, LAnyGlass;->before:I
@@ -874,7 +896,7 @@
     return p1
 .end method
 
-.method static synthetic access$3600(LAnyGlass;)[Landroid/graphics/drawable/Drawable;
+.method static synthetic access$3700(LAnyGlass;)[Landroid/graphics/drawable/Drawable;
     .registers 1
 
     iget-object p0, p0, LAnyGlass;->lone:[Landroid/graphics/drawable/Drawable;
@@ -882,7 +904,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$3700(LAnyGlass;I)F
+.method static synthetic access$3800(LAnyGlass;I)F
     .registers 2
 
     invoke-direct {p0, p1}, LAnyGlass;->center(I)F
@@ -892,18 +914,10 @@
     return p0
 .end method
 
-.method static synthetic access$3800(LAnyGlass;)[Landroid/graphics/drawable/Drawable;
+.method static synthetic access$3900(LAnyGlass;)[Landroid/graphics/drawable/Drawable;
     .registers 1
 
     iget-object p0, p0, LAnyGlass;->icons:[Landroid/graphics/drawable/Drawable;
-
-    return-object p0
-.end method
-
-.method static synthetic access$3900(LAnyGlass;)[Ljava/lang/String;
-    .registers 1
-
-    iget-object p0, p0, LAnyGlass;->labels:[Ljava/lang/String;
 
     return-object p0
 .end method
@@ -918,7 +932,15 @@
     return p0
 .end method
 
-.method static synthetic access$4100(LAnyGlass;)Z
+.method static synthetic access$4000(LAnyGlass;)[Ljava/lang/String;
+    .registers 1
+
+    iget-object p0, p0, LAnyGlass;->labels:[Ljava/lang/String;
+
+    return-object p0
+.end method
+
+.method static synthetic access$4200(LAnyGlass;)Z
     .registers 1
 
     iget-boolean p0, p0, LAnyGlass;->flying:Z
@@ -926,7 +948,7 @@
     return p0
 .end method
 
-.method static synthetic access$4200(LAnyGlass;)Z
+.method static synthetic access$4300(LAnyGlass;)Z
     .registers 1
 
     iget-boolean p0, p0, LAnyGlass;->small:Z
@@ -934,7 +956,7 @@
     return p0
 .end method
 
-.method static synthetic access$4300(LAnyGlass;)Z
+.method static synthetic access$4400(LAnyGlass;)Z
     .registers 1
 
     iget-boolean p0, p0, LAnyGlass;->lensHeld:Z
@@ -942,7 +964,7 @@
     return p0
 .end method
 
-.method static synthetic access$4302(LAnyGlass;Z)Z
+.method static synthetic access$4402(LAnyGlass;Z)Z
     .registers 2
 
     iput-boolean p1, p0, LAnyGlass;->lensHeld:Z
@@ -950,7 +972,7 @@
     return p1
 .end method
 
-.method static synthetic access$4402(LAnyGlass;I)I
+.method static synthetic access$4502(LAnyGlass;I)I
     .registers 2
 
     iput p1, p0, LAnyGlass;->landing:I
@@ -958,7 +980,7 @@
     return p1
 .end method
 
-.method static synthetic access$4500(LAnyGlass;)LAnySpring;
+.method static synthetic access$4600(LAnyGlass;)LAnySpring;
     .registers 1
 
     iget-object p0, p0, LAnyGlass;->swell:LAnySpring;
@@ -966,7 +988,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$4600(LAnyGlass;)Lapple/NavigationBar;
+.method static synthetic access$4700(LAnyGlass;)Lapple/NavigationBar;
     .registers 1
 
     iget-object p0, p0, LAnyGlass;->nav:Lapple/NavigationBar;
@@ -5042,7 +5064,7 @@
 
     const/4 v4, 0x3
 
-    if-ne v0, v4, :cond_ec
+    if-ne v0, v4, :cond_f1
 
     :cond_98
     const/4 v4, 0x0
@@ -5086,13 +5108,17 @@
     :cond_ba
     iget-boolean v0, p0, LAnyGlass;->miniHeld:Z
 
-    if-eqz v0, :cond_d9
+    if-eqz v0, :cond_de
 
     iget-object v0, p0, LAnyGlass;->press:LAnySpring;
 
     const/high16 v5, 0x41500000    # 13.0f
 
     invoke-virtual {v0, v3, v5, v2, v3}, LAnySpring;->go(FFFF)V
+
+    iget-object v0, p0, LAnyGlass;->lamp:LAnyGlow;
+
+    invoke-virtual {v0}, LAnyGlow;->run()V
 
     iget-object v0, p0, LAnyGlass;->sag:LAnySpring;
 
@@ -5110,26 +5136,26 @@
 
     invoke-virtual {p0}, LAnyGlass;->kick()V
 
-    :cond_d9
+    :cond_de
     iput-boolean v4, p0, LAnyGlass;->miniHeld:Z
 
     invoke-direct {p0}, LAnyGlass;->behavior()Lcom/google/android/material/bottomsheet/BottomSheetBehavior;
 
     move-result-object v0
 
-    if-eqz v0, :cond_ec
+    if-eqz v0, :cond_f1
 
     iget v2, v0, Lcom/google/android/material/bottomsheet/BottomSheetBehavior;->state:I
 
-    if-ne v2, v1, :cond_ec
+    if-ne v2, v1, :cond_f1
 
     iget-boolean v1, p0, LAnyGlass;->flying:Z
 
-    if-nez v1, :cond_ec
+    if-nez v1, :cond_f1
 
     invoke-direct {p0, v0, p1}, LAnyGlass;->launch(Lcom/google/android/material/bottomsheet/BottomSheetBehavior;Z)V
 
-    :cond_ec
+    :cond_f1
     return-void
 .end method
 
@@ -6215,11 +6241,19 @@
 
     or-int/2addr p1, v3
 
-    iget-object v3, p0, LAnyGlass;->shine:LAnySpring;
+    iget-object v3, p0, LAnyGlass;->beam:LAnyGlow;
 
-    invoke-virtual {v3, v1, v4}, LAnySpring;->step(FF)Z
+    invoke-virtual {v3, v1}, LAnyGlow;->step(F)Z
 
     move-result v3
+
+    iget-object v5, p0, LAnyGlass;->lamp:LAnyGlow;
+
+    invoke-virtual {v5, v1}, LAnyGlow;->step(F)Z
+
+    move-result v5
+
+    or-int/2addr v3, v5
 
     iget-object v5, p0, LAnyGlass;->settled:LAnySpring;
 
@@ -6315,7 +6349,7 @@
 
     iget p2, p0, LAnyGlass;->landing:I
 
-    if-ltz p2, :cond_167
+    if-ltz p2, :cond_16e
 
     iget-object p2, p0, LAnyGlass;->lensX:LAnySpring;
 
@@ -6339,7 +6373,7 @@
 
     cmpg-float p2, p2, v3
 
-    if-gez p2, :cond_167
+    if-gez p2, :cond_16e
 
     const/4 p2, -0x1
 
@@ -6361,7 +6395,7 @@
 
     invoke-virtual {p2, v5, v0, v3, v5}, LAnySpring;->go(FFFF)V
 
-    :cond_167
+    :cond_16e
     iget-object p2, p0, LAnyGlass;->lens:LAnySpring;
 
     invoke-virtual {p2, v1, v6}, LAnySpring;->step(FF)Z
@@ -6400,11 +6434,11 @@
 
     invoke-virtual {p0}, LAnyGlass;->redraw()V
 
-    if-nez p1, :cond_1a5
+    if-nez p1, :cond_1ac
 
     iget p1, p0, LAnyGlass;->landing:I
 
-    if-gez p1, :cond_1a5
+    if-gez p1, :cond_1ac
 
     iget-object p1, p0, LAnyGlass;->touch:LAnyMiniTouch;
 
@@ -6412,26 +6446,26 @@
 
     move-result p1
 
-    if-eqz p1, :cond_19e
-
-    goto :goto_1a5
-
-    :cond_19e
-    invoke-direct {p0}, LAnyGlass;->keepPeek()V
-
-    invoke-virtual {p0}, LAnyGlass;->place()V
+    if-eqz p1, :cond_1a5
 
     goto :goto_1ac
 
     :cond_1a5
-    :goto_1a5
+    invoke-direct {p0}, LAnyGlass;->keepPeek()V
+
+    invoke-virtual {p0}, LAnyGlass;->place()V
+
+    goto :goto_1b3
+
+    :cond_1ac
+    :goto_1ac
     iput-boolean v2, p0, LAnyGlass;->running:Z
 
     iget-object p1, p0, LAnyGlass;->choreographer:Landroid/view/Choreographer;
 
     invoke-virtual {p1, p0}, Landroid/view/Choreographer;->postFrameCallback(Landroid/view/Choreographer$FrameCallback;)V
 
-    :goto_1ac
+    :goto_1b3
     return-void
 .end method
 

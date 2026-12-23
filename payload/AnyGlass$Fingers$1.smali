@@ -62,7 +62,7 @@
     iget v0, p0, LAnyGlass$Fingers$1;->val$i:I
 
     # invokes: LAnyGlass$Fingers;->pick(I)V
-    invoke-static {p1, v0}, LAnyGlass$Fingers;->access$4000(LAnyGlass$Fingers;I)V
+    invoke-static {p1, v0}, LAnyGlass$Fingers;->access$4100(LAnyGlass$Fingers;I)V
 
     return-void
 .end method

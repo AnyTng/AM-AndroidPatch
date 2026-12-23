@@ -128,7 +128,7 @@ public final class AnyBar extends View {
     private float fingerX;
     private float fingerY;
     private final AnySpring press = new AnySpring(0f);
-    private final AnySpring glow = new AnySpring(0f);
+    private final AnyGlow glow = new AnyGlow();
     private final AnySpring pullX = new AnySpring(0f);
     private final AnySpring pullY = new AnySpring(0f);
     /** The glass that a menu has taken along, and that menu's hold on it. */
@@ -485,7 +485,7 @@ public final class AnyBar extends View {
             if (bulging <= 0f) bulge.go(0f, 32f, 1f, 0f);
             on = true;
         }
-        on |= bulge.step(dt, 0.003f) | press.step(dt, 0.004f) | glow.step(dt, 0.004f) | pullX.step(dt, e) | pullY.step(dt, e);
+        on |= bulge.step(dt, 0.003f) | press.step(dt, 0.004f) | glow.step(dt) | pullX.step(dt, e) | pullY.step(dt, e);
         for (AnyButton b : row) on |= b.seen.step(dt, 0.004f);
         for (int i = leaving.size() - 1; i >= 0; i--) {
             on |= leaving.get(i).seen.step(dt, 0.004f);
@@ -519,16 +519,17 @@ public final class AnyBar extends View {
 
     private AnyMaterial.Light lit(Shape s, AnyMaterial.Light l, float x, float y) {
         l.at(fingerX - x, fingerY - y);
-        shine(l, s == pressed ? glow.x : 0f, material.dark);
+        shine(l, s == pressed ? glow.amount() : 0f, material.dark, glow.reach(NEAR));
         return l;
     }
 
+    /** How far the light of a finger on a button reaches, in dp. */
+    static final float NEAR = 38f;
+
     /** The light of a finger that rests on a button. On dark glass it goes up to white. */
-    static void shine(AnyMaterial.Light l, float amount, float dark) {
-        amount = Math.max(0f, amount);
-        l.all = amount * AnyMaterial.mix(0.10f, 0.9f, dark);
-        l.spot = amount * AnyMaterial.mix(0.35f, 3.1f, dark);
-        l.reach = 38f;
+    static void shine(AnyMaterial.Light l, float amount, float dark, float reach) {
+        l.shine(amount, 0.9f, 3.1f, dark);
+        l.reach = reach;
     }
 
     @Override protected void onDraw(Canvas c) {
@@ -642,7 +643,8 @@ public final class AnyBar extends View {
                 downX = fingerX = x;
                 downY = fingerY = y;
                 press.go(1f, 42f, 0.8f, 0f);
-                glow.go(1f, 46f, 1f, 0f);
+                glow.on.go(1f, 46f, 1f, 0f);
+                glow.gather(glow.on.x);
                 if (this == last) AnyMenu.anchor(new Grip(b.on));
                 if (b.kind == AnyButton.MORE) postDelayed(hold, HOLD);
                 ground.kick();
@@ -659,7 +661,9 @@ public final class AnyBar extends View {
                 if (in != inside) {
                     inside = in;
                     press.go(in ? 1f : 0f, 26f, 1f, 0f);
-                    glow.go(in ? 1f : 0f, 20f, 1f, 0f);
+                    glow.on.go(in ? 1f : 0f, 20f, 1f, 0f);
+                    if (in) glow.gather(glow.on.x);
+                    else glow.run();
                 }
                 ground.kick();
                 invalidate();
@@ -686,8 +690,9 @@ public final class AnyBar extends View {
         held = null;
         press.go(0f, 21f, 0.7f, 0f);
         // The light drops at once and then lingers.
-        glow.v = Math.min(glow.v, -8f * glow.x);
-        glow.go(0f, slowly ? 6f : 30f, 1f, 0f);
+        glow.on.v = Math.min(glow.on.v, -8f * glow.on.x);
+        glow.on.go(0f, slowly ? 6f : 30f, 1f, 0f);
+        glow.run();
         pullX.go(0f, 21f, 0.5f, 0f);
         pullY.go(0f, 21f, 0.5f, 0f);
         ground.kick();
@@ -780,7 +785,7 @@ public final class AnyBar extends View {
         }
 
         @Override float glow() {
-            return s == pressed ? Math.max(0f, glow.x) : 0f;
+            return s == pressed ? glow.amount() : 0f;
         }
 
         @Override float dye() {
@@ -802,7 +807,7 @@ public final class AnyBar extends View {
                 tapped = 0;
                 letGo(false);
                 press.snap(0f);
-                glow.snap(0f);
+                glow.on.snap(0f);
                 pullX.snap(0f);
                 pullY.snap(0f);
             } else if (taker == this) {

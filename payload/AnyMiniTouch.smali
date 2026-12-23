@@ -1009,6 +1009,18 @@
     :cond_19b
     iget-object p1, p0, LAnyMiniTouch;->g:LAnyGlass;
 
+    iget-object p1, p1, LAnyGlass;->lamp:LAnyGlow;
+
+    iget-object p2, p0, LAnyMiniTouch;->g:LAnyGlass;
+
+    iget-object p2, p2, LAnyGlass;->press:LAnySpring;
+
+    iget p2, p2, LAnySpring;->x:F
+
+    invoke-virtual {p1, p2}, LAnyGlow;->gather(F)V
+
+    iget-object p1, p0, LAnyMiniTouch;->g:LAnyGlass;
+
     invoke-virtual {p1}, LAnyGlass;->kick()V
 
     return v3

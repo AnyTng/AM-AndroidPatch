@@ -64,6 +64,10 @@ final class AnyMaterial {
 
     /** Light under a finger: [all] over the whole shape and [spot] more at [x, y], fading over [reach] dp. */
     static final class Light {
+        /** How far the light of a finger on a menu reaches, in dp. */
+        static final float NEAR = 128f;
+        private static final float DIP = 0.12f;
+        private static final float DAY = 0.80f;
         float x;
         float y;
         float spot;
@@ -76,13 +80,34 @@ final class AnyMaterial {
             return this;
         }
 
-        /** What iOS does with a button that is held. */
-        Light pressed(float amount) {
+        /**
+         * [all] and [spot] are for dark glass. White glass can't get much brighter, so there the rest of it gets a
+         * little darker, and the light stands out from that.
+         */
+        Light shine(float amount, float all, float spot, float dark) {
             amount = Math.max(0f, amount);
-            spot = 0.49f * amount;
-            all = 0.26f * amount;
-            reach = 70f;
+            this.all = amount * mix(-DIP, all, dark);
+            this.spot = amount * mix(DAY + DIP, spot, dark);
             return this;
+        }
+
+        /** What iOS does with a button that is held. */
+        Light pressed(float amount, float dark) {
+            reach = 70f;
+            return shine(amount, 0.26f, 0.49f, dark);
+        }
+
+        /** The same while the light runs out into the glass. */
+        Light pressed(float amount, AnyGlow g, float dark) {
+            pressed(amount, dark);
+            reach = g.reach(reach);
+            return this;
+        }
+
+        /** A finger on a menu. */
+        Light menu(AnyGlow g, float dark) {
+            reach = g.reach(NEAR);
+            return shine(g.amount(), 0f, 0.46f, dark);
         }
     }
 
@@ -165,6 +190,8 @@ final class AnyMaterial {
             shader.setFloatUniform("mixl", mix(mix(0.58f, 0.62f, k), mix(0.38f, 0.95f, k), m), mix(mix(1.2f, 0.95f, k), mix(0.55f, 0.95f, k), m));
             shader.setFloatUniform("lift", mix(mix(108f, 43f, k), mix(150f, 29f, k), m) / 255f);
             shader.setFloatUniform("tone", tone);
+            // White options over a bright cover stay readable: the light is weaker there.
+            shader.setFloatUniform("day", 1f - k, m * k);
             // White text needs 4.5 times the light of what it lies on, so the glass gets no brighter than 0.183. It
             // slows down from 0.09 on, or bright covers would turn flat. Black text on light glass has enough.
             shader.setFloatUniform("limit", mix(1.2f, mix(0.09f, 0.03f, m), k), mix(1.4f, 0.183f, k));

@@ -449,7 +449,7 @@
 .end method
 
 .method glow()F
-    .registers 4
+    .registers 3
 
     iget-object v0, p0, LAnyBar$Grip;->s:LAnyBar$Shape;
 
@@ -460,31 +460,32 @@
 
     move-result-object v1
 
-    const/4 v2, 0x0
-
-    if-ne v0, v1, :cond_17
+    if-ne v0, v1, :cond_15
 
     iget-object v0, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
-    # getter for: LAnyBar;->glow:LAnySpring;
-    invoke-static {v0}, LAnyBar;->access$1900(LAnyBar;)LAnySpring;
+    # getter for: LAnyBar;->glow:LAnyGlow;
+    invoke-static {v0}, LAnyBar;->access$1900(LAnyBar;)LAnyGlow;
 
     move-result-object v0
 
-    iget v0, v0, LAnySpring;->x:F
+    invoke-virtual {v0}, LAnyGlow;->amount()F
 
-    invoke-static {v2, v0}, Ljava/lang/Math;->max(FF)F
+    move-result v0
 
-    move-result v2
+    goto :goto_16
 
-    :cond_17
-    return v2
+    :cond_15
+    const/4 v0, 0x0
+
+    :goto_16
+    return v0
 .end method
 
 .method hide(Z)V
     .registers 4
 
-    if-eqz p1, :cond_41
+    if-eqz p1, :cond_43
 
     iget-object p1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
@@ -525,10 +526,12 @@
 
     iget-object p1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
-    # getter for: LAnyBar;->glow:LAnySpring;
-    invoke-static {p1}, LAnyBar;->access$1900(LAnyBar;)LAnySpring;
+    # getter for: LAnyBar;->glow:LAnyGlow;
+    invoke-static {p1}, LAnyBar;->access$1900(LAnyBar;)LAnyGlow;
 
     move-result-object p1
+
+    iget-object p1, p1, LAnyGlow;->on:LAnySpring;
 
     invoke-virtual {p1, v0}, LAnySpring;->snap(F)V
 
@@ -550,9 +553,9 @@
 
     invoke-virtual {p1, v0}, LAnySpring;->snap(F)V
 
-    goto :goto_54
+    goto :goto_56
 
-    :cond_41
+    :cond_43
     iget-object p1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     # getter for: LAnyBar;->taker:LAnyBar$Grip;
@@ -560,7 +563,7 @@
 
     move-result-object p1
 
-    if-ne p1, p0, :cond_54
+    if-ne p1, p0, :cond_56
 
     iget-object p1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
@@ -574,8 +577,8 @@
     # setter for: LAnyBar;->taker:LAnyBar$Grip;
     invoke-static {p1, v0}, LAnyBar;->access$1502(LAnyBar;LAnyBar$Grip;)LAnyBar$Grip;
 
-    :cond_54
-    :goto_54
+    :cond_56
+    :goto_56
     iget-object p1, p0, LAnyBar$Grip;->this$0:LAnyBar;
 
     invoke-virtual {p1}, LAnyBar;->invalidate()V

@@ -59,7 +59,7 @@
     return-void
 .end method
 
-.method static synthetic access$4000(LAnyGlass$Fingers;I)V
+.method static synthetic access$4100(LAnyGlass$Fingers;I)V
     .registers 2
 
     invoke-direct {p0, p1}, LAnyGlass$Fingers;->pick(I)V
@@ -77,7 +77,7 @@
     iget-object v0, p0, LAnyGlass$Fingers;->t:Landroid/graphics/RectF;
 
     # invokes: LAnyGlass;->searchRect(Landroid/graphics/RectF;)V
-    invoke-static {p1, v0}, LAnyGlass;->access$2400(LAnyGlass;Landroid/graphics/RectF;)V
+    invoke-static {p1, v0}, LAnyGlass;->access$2500(LAnyGlass;Landroid/graphics/RectF;)V
 
     goto :goto_11
 
@@ -87,7 +87,7 @@
     iget-object v0, p0, LAnyGlass$Fingers;->t:Landroid/graphics/RectF;
 
     # invokes: LAnyGlass;->barRect(Landroid/graphics/RectF;)V
-    invoke-static {p1, v0}, LAnyGlass;->access$2300(LAnyGlass;Landroid/graphics/RectF;)V
+    invoke-static {p1, v0}, LAnyGlass;->access$2400(LAnyGlass;Landroid/graphics/RectF;)V
 
     :goto_11
     iget-object p1, p0, LAnyGlass$Fingers;->t:Landroid/graphics/RectF;
@@ -139,7 +139,7 @@
     iget-object v2, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # invokes: LAnyGlass;->center(I)F
-    invoke-static {v2, v1}, LAnyGlass;->access$3700(LAnyGlass;I)F
+    invoke-static {v2, v1}, LAnyGlass;->access$3800(LAnyGlass;I)F
 
     move-result v2
 
@@ -152,7 +152,7 @@
     iget-object v3, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # invokes: LAnyGlass;->center(I)F
-    invoke-static {v3, v0}, LAnyGlass;->access$3700(LAnyGlass;I)F
+    invoke-static {v3, v0}, LAnyGlass;->access$3800(LAnyGlass;I)F
 
     move-result v3
 
@@ -199,7 +199,7 @@
     iget-object v0, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {v0}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {v0}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result v0
 
@@ -208,7 +208,7 @@
     iget-object v0, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {v0}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {v0}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result v0
 
@@ -217,18 +217,18 @@
     iget-object v0, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {v0}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {v0}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result v1
 
     # setter for: LAnyGlass;->before:I
-    invoke-static {v0, v1}, LAnyGlass;->access$3502(LAnyGlass;I)I
+    invoke-static {v0, v1}, LAnyGlass;->access$3602(LAnyGlass;I)I
 
     :cond_25
     iget-object v0, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # setter for: LAnyGlass;->selected:I
-    invoke-static {v0, p1}, LAnyGlass;->access$3202(LAnyGlass;I)I
+    invoke-static {v0, p1}, LAnyGlass;->access$3302(LAnyGlass;I)I
 
     invoke-virtual {p0}, LAnyGlass$Fingers;->tabs()V
 
@@ -236,7 +236,7 @@
     iget-object v0, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->nav:Lapple/NavigationBar;
-    invoke-static {v0}, LAnyGlass;->access$4600(LAnyGlass;)Lapple/NavigationBar;
+    invoke-static {v0}, LAnyGlass;->access$4700(LAnyGlass;)Lapple/NavigationBar;
 
     move-result-object v0
 
@@ -264,7 +264,7 @@
     const/4 v1, 0x0
 
     # invokes: LAnyGlass;->center(I)F
-    invoke-static {v0, v1}, LAnyGlass;->access$3700(LAnyGlass;I)F
+    invoke-static {v0, v1}, LAnyGlass;->access$3800(LAnyGlass;I)F
 
     move-result v0
 
@@ -280,7 +280,7 @@
     add-int/lit8 v2, v2, -0x1
 
     # invokes: LAnyGlass;->center(I)F
-    invoke-static {v1, v2}, LAnyGlass;->access$3700(LAnyGlass;I)F
+    invoke-static {v1, v2}, LAnyGlass;->access$3800(LAnyGlass;I)F
 
     move-result v1
 
@@ -320,14 +320,14 @@
     iget-object p2, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # invokes: LAnyGlass;->center(I)F
-    invoke-static {p2, p1}, LAnyGlass;->access$3700(LAnyGlass;I)F
+    invoke-static {p2, p1}, LAnyGlass;->access$3800(LAnyGlass;I)F
 
     move-result p2
 
     iget-object p3, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # invokes: LAnyGlass;->pillWidth()F
-    invoke-static {p3}, LAnyGlass;->access$2900(LAnyGlass;)F
+    invoke-static {p3}, LAnyGlass;->access$3000(LAnyGlass;)F
 
     move-result p3
 
@@ -427,7 +427,7 @@
 
     const/4 v8, 0x1
 
-    if-eqz v2, :cond_12e
+    if-eqz v2, :cond_137
 
     if-eq v2, v8, :cond_77
 
@@ -442,7 +442,7 @@
     iget-object p1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->lensHeld:Z
-    invoke-static {p1}, LAnyGlass;->access$4300(LAnyGlass;)Z
+    invoke-static {p1}, LAnyGlass;->access$4400(LAnyGlass;)Z
 
     move-result p1
 
@@ -469,7 +469,7 @@
     iget-object p1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->lensHeld:Z
-    invoke-static {p1}, LAnyGlass;->access$4300(LAnyGlass;)Z
+    invoke-static {p1}, LAnyGlass;->access$4400(LAnyGlass;)Z
 
     move-result p1
 
@@ -519,7 +519,7 @@
     iget-object p1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->lensX:LAnySpring;
-    invoke-static {p1}, LAnyGlass;->access$2800(LAnyGlass;)LAnySpring;
+    invoke-static {p1}, LAnyGlass;->access$2900(LAnyGlass;)LAnySpring;
 
     move-result-object p1
 
@@ -626,7 +626,7 @@
     iget-object p1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->search:I
-    invoke-static {p1}, LAnyGlass;->access$3300(LAnyGlass;)I
+    invoke-static {p1}, LAnyGlass;->access$3400(LAnyGlass;)I
 
     move-result p1
 
@@ -644,7 +644,7 @@
     iget-object v0, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->lensHeld:Z
-    invoke-static {v0}, LAnyGlass;->access$4300(LAnyGlass;)Z
+    invoke-static {v0}, LAnyGlass;->access$4400(LAnyGlass;)Z
 
     move-result v0
 
@@ -656,7 +656,7 @@
     iget-object v0, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # setter for: LAnyGlass;->lensHeld:Z
-    invoke-static {v0, v7}, LAnyGlass;->access$4302(LAnyGlass;Z)Z
+    invoke-static {v0, v7}, LAnyGlass;->access$4402(LAnyGlass;Z)Z
 
     iget-object v0, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
@@ -669,7 +669,16 @@
 
     invoke-virtual {v0, v6, v1, v5, v6}, LAnySpring;->go(FFFF)V
 
-    if-eqz p1, :cond_f0
+    iget-object v0, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
+
+    # getter for: LAnyGlass;->beam:LAnyGlow;
+    invoke-static {v0}, LAnyGlass;->access$2300(LAnyGlass;)LAnyGlow;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, LAnyGlow;->run()V
+
+    if-eqz p1, :cond_f9
 
     iget v0, p0, LAnyGlass$Fingers;->fingerX:F
 
@@ -681,21 +690,21 @@
 
     move-result v0
 
-    goto :goto_f6
+    goto :goto_ff
 
-    :cond_f0
+    :cond_f9
     iget-object v0, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {v0}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {v0}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result v0
 
-    :goto_f6
+    :goto_ff
     iget-object v1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->lensX:LAnySpring;
-    invoke-static {v1}, LAnyGlass;->access$2800(LAnyGlass;)LAnySpring;
+    invoke-static {v1}, LAnyGlass;->access$2900(LAnyGlass;)LAnySpring;
 
     move-result-object v1
 
@@ -706,7 +715,7 @@
     move-result v4
 
     # invokes: LAnyGlass;->center(I)F
-    invoke-static {v2, v4}, LAnyGlass;->access$3700(LAnyGlass;I)F
+    invoke-static {v2, v4}, LAnyGlass;->access$3800(LAnyGlass;I)F
 
     move-result v2
 
@@ -721,36 +730,36 @@
     move-result v2
 
     # setter for: LAnyGlass;->landing:I
-    invoke-static {v1, v2}, LAnyGlass;->access$4402(LAnyGlass;I)I
+    invoke-static {v1, v2}, LAnyGlass;->access$4502(LAnyGlass;I)I
 
-    if-eqz p1, :cond_128
+    if-eqz p1, :cond_131
 
-    if-ltz v0, :cond_128
+    if-ltz v0, :cond_131
 
     iget-object p1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {p1}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {p1}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result p1
 
-    if-ne v0, p1, :cond_125
+    if-ne v0, p1, :cond_12e
 
     iget-boolean p1, p0, LAnyGlass$Fingers;->moved:Z
 
-    if-nez p1, :cond_128
+    if-nez p1, :cond_131
 
-    :cond_125
+    :cond_12e
     invoke-direct {p0, v0}, LAnyGlass$Fingers;->pick(I)V
 
-    :cond_128
+    :cond_131
     iget-object p1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     invoke-virtual {p1}, LAnyGlass;->kick()V
 
     return v8
 
-    :cond_12e
+    :cond_137
     const/4 p1, -0x1
 
     iput p1, p0, LAnyGlass$Fingers;->circle:I
@@ -766,20 +775,20 @@
 
     cmpl-float v2, v2, v6
 
-    if-gtz v2, :cond_283
+    if-gtz v2, :cond_29d
 
     iget-object v2, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->flying:Z
-    invoke-static {v2}, LAnyGlass;->access$4100(LAnyGlass;)Z
+    invoke-static {v2}, LAnyGlass;->access$4200(LAnyGlass;)Z
 
     move-result v2
 
-    if-eqz v2, :cond_147
+    if-eqz v2, :cond_150
 
-    goto/16 :goto_283
+    goto/16 :goto_29d
 
-    :cond_147
+    :cond_150
     iput v0, p0, LAnyGlass$Fingers;->fingerX:F
 
     iput v0, p0, LAnyGlass$Fingers;->startX:F
@@ -787,7 +796,7 @@
     iget-object v2, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->small:Z
-    invoke-static {v2}, LAnyGlass;->access$4200(LAnyGlass;)Z
+    invoke-static {v2}, LAnyGlass;->access$4300(LAnyGlass;)Z
 
     move-result v2
 
@@ -795,36 +804,36 @@
 
     const/high16 v10, 0x41d00000    # 26.0f
 
-    if-eqz v2, :cond_17f
+    if-eqz v2, :cond_188
 
     invoke-direct {p0, v7, v0, v1}, LAnyGlass$Fingers;->hit(ZFF)Z
 
     move-result v2
 
-    if-eqz v2, :cond_160
+    if-eqz v2, :cond_169
 
     move p1, v7
 
-    goto :goto_167
+    goto :goto_170
 
-    :cond_160
+    :cond_169
     invoke-direct {p0, v8, v0, v1}, LAnyGlass$Fingers;->hit(ZFF)Z
 
     move-result v0
 
-    if-eqz v0, :cond_167
+    if-eqz v0, :cond_170
 
     move p1, v8
 
-    :cond_167
-    :goto_167
+    :cond_170
+    :goto_170
     iput p1, p0, LAnyGlass$Fingers;->circle:I
 
-    if-gez p1, :cond_16c
+    if-gez p1, :cond_175
 
     return v7
 
-    :cond_16c
+    :cond_175
     iget-object p1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->dots:[LAnySpring;
@@ -844,7 +853,7 @@
 
     return v8
 
-    :cond_17f
+    :cond_188
     iget-object v2, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->split:LAnySpring;
@@ -858,7 +867,7 @@
 
     cmpl-float v2, v2, v11
 
-    if-gtz v2, :cond_283
+    if-gtz v2, :cond_29d
 
     iget-object v2, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
@@ -888,7 +897,7 @@
 
     cmpg-float v2, v1, v2
 
-    if-ltz v2, :cond_283
+    if-ltz v2, :cond_29d
 
     iget-object v2, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
@@ -909,18 +918,18 @@
 
     cmpl-float v1, v1, v2
 
-    if-gtz v1, :cond_283
+    if-gtz v1, :cond_29d
 
     iget-object v1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->side:F
-    invoke-static {v1}, LAnyGlass;->access$2700(LAnyGlass;)F
+    invoke-static {v1}, LAnyGlass;->access$2800(LAnyGlass;)F
 
     move-result v1
 
     cmpg-float v1, v0, v1
 
-    if-ltz v1, :cond_283
+    if-ltz v1, :cond_29d
 
     iget-object v1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
@@ -934,7 +943,7 @@
     iget-object v2, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->side:F
-    invoke-static {v2}, LAnyGlass;->access$2700(LAnyGlass;)F
+    invoke-static {v2}, LAnyGlass;->access$2800(LAnyGlass;)F
 
     move-result v2
 
@@ -942,15 +951,15 @@
 
     cmpl-float v1, v0, v1
 
-    if-lez v1, :cond_1d7
+    if-lez v1, :cond_1e0
 
-    goto/16 :goto_283
+    goto/16 :goto_29d
 
-    :cond_1d7
+    :cond_1e0
     iget-object v1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # setter for: LAnyGlass;->lensHeld:Z
-    invoke-static {v1, v8}, LAnyGlass;->access$4302(LAnyGlass;Z)Z
+    invoke-static {v1, v8}, LAnyGlass;->access$4402(LAnyGlass;Z)Z
 
     iget-object v1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
@@ -965,7 +974,7 @@
 
     cmpg-float v1, v1, v2
 
-    if-gez v1, :cond_1fe
+    if-gez v1, :cond_207
 
     iget-object v1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
@@ -985,9 +994,9 @@
 
     invoke-virtual {v1, v6}, LAnySpring;->snap(F)V
 
-    goto :goto_207
+    goto :goto_210
 
-    :cond_1fe
+    :cond_207
     iget-object v1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->shineX:LAnySpring;
@@ -997,7 +1006,7 @@
 
     invoke-virtual {v1, v0, v4, v5, v6}, LAnySpring;->go(FFFF)V
 
-    :goto_207
+    :goto_210
     iget-object v1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->shine:LAnySpring;
@@ -1008,6 +1017,24 @@
     const v2, 0x3d8f5c29    # 0.07f
 
     invoke-virtual {v1, v5, v10, v5, v2}, LAnySpring;->go(FFFF)V
+
+    iget-object v1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
+
+    # getter for: LAnyGlass;->beam:LAnyGlow;
+    invoke-static {v1}, LAnyGlass;->access$2300(LAnyGlass;)LAnyGlow;
+
+    move-result-object v1
+
+    iget-object v2, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
+
+    # getter for: LAnyGlass;->shine:LAnySpring;
+    invoke-static {v2}, LAnyGlass;->access$1800(LAnyGlass;)LAnySpring;
+
+    move-result-object v2
+
+    iget v2, v2, LAnySpring;->x:F
+
+    invoke-virtual {v1, v2}, LAnyGlow;->gather(F)V
 
     iget-object v1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
@@ -1025,12 +1052,12 @@
     iget-object v1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # setter for: LAnyGlass;->landing:I
-    invoke-static {v1, p1}, LAnyGlass;->access$4402(LAnyGlass;I)I
+    invoke-static {v1, p1}, LAnyGlass;->access$4502(LAnyGlass;I)I
 
     iget-object p1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->lens:LAnySpring;
-    invoke-static {p1}, LAnyGlass;->access$2600(LAnyGlass;)LAnySpring;
+    invoke-static {p1}, LAnyGlass;->access$2700(LAnyGlass;)LAnySpring;
 
     move-result-object p1
 
@@ -1040,19 +1067,19 @@
 
     cmpg-float p1, p1, v1
 
-    if-gez p1, :cond_24c
+    if-gez p1, :cond_266
 
     iget-object p1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->lensX:LAnySpring;
-    invoke-static {p1}, LAnyGlass;->access$2800(LAnyGlass;)LAnySpring;
+    invoke-static {p1}, LAnyGlass;->access$2900(LAnyGlass;)LAnySpring;
 
     move-result-object p1
 
     iget-object v1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {v1}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {v1}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result v2
 
@@ -1061,17 +1088,17 @@
     move-result v2
 
     # invokes: LAnyGlass;->center(I)F
-    invoke-static {v1, v2}, LAnyGlass;->access$3700(LAnyGlass;I)F
+    invoke-static {v1, v2}, LAnyGlass;->access$3800(LAnyGlass;I)F
 
     move-result v1
 
     invoke-virtual {p1, v1}, LAnySpring;->snap(F)V
 
-    :cond_24c
+    :cond_266
     iget-object p1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->lens:LAnySpring;
-    invoke-static {p1}, LAnyGlass;->access$2600(LAnyGlass;)LAnySpring;
+    invoke-static {p1}, LAnyGlass;->access$2700(LAnyGlass;)LAnySpring;
 
     move-result-object p1
 
@@ -1082,7 +1109,7 @@
     iget-object p1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->swell:LAnySpring;
-    invoke-static {p1}, LAnyGlass;->access$4500(LAnyGlass;)LAnySpring;
+    invoke-static {p1}, LAnyGlass;->access$4600(LAnyGlass;)LAnySpring;
 
     move-result-object p1
 
@@ -1091,7 +1118,7 @@
     iget-object p1, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->lensX:LAnySpring;
-    invoke-static {p1}, LAnyGlass;->access$2800(LAnyGlass;)LAnySpring;
+    invoke-static {p1}, LAnyGlass;->access$2900(LAnyGlass;)LAnySpring;
 
     move-result-object p1
 
@@ -1119,8 +1146,8 @@
 
     return v8
 
-    :cond_283
-    :goto_283
+    :cond_29d
+    :goto_29d
     return v7
 .end method
 
@@ -1222,7 +1249,7 @@
     iget-object v4, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->labels:[Ljava/lang/String;
-    invoke-static {v4}, LAnyGlass;->access$3900(LAnyGlass;)[Ljava/lang/String;
+    invoke-static {v4}, LAnyGlass;->access$4000(LAnyGlass;)[Ljava/lang/String;
 
     move-result-object v4
 
@@ -1237,7 +1264,7 @@
     iget-object v4, p0, LAnyGlass$Fingers;->this$0:LAnyGlass;
 
     # getter for: LAnyGlass;->selected:I
-    invoke-static {v4}, LAnyGlass;->access$3200(LAnyGlass;)I
+    invoke-static {v4}, LAnyGlass;->access$3300(LAnyGlass;)I
 
     move-result v4
 

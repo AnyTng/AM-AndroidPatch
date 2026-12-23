@@ -115,7 +115,7 @@
 
     move-result v2
 
-    if-eqz v2, :cond_20d
+    if-eqz v2, :cond_217
 
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->isHardwareAccelerated()Z
 
@@ -123,7 +123,7 @@
 
     if-nez v2, :cond_14
 
-    goto/16 :goto_20d
+    goto/16 :goto_217
 
     :cond_14
     iget-object v2, v0, LAnyGlass$Mini;->this$0:LAnyGlass;
@@ -597,7 +597,17 @@
 
     iget v5, v5, LAnySpring;->x:F
 
-    invoke-virtual {v4, v5}, LAnyMaterial$Light;->pressed(F)LAnyMaterial$Light;
+    iget-object v6, v0, LAnyGlass$Mini;->this$0:LAnyGlass;
+
+    iget-object v6, v6, LAnyGlass;->lamp:LAnyGlow;
+
+    iget-object v7, v0, LAnyGlass$Mini;->this$0:LAnyGlass;
+
+    iget-object v7, v7, LAnyGlass;->material:LAnyMaterial;
+
+    iget v7, v7, LAnyMaterial;->dark:F
+
+    invoke-virtual {v4, v5, v6, v7}, LAnyMaterial$Light;->pressed(FLAnyGlow;F)LAnyMaterial$Light;
 
     move-result-object v21
 
@@ -640,7 +650,7 @@
 
     cmpl-float v2, v2, v3
 
-    if-nez v2, :cond_20a
+    if-nez v2, :cond_214
 
     iget-object v2, v0, LAnyGlass$Mini;->this$0:LAnyGlass;
 
@@ -656,7 +666,7 @@
 
     move-result v3
 
-    if-gt v2, v3, :cond_20a
+    if-gt v2, v3, :cond_214
 
     iget-object v2, v0, LAnyGlass$Mini;->clip:Landroid/graphics/Path;
 
@@ -697,10 +707,10 @@
 
     invoke-virtual {v2, v1, v3}, LAnyMiniTouch;->draw(Landroid/graphics/Canvas;Landroid/graphics/RectF;)V
 
-    :cond_20a
+    :cond_214
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->restore()V
 
-    :cond_20d
-    :goto_20d
+    :cond_217
+    :goto_217
     return-void
 .end method

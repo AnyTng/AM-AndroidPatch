@@ -15,11 +15,13 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Picture;
 import android.graphics.PixelFormat;
+import android.graphics.RadialGradient;
 import android.graphics.RecordingCanvas;
 import android.graphics.RectF;
 import android.graphics.RenderEffect;
 import android.graphics.RenderNode;
 import android.graphics.RuntimeShader;
+import android.graphics.Shader;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -1039,7 +1041,11 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         private float lastX;
         private long lastAt;
         private View lit;
-        private final AnySpring glow = new AnySpring(0f);
+        private final AnyGlow glow = new AnyGlow();
+        /** The light has gone this many times its reach away from the finger. */
+        private static final float LIT = 2.2f;
+        private final int[] tints = new int[12];
+        private final float[] spots = new float[12];
         private final AnySpring pullX = new AnySpring(0f);
         private final AnySpring pullY = new AnySpring(0f);
         private final AnySpring shown = new AnySpring(0f);
@@ -1271,7 +1277,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
         boolean step(float dt) {
             float e = 0.05f * dp;
-            boolean m = glow.step(dt, 0.004f) | shown.step(dt, 0.004f) | pullX.step(dt, e) | pullY.step(dt, e);
+            boolean m = glow.step(dt) | shown.step(dt, 0.004f) | pullX.step(dt, e) | pullY.step(dt, e);
             m |= lx.step(dt, e) | ly.step(dt, e) | lw.step(dt, e) | lh.step(dt, e) | far.step(dt, 0.001f) | faint.step(dt, 0.002f);
             if (on) aim();
             if (scrolled && lit != null) {
@@ -1358,9 +1364,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             a.offset(-left, -top);
             b.offset(-left, -top);
             light.at(x - left, y - top);
-            light.spot = glow.x * (night ? 0.30f : 0.06f);
-            light.all = 0f;
-            light.reach = 150f;
+            light.menu(glow, material.dark);
             float bright = closing && anchor != null ? anchor.glow() : flash * drop.flash();
             float dye = anchor == null ? 0f : anchor.dye() * (closing ? AnyDrop.smooth(0.08f, 0.26f, drop.t) : 1f - AnyDrop.smooth(0f, 0.10f, drop.t));
             int colour = anchor == null ? 0 : anchor.colour();
@@ -1369,7 +1373,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             if (bright > 0.004f) {
                 // The light that a finger has left in the button goes into the menu with it and fades there.
                 float in = Math.min(b.width() / 2f, 22f * dp);
-                AnyBar.shine(flare.at(Math.max(b.left + in, Math.min(b.right - in, drop.bx - left)), b.centerY()), bright, material.dark);
+                AnyBar.shine(flare.at(Math.max(b.left + in, Math.min(b.right - in, drop.bx - left)), b.centerY()), bright, material.dark, AnyBar.NEAR);
                 one = other = flare;
             }
             pane.thick(drop.pageBlur(), drop.tone(), drop.thick());
@@ -1455,9 +1459,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             a.offset(-left, -top);
             calm.offset(-left, -top);
             light.at(x - left, y - top);
-            light.all = 0f;
-            light.spot = glow.x * (night ? 0.30f : 0.06f);
-            light.reach = 150f;
+            light.menu(glow, material.dark);
             pane.thick(AnyDrop.HAZE, 1f, 1f);
             pane.bend(lift.deep());
             pane.record(w, h, left + offX, top + offY, null, null, 0f);
@@ -1511,9 +1513,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             a.offset(-left, -top);
             calm.offset(-left, -top);
             light.at(x - left, y - top);
-            light.all = 0f;
-            light.spot = glow.x * (night ? 0.30f : 0.06f);
-            light.reach = 150f;
+            light.menu(glow, material.dark);
             float thick = nest.thick();
             pane.thick(AnyDrop.mix(0.7f, AnyDrop.HAZE, thick), AnyDrop.mix(0.35f, 1f, thick), 1f);
             pane.bend(thick);
@@ -1698,12 +1698,24 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             if (alpha < 1f) c.restore();
         }
 
+        /** The option under the finger is lit too, and most where the finger is. On white glass its shade gives way there. */
+        private Shader lit(float shown) {
+            float base = night ? 0.106f : 0.09f, more = (night ? 0.115f : -0.07f) * glow.amount();
+            int white = night ? 0xFFFFFF : 0;
+            for (int i = 0; i < tints.length; i++) {
+                float r = LIT * i / (tints.length - 1);
+                spots[i] = (float) i / (tints.length - 1);
+                tints[i] = Math.round(255 * shown * (base + more * (float) Math.exp(-r * r))) << 24 | white;
+            }
+            return new RadialGradient(x, y, LIT * dp * glow.reach(AnyMaterial.Light.NEAR), tints, spots, Shader.TileMode.CLAMP);
+        }
+
         private void writeRows() {
             list.setPosition(0, 0, getWidth(), getHeight());
             RecordingCanvas r = list.beginRecording();
             if (shown.x > 0.004f) {
                 paint.setColor(night ? Color.WHITE : Color.BLACK);
-                paint.setAlpha((int) (255 * Math.min(1f, shown.x) * (night ? 0.106f + 0.08f * glow.x : 0.07f + 0.03f * glow.x)));
+                paint.setShader(lit(Math.min(1f, shown.x)));
                 float hw = lw.x / 2f, hh = lh.x / 2f, round = Math.min(21f * dp, hh);
                 r.drawRoundRect(lx.x - hw, ly.x - hh, lx.x + hw, ly.x + hh, round, round, paint);
             }
@@ -1781,7 +1793,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
                 x = px;
                 y = py;
                 if (moved) light(rows.at(px, py), false);
-                glow.go(1f, 26f, 1f, 0f);
+                glow.press();
                 kick();
                 return;
             }
@@ -1827,7 +1839,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         void letGo() {
             on = false;
             past = 0f;
-            glow.go(0f, 12f, 1f, 0f);
+            glow.release();
             pullX.go(0f, 15f, 0.55f, 0f);
             pullY.go(0f, 15f, 0.55f, 0f);
         }

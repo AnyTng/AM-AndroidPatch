@@ -36,6 +36,8 @@
 
 .field static final LONGEST:F = 0.016666668f
 
+.field static final NEAR:F = 38.0f
+
 .field private static final SHADOW:F = 16.0f
 
 .field static final SIZE:F = 44.0f
@@ -102,7 +104,7 @@
 
 .field private final flow:LAnySpring;
 
-.field private final glow:LAnySpring;
+.field private final glow:LAnyGlow;
 
 .field private going:LAnyBar$Last;
 
@@ -279,11 +281,11 @@
 
     iput-object p2, p0, LAnyBar;->press:LAnySpring;
 
-    new-instance p2, LAnySpring;
+    new-instance p2, LAnyGlow;
 
-    invoke-direct {p2, v0}, LAnySpring;-><init>(F)V
+    invoke-direct {p2}, LAnyGlow;-><init>()V
 
-    iput-object p2, p0, LAnyBar;->glow:LAnySpring;
+    iput-object p2, p0, LAnyBar;->glow:LAnyGlow;
 
     new-instance p2, LAnySpring;
 
@@ -452,10 +454,10 @@
     return-object p0
 .end method
 
-.method static synthetic access$1900(LAnyBar;)LAnySpring;
+.method static synthetic access$1900(LAnyBar;)LAnyGlow;
     .registers 1
 
-    iget-object p0, p0, LAnyBar;->glow:LAnySpring;
+    iget-object p0, p0, LAnyBar;->glow:LAnyGlow;
 
     return-object p0
 .end method
@@ -2381,11 +2383,19 @@
 
     invoke-virtual {v0, v2, v3, v1, v2}, LAnySpring;->go(FFFF)V
 
-    iget-object v0, p0, LAnyBar;->glow:LAnySpring;
+    iget-object v0, p0, LAnyBar;->glow:LAnyGlow;
 
-    iget v1, v0, LAnySpring;->v:F
+    iget-object v0, v0, LAnyGlow;->on:LAnySpring;
 
-    iget-object v4, p0, LAnyBar;->glow:LAnySpring;
+    iget-object v1, p0, LAnyBar;->glow:LAnyGlow;
+
+    iget-object v1, v1, LAnyGlow;->on:LAnySpring;
+
+    iget v1, v1, LAnySpring;->v:F
+
+    iget-object v4, p0, LAnyBar;->glow:LAnyGlow;
+
+    iget-object v4, v4, LAnyGlow;->on:LAnySpring;
 
     iget v4, v4, LAnySpring;->x:F
 
@@ -2399,21 +2409,27 @@
 
     iput v1, v0, LAnySpring;->v:F
 
-    iget-object v0, p0, LAnyBar;->glow:LAnySpring;
+    iget-object v0, p0, LAnyBar;->glow:LAnyGlow;
 
-    if-eqz p1, :cond_2b
+    iget-object v0, v0, LAnyGlow;->on:LAnySpring;
+
+    if-eqz p1, :cond_35
 
     const/high16 p1, 0x40c00000    # 6.0f
 
-    goto :goto_2d
+    goto :goto_37
 
-    :cond_2b
+    :cond_35
     const/high16 p1, 0x41f00000    # 30.0f
 
-    :goto_2d
+    :goto_37
     const/high16 v1, 0x3f800000    # 1.0f
 
     invoke-virtual {v0, v2, p1, v1, v2}, LAnySpring;->go(FFFF)V
+
+    iget-object p1, p0, LAnyBar;->glow:LAnyGlow;
+
+    invoke-virtual {p1}, LAnyGlow;->run()V
 
     iget-object p1, p0, LAnyBar;->pullX:LAnySpring;
 
@@ -2447,23 +2463,33 @@
 
     iget-object p3, p0, LAnyBar;->pressed:LAnyBar$Shape;
 
-    if-ne p1, p3, :cond_12
+    if-ne p1, p3, :cond_14
 
-    iget-object p1, p0, LAnyBar;->glow:LAnySpring;
+    iget-object p1, p0, LAnyBar;->glow:LAnyGlow;
 
-    iget p1, p1, LAnySpring;->x:F
+    invoke-virtual {p1}, LAnyGlow;->amount()F
 
-    goto :goto_13
+    move-result p1
 
-    :cond_12
+    goto :goto_15
+
+    :cond_14
     const/4 p1, 0x0
 
-    :goto_13
+    :goto_15
     iget-object p3, p0, LAnyBar;->material:LAnyMaterial;
 
     iget p3, p3, LAnyMaterial;->dark:F
 
-    invoke-static {p2, p1, p3}, LAnyBar;->shine(LAnyMaterial$Light;FF)V
+    iget-object p4, p0, LAnyBar;->glow:LAnyGlow;
+
+    const/high16 v0, 0x42180000    # 38.0f
+
+    invoke-virtual {p4, v0}, LAnyGlow;->reach(F)F
+
+    move-result p4
+
+    invoke-static {p2, p1, p3, p4}, LAnyBar;->shine(LAnyMaterial$Light;FFF)V
 
     return-object p2
 .end method
@@ -3829,42 +3855,16 @@
     return v0
 .end method
 
-.method static shine(LAnyMaterial$Light;FF)V
-    .registers 5
+.method static shine(LAnyMaterial$Light;FFF)V
+    .registers 6
 
-    const/4 v0, 0x0
-
-    invoke-static {v0, p1}, Ljava/lang/Math;->max(FF)F
-
-    move-result p1
-
-    const v0, 0x3dcccccd    # 0.1f
-
-    const v1, 0x3f666666    # 0.9f
-
-    invoke-static {v0, v1, p2}, LAnyMaterial;->mix(FFF)F
-
-    move-result v0
-
-    mul-float/2addr v0, p1
-
-    iput v0, p0, LAnyMaterial$Light;->all:F
-
-    const v0, 0x3eb33333    # 0.35f
+    const v0, 0x3f666666    # 0.9f
 
     const v1, 0x40466666    # 3.1f
 
-    invoke-static {v0, v1, p2}, LAnyMaterial;->mix(FFF)F
+    invoke-virtual {p0, p1, v0, v1, p2}, LAnyMaterial$Light;->shine(FFFF)LAnyMaterial$Light;
 
-    move-result p2
-
-    mul-float/2addr p1, p2
-
-    iput p1, p0, LAnyMaterial$Light;->spot:F
-
-    const/high16 p1, 0x42180000    # 38.0f
-
-    iput p1, p0, LAnyMaterial$Light;->reach:F
+    iput p3, p0, LAnyMaterial$Light;->reach:F
 
     return-void
 .end method
@@ -4209,9 +4209,9 @@
 
     const/4 v5, 0x1
 
-    if-eqz p1, :cond_b8
+    if-eqz p1, :cond_cb
 
-    if-eq p1, v5, :cond_a5
+    if-eq p1, v5, :cond_b8
 
     const/4 v6, 0x2
 
@@ -4333,7 +4333,7 @@
     :cond_7e
     iget-boolean p1, p0, LAnyBar;->inside:Z
 
-    if-eq v2, p1, :cond_9c
+    if-eq v2, p1, :cond_af
 
     iput-boolean v2, p0, LAnyBar;->inside:Z
 
@@ -4353,23 +4353,43 @@
 
     invoke-virtual {p1, v0, v1, v4, v3}, LAnySpring;->go(FFFF)V
 
-    iget-object p1, p0, LAnyBar;->glow:LAnySpring;
+    iget-object p1, p0, LAnyBar;->glow:LAnyGlow;
 
-    if-eqz v2, :cond_96
+    iget-object p1, p1, LAnyGlow;->on:LAnySpring;
+
+    if-eqz v2, :cond_98
 
     move v0, v4
 
-    goto :goto_97
+    goto :goto_99
 
-    :cond_96
+    :cond_98
     move v0, v3
 
-    :goto_97
+    :goto_99
     const/high16 v1, 0x41a00000    # 20.0f
 
     invoke-virtual {p1, v0, v1, v4, v3}, LAnySpring;->go(FFFF)V
 
-    :cond_9c
+    if-eqz v2, :cond_aa
+
+    iget-object p1, p0, LAnyBar;->glow:LAnyGlow;
+
+    iget-object v0, p1, LAnyGlow;->on:LAnySpring;
+
+    iget v0, v0, LAnySpring;->x:F
+
+    invoke-virtual {p1, v0}, LAnyGlow;->gather(F)V
+
+    goto :goto_af
+
+    :cond_aa
+    iget-object p1, p0, LAnyBar;->glow:LAnyGlow;
+
+    invoke-virtual {p1}, LAnyGlow;->run()V
+
+    :cond_af
+    :goto_af
     iget-object p1, p0, LAnyBar;->ground:LAnyGround;
 
     invoke-interface {p1}, LAnyGround;->kick()V
@@ -4378,36 +4398,36 @@
 
     return v5
 
-    :cond_a5
+    :cond_b8
     iget-object p1, p0, LAnyBar;->held:LAnyButton;
 
-    if-eqz p1, :cond_b4
+    if-eqz p1, :cond_c7
 
     iget-boolean p1, p0, LAnyBar;->inside:Z
 
-    if-eqz p1, :cond_b4
+    if-eqz p1, :cond_c7
 
     iget-boolean p1, p0, LAnyBar;->done:Z
 
-    if-nez p1, :cond_b4
+    if-nez p1, :cond_c7
 
     invoke-direct {p0}, LAnyBar;->tap()V
 
-    :cond_b4
+    :cond_c7
     invoke-direct {p0, v5}, LAnyBar;->letGo(Z)V
 
     return v5
 
-    :cond_b8
+    :cond_cb
     invoke-direct {p0, v0, v1}, LAnyBar;->at(FF)LAnyButton;
 
     move-result-object p1
 
-    if-nez p1, :cond_bf
+    if-nez p1, :cond_d2
 
     return v2
 
-    :cond_bf
+    :cond_d2
     iput-object p1, p0, LAnyBar;->held:LAnyButton;
 
     iget-object v6, p1, LAnyButton;->on:LAnyBar$Shape;
@@ -4434,15 +4454,25 @@
 
     invoke-virtual {v0, v4, v1, v2, v3}, LAnySpring;->go(FFFF)V
 
-    iget-object v0, p0, LAnyBar;->glow:LAnySpring;
+    iget-object v0, p0, LAnyBar;->glow:LAnyGlow;
+
+    iget-object v0, v0, LAnyGlow;->on:LAnySpring;
 
     const/high16 v1, 0x42380000    # 46.0f
 
     invoke-virtual {v0, v4, v1, v4, v3}, LAnySpring;->go(FFFF)V
 
+    iget-object v0, p0, LAnyBar;->glow:LAnyGlow;
+
+    iget-object v1, v0, LAnyGlow;->on:LAnySpring;
+
+    iget v1, v1, LAnySpring;->x:F
+
+    invoke-virtual {v0, v1}, LAnyGlow;->gather(F)V
+
     sget-object v0, LAnyBar;->last:LAnyBar;
 
-    if-ne p0, v0, :cond_f0
+    if-ne p0, v0, :cond_10e
 
     new-instance v0, LAnyBar$Grip;
 
@@ -4452,10 +4482,10 @@
 
     invoke-static {v0}, LAnyMenu;->anchor(LAnyMenu$Anchor;)V
 
-    :cond_f0
+    :cond_10e
     iget p1, p1, LAnyButton;->kind:I
 
-    if-ne p1, v5, :cond_fb
+    if-ne p1, v5, :cond_119
 
     iget-object p1, p0, LAnyBar;->hold:Ljava/lang/Runnable;
 
@@ -4463,7 +4493,7 @@
 
     invoke-virtual {p0, p1, v0, v1}, LAnyBar;->postDelayed(Ljava/lang/Runnable;J)Z
 
-    :cond_fb
+    :cond_119
     iget-object p1, p0, LAnyBar;->ground:LAnyGround;
 
     invoke-interface {p1}, LAnyGround;->kick()V
@@ -4568,9 +4598,9 @@
 
     or-int/2addr v2, v4
 
-    iget-object v4, p0, LAnyBar;->glow:LAnySpring;
+    iget-object v4, p0, LAnyBar;->glow:LAnyGlow;
 
-    invoke-virtual {v4, p1, v3}, LAnySpring;->step(FF)Z
+    invoke-virtual {v4, p1}, LAnyGlow;->step(F)Z
 
     move-result v4
 
