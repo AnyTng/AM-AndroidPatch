@@ -6,12 +6,14 @@ hi so, wip, i'll write this later tyty
 
 Patch an apple music .apkm, .apks, .xapk or .apk with 
 
+mac
 ```bash
 python3 patch.py path/to/AppleMusic.apk
 ```
 
 to patch without certain features of the mod
 
+mac
 ```bash
 python3 patch.py --without [args]
 ```
