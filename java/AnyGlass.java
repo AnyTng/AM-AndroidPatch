@@ -147,6 +147,7 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
     private boolean lensHeld;
     private int landing = -1;
     private boolean running;
+    private boolean paused;
     private long last;
 
     // Mini player
@@ -321,6 +322,10 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
     // ---- Keeping up with the app
 
     @Override public boolean onPreDraw() {
+        if (paused) {
+            paused = false;
+            kick();
+        }
         try {
             sync();
             AnyBar.sync(top);
@@ -806,6 +811,11 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
     @Override public void doFrame(long now) {
         running = false;
         if (!root.isAttachedToWindow()) return;
+        if (root.getWindowVisibility() != View.VISIBLE) {
+            // The app is out of sight. The first drawing when it is back goes on from here.
+            paused = true;
+            return;
+        }
         float dt = last == 0 ? 1f / 120f : Math.min(0.05f, (now - last) / 1e9f);
         last = now;
         if (!ValueAnimator.areAnimatorsEnabled()) dt = 10f;

@@ -137,6 +137,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     private static final long FOLD = 240;
     /** By then a menu's window has shown something, or Android doesn't say so, in seconds. */
     private static final float LATEST = 0.06f;
+    /** Enough frames for another window to have shown what it was told to draw. */
+    private static final int GIVEN = 4;
     /** After this long, the app isn't going to bring them any more. */
     private static final long PATIENCE = 1200;
 
@@ -256,7 +258,10 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     private boolean closing;
     private boolean gone;
     private boolean running;
+    private boolean paused;
     private long last;
+    /** For how many frames the window below has had back what this menu came from. */
+    private int given;
     /** The finger that opened the menu is still down, and the main window keeps getting its touches. */
     private boolean held;
 
@@ -759,6 +764,19 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         super.onBackPressed();
     }
 
+    /** Gives back the option, the cover or the button that this menu came from. False if there is none. */
+    private boolean back() {
+        if (nest != null) {
+            if (nest.both) return false;
+            above.stage.rows.lend(null);
+            above.stage.invalidate();
+            return true;
+        }
+        if (hold != null) hold.show();
+        if (button != null) button.setAlpha(iconAlpha);
+        return hold != null || button != null;
+    }
+
     private void finish() {
         if (gone) return;
         gone = true;
@@ -846,6 +864,12 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     @Override public void doFrame(long now) {
         running = false;
         if (gone) return;
+        if (moves && root.getWindowVisibility() != View.VISIBLE) {
+            // The app is out of sight, and this goes on when it is back.
+            if (closing) finish();
+            else paused = true;
+            return;
+        }
         float dt = last == 0 ? 1f / 120f : Math.max(0f, Math.min(1f / 30f, (now - last) / 1e9f));
         last = now;
         if (!moves) {
@@ -877,7 +901,13 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         if (inner != null) inner.stage.invalidate();
         if (below != null) below.invalidateSelf();
         float most = nest != null ? nest.most() : lift != null ? 0.45f : drop.plain ? 0.42f : drop.glazed ? 0.75f : 0.6f;
-        if (closing && (!on || (nest != null ? nest.t : lift != null ? lift.t : drop.t) > most || nest == null && lift == null && drop.lost() && drop.glass() <= 0f)) {
+        float t = nest != null ? nest.t : lift != null ? lift.t : drop.t;
+        if (closing && (!on || t > most - 0.05f) && back()) {
+            // This window goes at once, but the one below needs a moment to show what it has got back.
+            on = ++given < GIVEN;
+            t = 0f;
+        }
+        if (closing && (!on || t > most || nest == null && lift == null && drop.lost() && drop.glass() <= 0f)) {
             finish();
         } else if (on) {
             running = true;
@@ -1285,6 +1315,10 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
         @Override protected void dispatchDraw(Canvas screen) {
             if (!moves || gone || !screen.isHardwareAccelerated()) return;
+            if (paused) {
+                paused = false;
+                kick();
+            }
             // While the app is out of sight, Android empties every drawing that isn't a view's own.
             if (!page.hasDisplayList()) picturePage();
             if (lift != null && lift.cover && !cover.hasDisplayList() && hold.view.isAttachedToWindow()) takeCover();

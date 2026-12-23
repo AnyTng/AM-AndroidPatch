@@ -553,7 +553,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$6000(LAnyMenu$Stage;)Landroid/widget/ScrollView;
+.method static synthetic access$6100(LAnyMenu$Stage;)Landroid/widget/ScrollView;
     .registers 1
 
     iget-object p0, p0, LAnyMenu$Stage;->scroll:Landroid/widget/ScrollView;
@@ -990,7 +990,7 @@
     iget-object v4, v0, LAnyMenu$Stage;->rows:LAnyMenu$Rows;
 
     # invokes: LAnyMenu$Rows;->text(Landroid/view/View;)Landroid/widget/TextView;
-    invoke-static {v4, v2}, LAnyMenu$Rows;->access$3400(LAnyMenu$Rows;Landroid/view/View;)Landroid/widget/TextView;
+    invoke-static {v4, v2}, LAnyMenu$Rows;->access$3500(LAnyMenu$Rows;Landroid/view/View;)Landroid/widget/TextView;
 
     move-result-object v4
 
@@ -1464,14 +1464,14 @@
     .registers 6
 
     # invokes: LAnyMenu;->tappable(Landroid/view/View;)Landroid/view/View;
-    invoke-static {p1}, LAnyMenu;->access$4000(Landroid/view/View;)Landroid/view/View;
+    invoke-static {p1}, LAnyMenu;->access$4100(Landroid/view/View;)Landroid/view/View;
 
     move-result-object v0
 
     iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->NESTS:Ljava/util/List;
-    invoke-static {}, LAnyMenu;->access$4200()Ljava/util/List;
+    invoke-static {}, LAnyMenu;->access$4300()Ljava/util/List;
 
     move-result-object v2
 
@@ -1486,7 +1486,7 @@
     move-result v2
 
     # setter for: LAnyMenu;->nests:Z
-    invoke-static {v1, v2}, LAnyMenu;->access$4102(LAnyMenu;Z)Z
+    invoke-static {v1, v2}, LAnyMenu;->access$4202(LAnyMenu;Z)Z
 
     iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
@@ -1513,7 +1513,7 @@
     iget-object p1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->nests:Z
-    invoke-static {p1}, LAnyMenu;->access$4100(LAnyMenu;)Z
+    invoke-static {p1}, LAnyMenu;->access$4200(LAnyMenu;)Z
 
     move-result p1
 
@@ -1556,7 +1556,7 @@
     iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->iconAlpha:F
-    invoke-static {v1}, LAnyMenu;->access$3600(LAnyMenu;)F
+    invoke-static {v1}, LAnyMenu;->access$3700(LAnyMenu;)F
 
     move-result v1
 
@@ -1565,7 +1565,7 @@
     iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->icon:Landroid/graphics/Picture;
-    invoke-static {v1}, LAnyMenu;->access$3700(LAnyMenu;)Landroid/graphics/Picture;
+    invoke-static {v1}, LAnyMenu;->access$3800(LAnyMenu;)Landroid/graphics/Picture;
 
     move-result-object v1
 
@@ -1596,7 +1596,7 @@
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->icon:Landroid/graphics/Picture;
-    invoke-static {v2}, LAnyMenu;->access$3700(LAnyMenu;)Landroid/graphics/Picture;
+    invoke-static {v2}, LAnyMenu;->access$3800(LAnyMenu;)Landroid/graphics/Picture;
 
     move-result-object v2
 
@@ -1607,7 +1607,7 @@
     iget-object v3, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->icon:Landroid/graphics/Picture;
-    invoke-static {v3}, LAnyMenu;->access$3700(LAnyMenu;)Landroid/graphics/Picture;
+    invoke-static {v3}, LAnyMenu;->access$3800(LAnyMenu;)Landroid/graphics/Picture;
 
     move-result-object v3
 
@@ -1640,7 +1640,7 @@
     iget-object v3, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->icon:Landroid/graphics/Picture;
-    invoke-static {v3}, LAnyMenu;->access$3700(LAnyMenu;)Landroid/graphics/Picture;
+    invoke-static {v3}, LAnyMenu;->access$3800(LAnyMenu;)Landroid/graphics/Picture;
 
     move-result-object v3
 
@@ -1749,7 +1749,7 @@
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->button:Landroid/view/View;
-    invoke-static {v2}, LAnyMenu;->access$3800(LAnyMenu;)Landroid/view/View;
+    invoke-static {v2}, LAnyMenu;->access$3900(LAnyMenu;)Landroid/view/View;
 
     move-result-object v2
 
@@ -2459,7 +2459,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->below:LAnyMenu$Below;
-    invoke-static {v0}, LAnyMenu;->access$3500(LAnyMenu;)LAnyMenu$Below;
+    invoke-static {v0}, LAnyMenu;->access$3600(LAnyMenu;)LAnyMenu$Below;
 
     move-result-object v0
 
@@ -2504,7 +2504,7 @@
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->below:LAnyMenu$Below;
-    invoke-static {v2}, LAnyMenu;->access$3500(LAnyMenu;)LAnyMenu$Below;
+    invoke-static {v2}, LAnyMenu;->access$3600(LAnyMenu;)LAnyMenu$Below;
 
     move-result-object v2
 
@@ -5651,7 +5651,7 @@
     iget-object v2, v8, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->flash:F
-    invoke-static {v2}, LAnyMenu;->access$3300(LAnyMenu;)F
+    invoke-static {v2}, LAnyMenu;->access$3400(LAnyMenu;)F
 
     move-result v2
 
@@ -7979,7 +7979,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_74
+    if-eqz v0, :cond_86
 
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
@@ -7988,7 +7988,7 @@
 
     move-result v0
 
-    if-nez v0, :cond_74
+    if-nez v0, :cond_86
 
     invoke-virtual {p1}, Landroid/graphics/Canvas;->isHardwareAccelerated()Z
 
@@ -7996,13 +7996,35 @@
 
     if-nez v0, :cond_17
 
-    goto :goto_74
+    goto :goto_86
 
     :cond_17
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
+    # getter for: LAnyMenu;->paused:Z
+    invoke-static {v0}, LAnyMenu;->access$3100(LAnyMenu;)Z
+
+    move-result v0
+
+    const/4 v1, 0x0
+
+    if-eqz v0, :cond_2a
+
+    iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # setter for: LAnyMenu;->paused:Z
+    invoke-static {v0, v1}, LAnyMenu;->access$3102(LAnyMenu;Z)Z
+
+    iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # invokes: LAnyMenu;->kick()V
+    invoke-static {v0}, LAnyMenu;->access$200(LAnyMenu;)V
+
+    :cond_2a
+    iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
+
     # getter for: LAnyMenu;->page:Landroid/graphics/RenderNode;
-    invoke-static {v0}, LAnyMenu;->access$3100(LAnyMenu;)Landroid/graphics/RenderNode;
+    invoke-static {v0}, LAnyMenu;->access$3200(LAnyMenu;)Landroid/graphics/RenderNode;
 
     move-result-object v0
 
@@ -8010,14 +8032,14 @@
 
     move-result v0
 
-    if-nez v0, :cond_28
+    if-nez v0, :cond_3b
 
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->picturePage()V
-    invoke-static {v0}, LAnyMenu;->access$3200(LAnyMenu;)V
+    invoke-static {v0}, LAnyMenu;->access$3300(LAnyMenu;)V
 
-    :cond_28
+    :cond_3b
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->lift:LAnyLift;
@@ -8025,7 +8047,7 @@
 
     move-result-object v0
 
-    if-eqz v0, :cond_53
+    if-eqz v0, :cond_66
 
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
@@ -8036,7 +8058,7 @@
 
     iget-boolean v0, v0, LAnyLift;->cover:Z
 
-    if-eqz v0, :cond_53
+    if-eqz v0, :cond_66
 
     iget-object v0, p0, LAnyMenu$Stage;->cover:Landroid/graphics/RenderNode;
 
@@ -8044,7 +8066,7 @@
 
     move-result v0
 
-    if-nez v0, :cond_53
+    if-nez v0, :cond_66
 
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
@@ -8059,24 +8081,22 @@
 
     move-result v0
 
-    if-eqz v0, :cond_53
+    if-eqz v0, :cond_66
 
     invoke-virtual {p0}, LAnyMenu$Stage;->takeCover()V
 
-    :cond_53
+    :cond_66
     iget-object v0, p0, LAnyMenu$Stage;->whole:Landroid/graphics/RenderNode;
 
     invoke-virtual {p0}, LAnyMenu$Stage;->getWidth()I
 
-    move-result v1
+    move-result v2
 
     invoke-virtual {p0}, LAnyMenu$Stage;->getHeight()I
 
-    move-result v2
+    move-result v3
 
-    const/4 v3, 0x0
-
-    invoke-virtual {v0, v3, v3, v1, v2}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
+    invoke-virtual {v0, v1, v1, v2, v3}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
 
     iget-object v0, p0, LAnyMenu$Stage;->whole:Landroid/graphics/RenderNode;
 
@@ -8094,8 +8114,8 @@
 
     invoke-virtual {p1, v0}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
-    :cond_74
-    :goto_74
+    :cond_86
+    :goto_86
     return-void
 .end method
 
@@ -8524,7 +8544,7 @@
 
     :cond_133
     # setter for: LAnyMenu;->back:Z
-    invoke-static {p1, v2}, LAnyMenu;->access$3902(LAnyMenu;Z)Z
+    invoke-static {p1, v2}, LAnyMenu;->access$4002(LAnyMenu;Z)Z
 
     iget-object p1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 

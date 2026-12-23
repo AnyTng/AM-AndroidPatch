@@ -48,7 +48,7 @@
     iget-object v0, p0, LAnyMenu$Rows$1;->this$1:LAnyMenu$Rows;
 
     # getter for: LAnyMenu$Rows;->list:Landroid/view/ViewGroup;
-    invoke-static {v0}, LAnyMenu$Rows;->access$4900(LAnyMenu$Rows;)Landroid/view/ViewGroup;
+    invoke-static {v0}, LAnyMenu$Rows;->access$5000(LAnyMenu$Rows;)Landroid/view/ViewGroup;
 
     move-result-object v0
 

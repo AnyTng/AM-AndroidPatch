@@ -371,7 +371,7 @@
     return-void
 .end method
 
-.method static synthetic access$4500(LAnyMenu$Card;)Landroid/graphics/Path;
+.method static synthetic access$4600(LAnyMenu$Card;)Landroid/graphics/Path;
     .registers 1
 
     iget-object p0, p0, LAnyMenu$Card;->round:Landroid/graphics/Path;
@@ -379,7 +379,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$4600(LAnyMenu$Card;)Landroid/widget/ImageView;
+.method static synthetic access$4700(LAnyMenu$Card;)Landroid/widget/ImageView;
     .registers 1
 
     iget-object p0, p0, LAnyMenu$Card;->theirs:Landroid/widget/ImageView;
@@ -462,7 +462,7 @@
     iget-object p1, p0, LAnyMenu$Card;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->font(Landroid/widget/TextView;Ljava/lang/String;)V
-    invoke-static {p1, v0, p4}, LAnyMenu;->access$4800(LAnyMenu;Landroid/widget/TextView;Ljava/lang/String;)V
+    invoke-static {p1, v0, p4}, LAnyMenu;->access$4900(LAnyMenu;Landroid/widget/TextView;Ljava/lang/String;)V
 
     return-object v0
 .end method
@@ -481,7 +481,7 @@
     if-eqz v0, :cond_10
 
     # invokes: LAnyMenu;->loaded(Landroid/widget/ImageView;)Z
-    invoke-static {v0}, LAnyMenu;->access$4700(Landroid/widget/ImageView;)Z
+    invoke-static {v0}, LAnyMenu;->access$4800(Landroid/widget/ImageView;)Z
 
     move-result v0
 

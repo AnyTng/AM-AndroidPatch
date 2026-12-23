@@ -163,6 +163,8 @@
 
 .field private panel:Landroid/view/View;
 
+.field private paused:Z
+
 .field private placing:Z
 
 .field private play:Landroid/view/View;
@@ -5925,52 +5927,65 @@
     return-void
 
     :cond_c
-    iget-wide v1, p0, LAnyGlass;->last:J
+    iget-object v1, p0, LAnyGlass;->root:Landroid/view/ViewGroup;
 
-    const-wide/16 v3, 0x0
-
-    cmp-long v3, v1, v3
-
-    if-nez v3, :cond_18
-
-    const v1, 0x3c088889
-
-    goto :goto_26
-
-    :cond_18
-    sub-long v1, p1, v1
-
-    long-to-float v1, v1
-
-    const v2, 0x4e6e6b28    # 1.0E9f
-
-    div-float/2addr v1, v2
-
-    const v2, 0x3d4ccccd    # 0.05f
-
-    invoke-static {v2, v1}, Ljava/lang/Math;->min(FF)F
+    invoke-virtual {v1}, Landroid/view/ViewGroup;->getWindowVisibility()I
 
     move-result v1
 
-    :goto_26
+    const/4 v2, 0x1
+
+    if-eqz v1, :cond_18
+
+    iput-boolean v2, p0, LAnyGlass;->paused:Z
+
+    return-void
+
+    :cond_18
+    iget-wide v3, p0, LAnyGlass;->last:J
+
+    const-wide/16 v5, 0x0
+
+    cmp-long v1, v3, v5
+
+    if-nez v1, :cond_24
+
+    const v1, 0x3c088889
+
+    goto :goto_32
+
+    :cond_24
+    sub-long v3, p1, v3
+
+    long-to-float v1, v3
+
+    const v3, 0x4e6e6b28    # 1.0E9f
+
+    div-float/2addr v1, v3
+
+    const v3, 0x3d4ccccd    # 0.05f
+
+    invoke-static {v3, v1}, Ljava/lang/Math;->min(FF)F
+
+    move-result v1
+
+    :goto_32
     iput-wide p1, p0, LAnyGlass;->last:J
 
     invoke-static {}, Landroid/animation/ValueAnimator;->areAnimatorsEnabled()Z
 
     move-result p1
 
-    if-nez p1, :cond_30
+    if-nez p1, :cond_3c
 
     const/high16 v1, 0x41200000    # 10.0f
 
-    :cond_30
+    :cond_3c
     iget-boolean p1, p0, LAnyGlass;->flying:Z
 
     const p2, 0x3ecccccd    # 0.4f
 
-    const/4 v2, 0x1
-
-    if-eqz p1, :cond_42
+    if-eqz p1, :cond_4d
 
     iget-object p1, p0, LAnyGlass;->fly:LAnySpring;
 
@@ -5978,16 +5993,16 @@
 
     move-result p1
 
-    if-eqz p1, :cond_42
+    if-eqz p1, :cond_4d
 
     move p1, v2
 
-    goto :goto_43
+    goto :goto_4e
 
-    :cond_42
+    :cond_4d
     move p1, v0
 
-    :goto_43
+    :goto_4e
     invoke-direct {p0}, LAnyGlass;->flight()V
 
     iget-object v3, p0, LAnyGlass;->split:LAnySpring;
@@ -6074,7 +6089,7 @@
 
     move-result v3
 
-    if-eqz v3, :cond_ae
+    if-eqz v3, :cond_b9
 
     iget-object v3, p0, LAnyGlass;->solid:LAnySpring;
 
@@ -6082,7 +6097,7 @@
 
     move-result v3
 
-    if-eqz v3, :cond_ae
+    if-eqz v3, :cond_b9
 
     iget-object v3, p0, LAnyGlass;->body:LAnySpring;
 
@@ -6090,7 +6105,7 @@
 
     move-result v3
 
-    if-eqz v3, :cond_ae
+    if-eqz v3, :cond_b9
 
     iget-object v3, p0, LAnyGlass;->label:LAnySpring;
 
@@ -6098,12 +6113,12 @@
 
     move-result v3
 
-    if-nez v3, :cond_b1
+    if-nez v3, :cond_bc
 
-    :cond_ae
+    :cond_b9
     invoke-direct {p0}, LAnyGlass;->blendPlayer()V
 
-    :cond_b1
+    :cond_bc
     iget-object v3, p0, LAnyGlass;->press:LAnySpring;
 
     invoke-virtual {v3, v1, v4}, LAnySpring;->step(FF)Z
@@ -6240,7 +6255,7 @@
 
     iget p2, p0, LAnyGlass;->landing:I
 
-    if-ltz p2, :cond_15c
+    if-ltz p2, :cond_167
 
     iget-object p2, p0, LAnyGlass;->lensX:LAnySpring;
 
@@ -6264,7 +6279,7 @@
 
     cmpg-float p2, p2, v3
 
-    if-gez p2, :cond_15c
+    if-gez p2, :cond_167
 
     const/4 p2, -0x1
 
@@ -6286,7 +6301,7 @@
 
     invoke-virtual {p2, v5, v0, v3, v5}, LAnySpring;->go(FFFF)V
 
-    :cond_15c
+    :cond_167
     iget-object p2, p0, LAnyGlass;->lens:LAnySpring;
 
     invoke-virtual {p2, v1, v6}, LAnySpring;->step(FF)Z
@@ -6319,11 +6334,11 @@
 
     invoke-virtual {p0}, LAnyGlass;->redraw()V
 
-    if-nez p1, :cond_193
+    if-nez p1, :cond_19e
 
     iget p1, p0, LAnyGlass;->landing:I
 
-    if-gez p1, :cond_193
+    if-gez p1, :cond_19e
 
     iget-object p1, p0, LAnyGlass;->touch:LAnyMiniTouch;
 
@@ -6331,26 +6346,26 @@
 
     move-result p1
 
-    if-eqz p1, :cond_18c
+    if-eqz p1, :cond_197
 
-    goto :goto_193
+    goto :goto_19e
 
-    :cond_18c
+    :cond_197
     invoke-direct {p0}, LAnyGlass;->keepPeek()V
 
     invoke-virtual {p0}, LAnyGlass;->place()V
 
-    goto :goto_19a
+    goto :goto_1a5
 
-    :cond_193
-    :goto_193
+    :cond_19e
+    :goto_19e
     iput-boolean v2, p0, LAnyGlass;->running:Z
 
     iget-object p1, p0, LAnyGlass;->choreographer:Landroid/view/Choreographer;
 
     invoke-virtual {p1, p0}, Landroid/view/Choreographer;->postFrameCallback(Landroid/view/Choreographer$FrameCallback;)V
 
-    :goto_19a
+    :goto_1a5
     return-void
 .end method
 
@@ -6677,18 +6692,29 @@
 .method public onPreDraw()Z
     .registers 4
 
-    :try_start_0
+    iget-boolean v0, p0, LAnyGlass;->paused:Z
+
+    if-eqz v0, :cond_a
+
+    const/4 v0, 0x0
+
+    iput-boolean v0, p0, LAnyGlass;->paused:Z
+
+    invoke-virtual {p0}, LAnyGlass;->kick()V
+
+    :cond_a
+    :try_start_a
     invoke-direct {p0}, LAnyGlass;->sync()V
 
     iget-object v0, p0, LAnyGlass;->top:Ljava/lang/Object;
 
     invoke-static {v0}, LAnyBar;->sync(Ljava/lang/Object;)V
-    :try_end_8
-    .catchall {:try_start_0 .. :try_end_8} :catchall_9
+    :try_end_12
+    .catchall {:try_start_a .. :try_end_12} :catchall_13
 
-    goto :goto_11
+    goto :goto_1b
 
-    :catchall_9
+    :catchall_13
     move-exception v0
 
     const-string v1, "AnyGlass"
@@ -6697,7 +6723,7 @@
 
     invoke-static {v1, v2, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    :goto_11
+    :goto_1b
     const/4 v0, 0x1
 
     return v0
