@@ -16,6 +16,6 @@ to patch without certain features of the mod
 python3 patch.py --without [args]
 ```
 
-current features are 'atmos', 'glass', 'menus', 'buttons' and 'lyrics'
+current features are `atmos`, `glass`, `menus`, `buttons` and `lyrics`
 
 tested on Pixel 8, with Android 17. 
