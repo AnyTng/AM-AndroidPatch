@@ -21,11 +21,11 @@ to patch without certain features of the mod
 
 on mac:
 ```bash
-python3 patch.py --without [args]
+python3 patch.py --without [arg1] --without [arg2...]
 ```
 on windows:
 ```bash
-py patch.py --without [args]
+py patch.py --without [arg1] --without [arg2...]
 ```
 current features are `atmos`, `glass`, `menus`, `buttons` and `lyrics`
 
