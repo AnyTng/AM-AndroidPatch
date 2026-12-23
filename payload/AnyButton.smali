@@ -37,9 +37,13 @@
 # instance fields
 .field private final app:Lapple/Function1;
 
+.field born:J
+
 .field private drop:Ljava/lang/Object;
 
 .field private fill:I
+
+.field fresh:Z
 
 .field final icon:Landroid/graphics/RenderNode;
 
@@ -84,7 +88,7 @@
 
 # direct methods
 .method private constructor <init>(Lapple/Function1;)V
-    .registers 4
+    .registers 5
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -128,9 +132,9 @@
 
     new-instance v0, Landroid/graphics/RenderNode;
 
-    const-string v1, "button icon"
+    const-string v2, "button icon"
 
-    invoke-direct {v0, v1}, Landroid/graphics/RenderNode;-><init>(Ljava/lang/String;)V
+    invoke-direct {v0, v2}, Landroid/graphics/RenderNode;-><init>(Ljava/lang/String;)V
 
     iput-object v0, p0, LAnyButton;->icon:Landroid/graphics/RenderNode;
 
@@ -144,19 +148,21 @@
 
     new-instance v0, Landroid/graphics/RenderNode;
 
-    const-string v1, "button icon on glass"
+    const-string v2, "button icon on glass"
 
-    invoke-direct {v0, v1}, Landroid/graphics/RenderNode;-><init>(Ljava/lang/String;)V
+    invoke-direct {v0, v2}, Landroid/graphics/RenderNode;-><init>(Ljava/lang/String;)V
 
     iput-object v0, p0, LAnyButton;->shown:Landroid/graphics/RenderNode;
 
     new-instance v0, LAnySpring;
 
-    const/4 v1, 0x0
+    const/4 v2, 0x0
 
-    invoke-direct {v0, v1}, LAnySpring;-><init>(F)V
+    invoke-direct {v0, v2}, LAnySpring;-><init>(F)V
 
     iput-object v0, p0, LAnyButton;->seen:LAnySpring;
+
+    iput-boolean v1, p0, LAnyButton;->fresh:Z
 
     iput-object p1, p0, LAnyButton;->app:Lapple/Function1;
 
@@ -182,7 +188,7 @@
 .method static synthetic access$300(LAnyButton;)V
     .registers 1
 
-    invoke-direct {p0}, LAnyButton;->show()V
+    invoke-direct {p0}, LAnyButton;->picture()V
 
     return-void
 .end method
@@ -606,6 +612,98 @@
     return v2
 .end method
 
+.method private picture()V
+    .registers 6
+
+    iget-object v0, p0, LAnyButton;->place:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v0}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
+
+    move-result-object v0
+
+    iget-boolean v1, p0, LAnyButton;->taken:Z
+
+    if-nez v1, :cond_24
+
+    iget-boolean v1, p0, LAnyButton;->fresh:Z
+
+    if-eqz v1, :cond_f
+
+    goto :goto_24
+
+    :cond_f
+    iget-object v1, p0, LAnyButton;->place:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v1}, Landroid/graphics/RenderNode;->getWidth()I
+
+    move-result v1
+
+    iget-object v2, p0, LAnyButton;->place:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v2}, Landroid/graphics/RenderNode;->getHeight()I
+
+    move-result v2
+
+    invoke-direct {p0, v0, v1, v2}, LAnyButton;->circle(Landroid/graphics/Canvas;II)V
+
+    iget-object v1, p0, LAnyButton;->icon:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v0, v1}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+
+    goto :goto_51
+
+    :cond_24
+    :goto_24
+    iget-object v1, p0, LAnyButton;->unseen:Landroid/graphics/RenderNode;
+
+    iget-object v2, p0, LAnyButton;->place:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v2}, Landroid/graphics/RenderNode;->getWidth()I
+
+    move-result v2
+
+    iget-object v3, p0, LAnyButton;->place:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v3}, Landroid/graphics/RenderNode;->getHeight()I
+
+    move-result v3
+
+    const/4 v4, 0x0
+
+    invoke-virtual {v1, v4, v4, v2, v3}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
+
+    iget-object v1, p0, LAnyButton;->unseen:Landroid/graphics/RenderNode;
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v1, v2}, Landroid/graphics/RenderNode;->setAlpha(F)Z
+
+    iget-object v1, p0, LAnyButton;->unseen:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v1}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
+
+    move-result-object v1
+
+    iget-object v2, p0, LAnyButton;->icon:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v1, v2}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+
+    iget-object v1, p0, LAnyButton;->unseen:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v1}, Landroid/graphics/RenderNode;->endRecording()V
+
+    iget-object v1, p0, LAnyButton;->unseen:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v0, v1}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+
+    :goto_51
+    iget-object v0, p0, LAnyButton;->place:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v0}, Landroid/graphics/RenderNode;->endRecording()V
+
+    return-void
+.end method
+
 .method public static ring(J)J
     .registers 3
 
@@ -657,90 +755,6 @@
 
     :goto_6
     return p0
-.end method
-
-.method private show()V
-    .registers 6
-
-    iget-object v0, p0, LAnyButton;->place:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v0}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
-
-    move-result-object v0
-
-    iget-boolean v1, p0, LAnyButton;->taken:Z
-
-    if-eqz v1, :cond_38
-
-    iget-object v1, p0, LAnyButton;->unseen:Landroid/graphics/RenderNode;
-
-    iget-object v2, p0, LAnyButton;->place:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v2}, Landroid/graphics/RenderNode;->getWidth()I
-
-    move-result v2
-
-    iget-object v3, p0, LAnyButton;->place:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v3}, Landroid/graphics/RenderNode;->getHeight()I
-
-    move-result v3
-
-    const/4 v4, 0x0
-
-    invoke-virtual {v1, v4, v4, v2, v3}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
-
-    iget-object v1, p0, LAnyButton;->unseen:Landroid/graphics/RenderNode;
-
-    const/4 v2, 0x0
-
-    invoke-virtual {v1, v2}, Landroid/graphics/RenderNode;->setAlpha(F)Z
-
-    iget-object v1, p0, LAnyButton;->unseen:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v1}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
-
-    move-result-object v1
-
-    iget-object v2, p0, LAnyButton;->icon:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v1, v2}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
-
-    iget-object v1, p0, LAnyButton;->unseen:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v1}, Landroid/graphics/RenderNode;->endRecording()V
-
-    iget-object v1, p0, LAnyButton;->unseen:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v0, v1}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
-
-    goto :goto_4c
-
-    :cond_38
-    iget-object v1, p0, LAnyButton;->place:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v1}, Landroid/graphics/RenderNode;->getWidth()I
-
-    move-result v1
-
-    iget-object v2, p0, LAnyButton;->place:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v2}, Landroid/graphics/RenderNode;->getHeight()I
-
-    move-result v2
-
-    invoke-direct {p0, v0, v1, v2}, LAnyButton;->circle(Landroid/graphics/Canvas;II)V
-
-    iget-object v1, p0, LAnyButton;->icon:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v0, v1}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
-
-    :goto_4c
-    iget-object v0, p0, LAnyButton;->place:Landroid/graphics/RenderNode;
-
-    invoke-virtual {v0}, Landroid/graphics/RenderNode;->endRecording()V
-
-    return-void
 .end method
 
 .method private static string(Landroid/view/View;Ljava/lang/String;)Ljava/lang/String;
@@ -1406,38 +1420,53 @@
     return-void
 .end method
 
+.method show()V
+    .registers 2
+
+    iget-object v0, p0, LAnyButton;->place:Landroid/graphics/RenderNode;
+
+    invoke-virtual {v0}, Landroid/graphics/RenderNode;->getWidth()I
+
+    move-result v0
+
+    if-nez v0, :cond_9
+
+    return-void
+
+    :cond_9
+    invoke-direct {p0}, LAnyButton;->picture()V
+
+    iget-object v0, p0, LAnyButton;->mark:LAnyButton$Mark;
+
+    if-eqz v0, :cond_13
+
+    invoke-virtual {v0}, LAnyButton$Mark;->invalidate()V
+
+    :cond_13
+    return-void
+.end method
+
 .method take(Z)V
     .registers 3
 
-    iget-boolean v0, p0, LAnyButton;->taken:Z
+    if-eqz p1, :cond_5
 
-    if-ne v0, p1, :cond_5
+    const/4 v0, 0x0
 
-    return-void
+    iput-boolean v0, p0, LAnyButton;->fresh:Z
 
     :cond_5
-    iput-boolean p1, p0, LAnyButton;->taken:Z
+    iget-boolean v0, p0, LAnyButton;->taken:Z
 
-    iget-object p1, p0, LAnyButton;->place:Landroid/graphics/RenderNode;
-
-    invoke-virtual {p1}, Landroid/graphics/RenderNode;->getWidth()I
-
-    move-result p1
-
-    if-nez p1, :cond_10
+    if-ne v0, p1, :cond_a
 
     return-void
 
-    :cond_10
-    invoke-direct {p0}, LAnyButton;->show()V
+    :cond_a
+    iput-boolean p1, p0, LAnyButton;->taken:Z
 
-    iget-object p1, p0, LAnyButton;->mark:LAnyButton$Mark;
+    invoke-virtual {p0}, LAnyButton;->show()V
 
-    if-eqz p1, :cond_1a
-
-    invoke-virtual {p1}, LAnyButton$Mark;->invalidate()V
-
-    :cond_1a
     return-void
 .end method
 

@@ -79,7 +79,7 @@
     invoke-direct {p0, v8}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
     # getter for: LAnyMenu;->night:Z
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1000(LAnyMenu;)Z
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1200(LAnyMenu;)Z
 
     move-result v0
 
@@ -124,7 +124,7 @@
     invoke-virtual {p0, v0}, LAnyMenu$Card;->setGravity(I)V
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1100(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)F
 
     move-result v0
 
@@ -137,7 +137,7 @@
     const/high16 v0, 0x42b80000    # 92.0f
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1100(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)F
 
     move-result v1
 
@@ -150,7 +150,7 @@
     const/high16 v0, 0x437a0000    # 250.0f
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1100(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)F
 
     move-result v1
 
@@ -233,7 +233,7 @@
     const-string v4, "semibold"
 
     # invokes: LAnyMenu;->ink()I
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$900(LAnyMenu;)I
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1100(LAnyMenu;)I
 
     move-result v5
 
@@ -252,7 +252,7 @@
 
     :cond_a3
     # getter for: LAnyMenu;->night:Z
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1000(LAnyMenu;)Z
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1200(LAnyMenu;)Z
 
     move-result v0
 
@@ -309,7 +309,7 @@
     new-instance v1, LAnyMenu$Arrow;
 
     # getter for: LAnyMenu;->night:Z
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1000(LAnyMenu;)Z
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1200(LAnyMenu;)Z
 
     move-result v2
 
@@ -334,7 +334,7 @@
     const/high16 v2, 0x41100000    # 9.0f
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1100(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)F
 
     move-result v3
 
@@ -343,7 +343,7 @@
     float-to-int v2, v3
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1100(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)F
 
     move-result v3
 
@@ -356,7 +356,7 @@
     const/high16 v2, 0x41400000    # 12.0f
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1100(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1300(LAnyMenu;)F
 
     move-result v3
 

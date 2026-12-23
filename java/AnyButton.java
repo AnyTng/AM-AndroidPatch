@@ -62,6 +62,9 @@ public final class AnyButton implements Function1, Function0 {
     float x;
     float y;
     long since;
+    /** The bar hasn't said yet whether it takes this one. */
+    boolean fresh = true;
+    long born;
 
     private AnyButton(Function1 app) {
         this.app = app;
@@ -244,23 +247,28 @@ public final class AnyButton implements Function1, Function0 {
                 icon.endRecording();
             }
             place.setPosition(0, 0, w, h);
-            show();
+            picture();
             real.drawRenderNode(place);
             return null;
         }
     }
 
     void take(boolean on) {
+        if (on) fresh = false;
         if (taken == on) return;
         taken = on;
-        if (place.getWidth() == 0) return;
         show();
+    }
+
+    void show() {
+        if (place.getWidth() == 0) return;
+        picture();
         if (mark != null) mark.invalidate();
     }
 
-    private void show() {
+    private void picture() {
         RecordingCanvas c = place.beginRecording();
-        if (taken) {
+        if (taken || fresh) {
             // Android empties a drawing that no window shows any more. The icon goes from the bar's window to the
             // menu's and back, so its own page keeps showing it too, at no strength.
             unseen.setPosition(0, 0, place.getWidth(), place.getHeight());

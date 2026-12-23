@@ -133,6 +133,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
     /** Options that lead to a few others. Those open next to them, and the menu stays. */
     private static final List<String> NESTS = Arrays.asList("SLEEP_TIMER", "SORT_PLAYLIST");
+    /** How long a menu takes to look like its button again. A page without that button comes only then. */
+    private static final long FOLD = 240;
     /** After this long, the app isn't going to bring them any more. */
     private static final long PATIENCE = 1200;
 
@@ -146,6 +148,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     private static boolean heldLong;
     private static long upAt;
     private static AnyMenu open;
+    /** Until then, another page is on its way. */
+    private static long leaving;
     /** The glass button under the last touch, or null. */
     private static Anchor under;
 
@@ -243,7 +247,6 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     };
 
     private boolean started;
-    private boolean leaves;
     private boolean closing;
     private boolean gone;
     private boolean running;
@@ -276,6 +279,11 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         m.stage.follow(a, e.getX() - m.stage.offX, e.getY() - m.stage.offY, true);
         if (!down) m.held = false;
         return true;
+    }
+
+    /** An option that opens another page was chosen a moment ago. */
+    static boolean leaving() {
+        return SystemClock.uptimeMillis() < leaving;
     }
 
     static void anchor(Anchor a) {
@@ -638,9 +646,14 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             }
             row.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    leaves = o.leaves;
+                    boolean waits = o.leaves && anchor != null && ValueAnimator.areAnimatorsEnabled();
                     dismiss();
-                    o.go.run();
+                    if (waits) {
+                        leaving = SystemClock.uptimeMillis() + 2 * FOLD;
+                        root.postDelayed(o.go, FOLD);
+                    } else {
+                        o.go.run();
+                    }
                 }
             });
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -819,7 +832,14 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         last = now;
         if (!ValueAnimator.areAnimatorsEnabled()) dt = 10f;
         if (closing && anchor != null) {
-            if (leaves || !anchor.find()) drop.lose();
+            if (!anchor.find()) {
+                // By now this looks like the button, and the bar knows how a button leaves.
+                if (drop.t > 0.18f && !drop.lost()) {
+                    finish();
+                    return;
+                }
+                drop.lose();
+            }
             drop.aim(anchor.x - stage.offX, anchor.y - stage.offY, anchor.middle - stage.offX, anchor.width);
         }
         boolean on = nest != null ? nest.step(dt) : lift != null ? lift.step(dt) : drop.step(dt);

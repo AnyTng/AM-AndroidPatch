@@ -33,7 +33,7 @@
     iput-object p1, p0, LAnyMenu$Tick;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->ink()I
-    invoke-static {p1}, LAnyMenu;->access$900(LAnyMenu;)I
+    invoke-static {p1}, LAnyMenu;->access$1100(LAnyMenu;)I
 
     move-result v0
 

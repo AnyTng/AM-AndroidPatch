@@ -164,7 +164,7 @@
 
     iget-object p1, p0, LAnyButton$Look;->this$0:LAnyButton;
 
-    # invokes: LAnyButton;->show()V
+    # invokes: LAnyButton;->picture()V
     invoke-static {p1}, LAnyButton;->access$300(LAnyButton;)V
 
     iget-object p1, p0, LAnyButton$Look;->this$0:LAnyButton;

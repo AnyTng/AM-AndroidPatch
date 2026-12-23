@@ -255,7 +255,7 @@
     iget-object v0, v0, LAnyMenu$Card;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static {v0}, LAnyMenu;->access$1100(LAnyMenu;)F
+    invoke-static {v0}, LAnyMenu;->access$1300(LAnyMenu;)F
 
     move-result v0
 
@@ -268,7 +268,7 @@
     iget-object v0, v0, LAnyMenu$Card;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static {v0}, LAnyMenu;->access$1100(LAnyMenu;)F
+    invoke-static {v0}, LAnyMenu;->access$1300(LAnyMenu;)F
 
     move-result v0
 

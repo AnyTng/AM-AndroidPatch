@@ -24,6 +24,8 @@
 
 .field private static final EMPTY:J = 0x6eL
 
+.field private static final FRESH:J = 0xfaL
+
 .field private static final GAP:F = 12.0f
 
 .field private static final HOLD:J = 0x8cL
@@ -861,7 +863,7 @@
 
     iget v2, v2, LAnySpring;->x:F
 
-    const v3, 0x3ca3d70a    # 0.02f
+    const v3, 0x3eb33333    # 0.35f
 
     cmpg-float v2, v2, v3
 
@@ -3549,6 +3551,84 @@
     return-void
 .end method
 
+.method private settle(LAnyButton;)Z
+    .registers 8
+
+    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
+
+    move-result-wide v0
+
+    iget-wide v2, p1, LAnyButton;->born:J
+
+    const-wide/16 v4, 0x0
+
+    cmp-long v2, v2, v4
+
+    if-nez v2, :cond_e
+
+    iput-wide v0, p1, LAnyButton;->born:J
+
+    :cond_e
+    iget-object v2, p1, LAnyButton;->mark:LAnyButton$Mark;
+
+    if-eqz v2, :cond_2e
+
+    iget-object v2, p1, LAnyButton;->mark:LAnyButton$Mark;
+
+    invoke-virtual {v2}, LAnyButton$Mark;->getWidth()I
+
+    move-result v2
+
+    if-lez v2, :cond_2e
+
+    iget-object v2, p1, LAnyButton;->mark:LAnyButton$Mark;
+
+    invoke-virtual {v2}, LAnyButton$Mark;->isShown()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_2e
+
+    iget v2, p1, LAnyButton;->y:F
+
+    const/high16 v3, 0x43200000    # 160.0f
+
+    iget v4, p0, LAnyBar;->dp:F
+
+    mul-float/2addr v4, v3
+
+    cmpl-float v2, v2, v4
+
+    if-lez v2, :cond_2e
+
+    goto :goto_39
+
+    :cond_2e
+    iget-wide v2, p1, LAnyButton;->born:J
+
+    sub-long/2addr v0, v2
+
+    const-wide/16 v2, 0xfa
+
+    cmp-long v0, v0, v2
+
+    if-gez v0, :cond_39
+
+    const/4 p1, 0x1
+
+    return p1
+
+    :cond_39
+    :goto_39
+    const/4 v0, 0x0
+
+    iput-boolean v0, p1, LAnyButton;->fresh:Z
+
+    invoke-virtual {p1}, LAnyButton;->show()V
+
+    return v0
+.end method
+
 .method static shine(LAnyMaterial$Light;FF)V
     .registers 5
 
@@ -3859,7 +3939,7 @@
 
     const-wide/16 v3, 0x0
 
-    if-eqz v2, :cond_45
+    if-eqz v2, :cond_56
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -3871,18 +3951,35 @@
 
     move-result v5
 
-    if-nez v5, :cond_25
+    if-nez v5, :cond_31
+
+    iget-boolean v6, v2, LAnyButton;->fresh:Z
+
+    if-eqz v6, :cond_31
+
+    invoke-direct {p0, v2}, LAnyBar;->settle(LAnyButton;)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_31
+
+    iget-object v6, p0, LAnyBar;->glass:LAnyGlass;
+
+    invoke-virtual {v6}, LAnyGlass;->kick()V
+
+    :cond_31
+    if-nez v5, :cond_36
 
     iput-wide v3, v2, LAnyButton;->since:J
 
-    goto :goto_34
+    goto :goto_45
 
-    :cond_25
+    :cond_36
     iget-wide v6, v2, LAnyButton;->since:J
 
     cmp-long v3, v6, v3
 
-    if-nez v3, :cond_34
+    if-nez v3, :cond_45
 
     iget-wide v3, p0, LAnyBar;->count:J
 
@@ -3894,13 +3991,13 @@
 
     iput-wide v3, v2, LAnyButton;->since:J
 
-    :cond_34
-    :goto_34
+    :cond_45
+    :goto_45
     invoke-virtual {v2, v5}, LAnyButton;->take(Z)V
 
     if-eqz v5, :cond_e
 
-    if-eqz v1, :cond_43
+    if-eqz v1, :cond_54
 
     iget-wide v3, v2, LAnyButton;->since:J
 
@@ -3910,12 +4007,12 @@
 
     if-lez v3, :cond_e
 
-    :cond_43
+    :cond_54
     move-object v1, v2
 
     goto :goto_e
 
-    :cond_45
+    :cond_56
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
@@ -3924,7 +4021,7 @@
 
     move-result v2
 
-    if-eqz v2, :cond_5e
+    if-eqz v2, :cond_6f
 
     iget-object v1, p0, LAnyBar;->row:Ljava/util/List;
 
@@ -3932,17 +4029,17 @@
 
     move-result v1
 
-    if-nez v1, :cond_5b
+    if-nez v1, :cond_6c
 
     invoke-direct {p0}, LAnyBar;->goOnTop()V
 
-    :cond_5b
+    :cond_6c
     iput-wide v3, p0, LAnyBar;->emptyAt:J
 
-    goto :goto_c6
+    goto :goto_d7
 
-    :cond_5e
-    if-eqz v1, :cond_a3
+    :cond_6f
+    if-eqz v1, :cond_b4
 
     invoke-static {v1}, LAnyBar;->host(LAnyButton;)Landroid/view/View;
 
@@ -3954,13 +4051,13 @@
 
     move-result-object v5
 
-    :cond_6a
-    :goto_6a
+    :cond_7b
+    :goto_7b
     invoke-interface {v5}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v6
 
-    if-eqz v6, :cond_98
+    if-eqz v6, :cond_a9
 
     invoke-interface {v5}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -3972,13 +4069,13 @@
 
     cmp-long v7, v7, v3
 
-    if-eqz v7, :cond_6a
+    if-eqz v7, :cond_7b
 
     invoke-static {v6}, LAnyBar;->host(LAnyButton;)Landroid/view/View;
 
     move-result-object v7
 
-    if-ne v7, v2, :cond_6a
+    if-ne v7, v2, :cond_7b
 
     iget v7, v6, LAnyButton;->y:F
 
@@ -3998,13 +4095,13 @@
 
     cmpg-float v7, v7, v9
 
-    if-gez v7, :cond_6a
+    if-gez v7, :cond_7b
 
     invoke-interface {v0, v6}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    goto :goto_6a
+    goto :goto_7b
 
-    :cond_98
+    :cond_a9
     new-instance v1, LAnyBar$2;
 
     invoke-direct {v1, p0}, LAnyBar$2;-><init>(LAnyBar;)V
@@ -4013,16 +4110,16 @@
 
     iput-wide v3, p0, LAnyBar;->emptyAt:J
 
-    goto :goto_c6
+    goto :goto_d7
 
-    :cond_a3
+    :cond_b4
     iget-object v1, p0, LAnyBar;->row:Ljava/util/List;
 
     invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
 
     move-result v1
 
-    if-nez v1, :cond_c6
+    if-nez v1, :cond_d7
 
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
@@ -4032,11 +4129,11 @@
 
     cmp-long v3, v5, v3
 
-    if-nez v3, :cond_b7
+    if-nez v3, :cond_c8
 
     iput-wide v1, p0, LAnyBar;->emptyAt:J
 
-    :cond_b7
+    :cond_c8
     iget-wide v3, p0, LAnyBar;->emptyAt:J
 
     sub-long/2addr v1, v3
@@ -4045,7 +4142,7 @@
 
     cmp-long v1, v1, v3
 
-    if-gez v1, :cond_c6
+    if-gez v1, :cond_d7
 
     iget-object v0, p0, LAnyBar;->glass:LAnyGlass;
 
@@ -4053,33 +4150,33 @@
 
     return-void
 
-    :cond_c6
-    :goto_c6
+    :cond_d7
+    :goto_d7
     iget-object v1, p0, LAnyBar;->row:Ljava/util/List;
 
     invoke-virtual {v0, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
 
     move-result v1
 
-    if-nez v1, :cond_d2
+    if-nez v1, :cond_e3
 
     invoke-direct {p0, v0}, LAnyBar;->change(Ljava/util/List;)V
 
-    goto :goto_dd
+    goto :goto_ee
 
-    :cond_d2
+    :cond_e3
     iget-object v0, p0, LAnyBar;->row:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
 
     move-result v0
 
-    if-nez v0, :cond_dd
+    if-nez v0, :cond_ee
 
     invoke-direct {p0}, LAnyBar;->follow()V
 
-    :cond_dd
-    :goto_dd
+    :cond_ee
+    :goto_ee
     invoke-direct {p0}, LAnyBar;->look()V
 
     return-void
@@ -4111,14 +4208,20 @@
 
     invoke-virtual {p0, v2}, LAnyBar;->removeCallbacks(Ljava/lang/Runnable;)Z
 
-    if-nez v0, :cond_d
+    if-eqz v0, :cond_31
 
-    return-void
+    invoke-static {}, LAnyMenu;->leaving()Z
 
-    :cond_d
+    move-result v2
+
+    if-eqz v2, :cond_13
+
+    goto :goto_31
+
+    :cond_13
     iget v2, v0, LAnyButton;->kind:I
 
-    if-ne v2, v1, :cond_28
+    if-ne v2, v1, :cond_2e
 
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
@@ -4130,7 +4233,7 @@
 
     cmp-long v5, v3, v5
 
-    if-eqz v5, :cond_26
+    if-eqz v5, :cond_2c
 
     sub-long v3, v1, v3
 
@@ -4138,16 +4241,18 @@
 
     cmp-long v3, v3, v5
 
-    if-gez v3, :cond_26
+    if-gez v3, :cond_2c
 
     return-void
 
-    :cond_26
+    :cond_2c
     iput-wide v1, p0, LAnyBar;->tapped:J
 
-    :cond_28
+    :cond_2e
     invoke-virtual {v0}, LAnyButton;->invoke()Ljava/lang/Object;
 
+    :cond_31
+    :goto_31
     return-void
 .end method
 

@@ -41,6 +41,8 @@ public final class AnyBar extends View {
     private static final long HOLD = 140;
     /** A new page can take this long to bring its buttons, and until then the old ones stay. */
     private static final long EMPTY = 110;
+    /** How long a button that the app has just made may take to find its place. */
+    private static final long FRESH = 250;
     /** The app needs a moment to bring a menu, and a second tap before that would bring it twice. */
     private static final long BUSY = 700;
     /** What iOS colours a button with that finishes something. */
@@ -193,6 +195,7 @@ public final class AnyBar extends View {
         AnyButton newest = null;
         for (AnyButton b : all) {
             boolean seen = find(b);
+            if (!seen && b.fresh && settle(b)) glass.kick();
             if (!seen) b.since = 0;
             else if (b.since == 0) b.since = ++count;
             b.take(seen);
@@ -326,6 +329,17 @@ public final class AnyBar extends View {
         return b.y > in.top - 24f * dp && b.y < in.top + 72f * dp;
     }
 
+    /** Whether a button may still come to where the glass is. Until that is clear, it isn't to be seen at all. */
+    private boolean settle(AnyButton b) {
+        long t = SystemClock.uptimeMillis();
+        if (b.born == 0) b.born = t;
+        boolean below = b.mark != null && b.mark.getWidth() > 0 && b.mark.isShown() && b.y > 160f * dp;
+        if (!below && t - b.born < FRESH) return true;
+        b.fresh = false;
+        b.show();
+        return false;
+    }
+
     /** The Compose view that a button belongs to. */
     private static View host(AnyButton b) {
         View v = b.mark;
@@ -338,8 +352,9 @@ public final class AnyBar extends View {
     }
 
     private void change(List<AnyButton> to) {
-        boolean first = main.seen.x < 0.02f && end.seen.x < 0.02f;
-        boolean firstBack = back.seen.x < 0.02f;
+        // A new page lays itself out a few times. While its buttons are hardly there, they go straight to their place.
+        boolean first = main.seen.x < 0.35f && end.seen.x < 0.35f;
+        boolean firstBack = back.seen.x < 0.35f;
         for (AnyButton b : row) if (!to.contains(b)) {
             b.seen.go(0f, 25f, 1f, 0f);
             if (!leaving.contains(b)) leaving.add(b);
@@ -636,7 +651,7 @@ public final class AnyBar extends View {
         AnyButton b = held;
         done = true;
         removeCallbacks(hold);
-        if (b == null) return;
+        if (b == null || AnyMenu.leaving()) return;
         if (b.kind == AnyButton.MORE) {
             long t = SystemClock.uptimeMillis();
             if (tapped != 0 && t - tapped < BUSY) return;
