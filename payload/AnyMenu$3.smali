@@ -3,12 +3,12 @@
 .source "AnyMenu.java"
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = LAnyMenu;->fill(Ljava/util/List;)V
+    value = LAnyMenu;->overflow(Landroid/view/View;)Z
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,34 +18,23 @@
 
 
 # instance fields
-.field final synthetic this$0:LAnyMenu;
+.field final synthetic val$m:Landroid/view/MenuItem;
 
-.field final synthetic val$o:LAnyMenu$Choice;
+.field final synthetic val$menu:Landroid/view/Menu;
 
 
 # direct methods
-.method constructor <init>(LAnyMenu;LAnyMenu$Choice;)V
+.method constructor <init>(Landroid/view/Menu;Landroid/view/MenuItem;)V
     .registers 3
-    .annotation system Ldalvik/annotation/MethodParameters;
-        accessFlags = {
-            0x8010,
-            0x1010
-        }
-        names = {
-            null,
-            null
-        }
-    .end annotation
-
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    iput-object p1, p0, LAnyMenu$3;->this$0:LAnyMenu;
+    iput-object p1, p0, LAnyMenu$3;->val$menu:Landroid/view/Menu;
 
-    iput-object p2, p0, LAnyMenu$3;->val$o:LAnyMenu$Choice;
+    iput-object p2, p0, LAnyMenu$3;->val$m:Landroid/view/MenuItem;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -54,27 +43,20 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
-    .registers 3
+.method public run()V
+    .registers 4
 
-    iget-object p1, p0, LAnyMenu$3;->this$0:LAnyMenu;
+    iget-object v0, p0, LAnyMenu$3;->val$menu:Landroid/view/Menu;
 
-    iget-object v0, p0, LAnyMenu$3;->val$o:LAnyMenu$Choice;
+    iget-object v1, p0, LAnyMenu$3;->val$m:Landroid/view/MenuItem;
 
-    iget-boolean v0, v0, LAnyMenu$Choice;->leaves:Z
+    invoke-interface {v1}, Landroid/view/MenuItem;->getItemId()I
 
-    # setter for: LAnyMenu;->leaves:Z
-    invoke-static {p1, v0}, LAnyMenu;->access$102(LAnyMenu;Z)Z
+    move-result v1
 
-    iget-object p1, p0, LAnyMenu$3;->this$0:LAnyMenu;
+    const/4 v2, 0x0
 
-    invoke-virtual {p1}, LAnyMenu;->dismiss()V
-
-    iget-object p1, p0, LAnyMenu$3;->val$o:LAnyMenu$Choice;
-
-    iget-object p1, p1, LAnyMenu$Choice;->go:Ljava/lang/Runnable;
-
-    invoke-interface {p1}, Ljava/lang/Runnable;->run()V
+    invoke-interface {v0, v1, v2}, Landroid/view/Menu;->performIdentifierAction(II)Z
 
     return-void
 .end method

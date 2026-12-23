@@ -60,6 +60,13 @@ def menus(names):
     return-object v0
     :any_sheet
 """ % c.name)
+    out[c.name] = at_start(out[c.name], "dismiss()V", 1, """
+    invoke-static {p0}, LAnyMenu;->stays(%s)Z
+    move-result v0
+    if-eqz v0, :any_stays
+    return-void
+    :any_stays
+""" % c.name)
     c = names.overflow
     out[c.name] = at_start(names.code.text(c.name), "performClick()Z", 1, """
     invoke-static {p0}, LAnyMenu;->overflow(%s)Z

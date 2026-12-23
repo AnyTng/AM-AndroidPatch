@@ -17,6 +17,8 @@
 # instance fields
 .field drawn:Landroid/graphics/drawable/Drawable;
 
+.field end:Landroid/graphics/drawable/Drawable;
+
 .field final go:Ljava/lang/Runnable;
 
 .field final icon:I

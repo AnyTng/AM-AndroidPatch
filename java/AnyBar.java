@@ -2,13 +2,17 @@
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
 import android.graphics.Insets;
 import android.graphics.RecordingCanvas;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
 import android.graphics.RectF;
 import android.graphics.RenderNode;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
+import android.view.Choreographer;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -36,7 +40,7 @@ public final class AnyBar extends View {
     /** A menu opens under a finger that stays, without waiting for it to leave. */
     private static final long HOLD = 140;
     /** A new page can take this long to bring its buttons, and until then the old ones stay. */
-    private static final long EMPTY = 160;
+    private static final long EMPTY = 110;
     /** The app needs a moment to bring a menu, and a second tap before that would bring it twice. */
     private static final long BUSY = 700;
     /** What iOS colours a button with that finishes something. */
@@ -94,6 +98,9 @@ public final class AnyBar extends View {
     private View host;
     private long count;
     private long emptyAt;
+    /** The main window's own view, and the last of the buttons while another screen comes over them. */
+    private ViewGroup window;
+    private Last going;
     /** Runs from 1 to 0 while the shapes change into others. */
     private final AnySpring flow = new AnySpring(0f);
     private final AnySpring dark = new AnySpring(1f);
@@ -134,8 +141,20 @@ public final class AnyBar extends View {
         if (bar != null) ((AnyBar) bar).sync();
     }
 
+    /** Adds the outlines of the buttons to [p]. */
+    static void floating(Object bar, Path p, float more) {
+        if (bar == null) return;
+        AnyBar b = (AnyBar) bar;
+        RectF r = new RectF();
+        for (Shape s : new Shape[]{b.back, b.main, b.end}) {
+            if (s.seen.x < 0.5f || s == b.away) continue;
+            b.rect(s, r);
+            AnyGlass.outline(p, r, r.height() / 2f, more);
+        }
+    }
+
     static boolean step(Object bar, float dt) {
-        return bar != null && ((AnyBar) bar).step(dt);
+        return bar != null && ((AnyBar) bar).going == null && ((AnyBar) bar).step(dt);
     }
 
     static void add(AnyButton b) {
@@ -180,7 +199,10 @@ public final class AnyBar extends View {
             if (seen && (newest == null || b.since > newest.since)) newest = b;
         }
         List<AnyButton> found = new ArrayList<>();
-        if (newest != null) {
+        if (buried()) {
+            if (!row.isEmpty()) goOnTop();
+            emptyAt = 0;
+        } else if (newest != null) {
             View h = host(newest);
             for (AnyButton b : all)
                 if (b.since != 0 && host(b) == h && Math.abs(b.y - newest.y) < 14f * dp) found.add(b);
@@ -201,6 +223,85 @@ public final class AnyBar extends View {
         if (!found.equals(row)) change(found);
         else if (!row.isEmpty()) follow();
         look();
+    }
+
+    /** Whether another of the app's screens, such as the settings, lies over the one that all of this belongs to. */
+    private boolean buried() {
+        for (View v = this; v.getParent() instanceof ViewGroup; v = (View) v.getParent()) {
+            ViewGroup g = (ViewGroup) v.getParent();
+            if (!g.getClass().getName().endsWith("FragmentContainerView")) continue;
+            for (int i = g.indexOfChild(v) + 1; i < g.getChildCount(); i++) {
+                View o = g.getChildAt(i);
+                if (o != v && o.getVisibility() == VISIBLE && o.getWidth() == g.getWidth()) return true;
+            }
+        }
+        return false;
+    }
+
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        View r = getRootView();
+        window = r instanceof ViewGroup ? (ViewGroup) r : null;
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        if (!row.isEmpty() && going == null) {
+            goOnTop();
+            change(new ArrayList<AnyButton>());
+        }
+    }
+
+    /** The buttons go in front of whatever comes over them, as they would on a page without any. */
+    private void goOnTop() {
+        if (going != null || window == null || !window.isAttachedToWindow() || glass.covered()) return;
+        going = new Last();
+        invalidate();
+    }
+
+    /** Draws the buttons over the whole window until they are gone. */
+    private final class Last extends Drawable implements Choreographer.FrameCallback {
+        private final int[] at = new int[2];
+        private long before;
+        private float t;
+
+        Last() {
+            getLocationInWindow(at);
+            setBounds(0, 0, window.getWidth(), window.getHeight());
+            window.getOverlay().add(this);
+            Choreographer.getInstance().postFrameCallback(this);
+        }
+
+        @Override public void doFrame(long now) {
+            float dt = before == 0 ? 1f / 120f : Math.max(0f, Math.min(1f / 30f, (now - before) / 1e9f));
+            before = now;
+            t += dt;
+            AnyBar.this.step(dt);
+            invalidateSelf();
+            if (t < 0.4f && (main.seen.x > 0.004f || end.seen.x > 0.004f || back.seen.x > 0.004f)) {
+                Choreographer.getInstance().postFrameCallback(this);
+                return;
+            }
+            window.getOverlay().remove(this);
+            going = null;
+            AnyBar.this.invalidate();
+            glass.kick();
+        }
+
+        @Override public void draw(Canvas c) {
+            if (!c.isHardwareAccelerated()) return;
+            c.save();
+            c.translate(at[0], at[1]);
+            paint(c);
+            c.restore();
+        }
+
+        @Override public void setAlpha(int a) {}
+        @Override public void setColorFilter(ColorFilter f) {}
+
+        @Override public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
     }
 
     /** Where a button lies once its page has come to rest. Pages slide in, and the glass doesn't slide with them. */
@@ -240,7 +341,7 @@ public final class AnyBar extends View {
         boolean first = main.seen.x < 0.02f && end.seen.x < 0.02f;
         boolean firstBack = back.seen.x < 0.02f;
         for (AnyButton b : row) if (!to.contains(b)) {
-            b.seen.go(0f, 30f, 1f, 0f);
+            b.seen.go(0f, 25f, 1f, 0f);
             if (!leaving.contains(b)) leaving.add(b);
             if (b == held) letGo(false);
         }
@@ -285,9 +386,9 @@ public final class AnyBar extends View {
             if (first) s.dye.snap(ready ? 1f : 0f);
             else if (n > 0) s.dye.go(ready ? 1f : 0f, 24f, 1f, 0f);
         }
-        end.seen.go(n > 0 ? 1f : 0f, 20f, 1f, 0f);
-        main.seen.go(n > 0 ? 1f : 0f, 20f, 1f, 0f);
-        back.seen.go(lead != null ? 1f : 0f, 20f, 1f, 0f);
+        end.seen.go(n > 0 ? 1f : 0f, 24f, 1f, 0f);
+        main.seen.go(n > 0 ? 1f : 0f, 24f, 1f, 0f);
+        back.seen.go(lead != null ? 1f : 0f, 24f, 1f, 0f);
         if (!first && n > 0) {
             flow.snap(1f);
             flow.go(0f, 19f, 1f, 0f);
@@ -354,7 +455,8 @@ public final class AnyBar extends View {
             px = pullX.x;
             py = pullY.x;
         }
-        float small = 1f - 0.12f * (1f - Math.min(1f, s.seen.x));
+        // iOS lets a button grow a little while it goes, and shrink into place while it comes.
+        float small = 1f + 0.11f * (1f - Math.max(0f, Math.min(1f, s.seen.x)));
         float w = Math.max(1f, s.w.x * small / 2f + more), h = SIZE * dp * small / 2f + more;
         w += 0.12f * Math.abs(px);
         h = Math.max(1f, h - 0.08f * Math.abs(px));
@@ -376,7 +478,10 @@ public final class AnyBar extends View {
     }
 
     @Override protected void onDraw(Canvas c) {
-        if (!c.isHardwareAccelerated() || glass.covered()) return;
+        if (c.isHardwareAccelerated() && !glass.covered() && going == null) paint(c);
+    }
+
+    private void paint(Canvas c) {
         material.dark = dark.x;
         if (back.seen.x > 0.004f && away != back) {
             rect(back, a);
@@ -431,14 +536,14 @@ public final class AnyBar extends View {
     static void icon(Canvas c, AnyButton b, float x, float y, float dp) {
         float seen = Math.max(0f, Math.min(1f, b.seen.x));
         if (seen <= 0.004f) return;
-        int m = (int) (10 * dp), w = b.width() + 2 * m, h = b.height() + 2 * m;
+        int m = (int) (20 * dp), w = b.width() + 2 * m, h = b.height() + 2 * m;
         RenderNode n = b.shown;
         n.setPosition(0, 0, w, h);
         RecordingCanvas r = n.beginRecording();
         r.translate(w / 2f, h / 2f);
         b.paint(r, dp);
         n.endRecording();
-        float s = 4.5f * (1f - seen);
+        float s = 6.5f * (1f - seen);
         n.setRenderEffect(s > 0.25f ? AnyMaterial.blur(s * dp) : null);
         n.setAlpha(seen);
         c.save();

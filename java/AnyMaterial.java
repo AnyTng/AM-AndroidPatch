@@ -124,6 +124,14 @@ final class AnyMaterial {
             fine = blur(Math.max(0.5f, sigma) * dp);
         }
 
+        /**
+         * How much the edge bends what lies behind like that of a menu at rest, from 0 to 1: over 18 dp, and up to 48 dp
+         * far. Small glass, and glass on the move, bends by its own size.
+         */
+        void bend(float amount) {
+            shader.setFloatUniform("deep", 18f * dp, 48f * dp, amount);
+        }
+
         /** Colours the two shapes, each with a strength from 0 to 1. It counts from the next [set] on. */
         void dye(int a, float strongA, int b, float strongB) {
             shader.setFloatUniform("dyea", red(a) * strongA, green(a) * strongA, blue(a) * strongA, strongA);

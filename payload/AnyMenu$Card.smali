@@ -13,12 +13,6 @@
     name = "Card"
 .end annotation
 
-.annotation system Ldalvik/annotation/MemberClasses;
-    value = {
-        LAnyMenu$Card$Arrow;
-    }
-.end annotation
-
 
 # static fields
 .field private static final PICTURE:F = 92.0f
@@ -27,20 +21,24 @@
 # instance fields
 .field final ground:I
 
+.field private final own:Landroid/widget/ImageView;
+
 .field private final round:Landroid/graphics/Path;
+
+.field private final theirs:Landroid/widget/ImageView;
 
 .field final synthetic this$0:LAnyMenu;
 
 
 # direct methods
-.method constructor <init>(LAnyMenu;Landroid/content/Context;Landroid/view/View;Ljava/lang/String;Ljava/lang/String;Z)V
-    .registers 16
+.method constructor <init>(LAnyMenu;Landroid/content/Context;Landroid/view/View;Landroid/widget/ImageView;Ljava/util/List;Z)V
+    .registers 22
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
             0x1010,
             0x0,
             0x10,
-            0x0,
+            0x10,
             0x0,
             0x0
         }
@@ -54,52 +52,289 @@
         }
     .end annotation
 
-    iput-object p1, p0, LAnyMenu$Card;->this$0:LAnyMenu;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Landroid/content/Context;",
+            "Landroid/view/View;",
+            "Landroid/widget/ImageView;",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;Z)V"
+        }
+    .end annotation
 
-    invoke-direct {p0, p2}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+    move-object v6, p0
+
+    move-object/from16 v7, p1
+
+    move-object/from16 v8, p2
+
+    move-object/from16 v5, p3
+
+    move-object/from16 v9, p5
+
+    iput-object v7, v6, LAnyMenu$Card;->this$0:LAnyMenu;
+
+    invoke-direct {p0, v8}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
     # getter for: LAnyMenu;->night:Z
-    invoke-static {p1}, LAnyMenu;->access$300(LAnyMenu;)Z
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1000(LAnyMenu;)Z
 
     move-result v0
 
-    if-eqz v0, :cond_f
+    if-eqz v0, :cond_18
 
     const v0, -0xe1e1e0
 
-    goto :goto_10
+    goto :goto_19
 
-    :cond_f
+    :cond_18
     const/4 v0, -0x1
 
-    :goto_10
-    iput v0, p0, LAnyMenu$Card;->ground:I
+    :goto_19
+    iput v0, v6, LAnyMenu$Card;->ground:I
 
     new-instance v0, Landroid/graphics/Path;
 
     invoke-direct {v0}, Landroid/graphics/Path;-><init>()V
 
-    iput-object v0, p0, LAnyMenu$Card;->round:Landroid/graphics/Path;
+    iput-object v0, v6, LAnyMenu$Card;->round:Landroid/graphics/Path;
+
+    move-object/from16 v4, p4
+
+    iput-object v4, v6, LAnyMenu$Card;->own:Landroid/widget/ImageView;
+
+    if-nez v5, :cond_2a
+
+    const/4 v0, 0x0
+
+    goto :goto_2e
+
+    :cond_2a
+    invoke-direct {p0, v5}, LAnyMenu$Card;->first(Landroid/view/View;)Landroid/widget/ImageView;
+
+    move-result-object v0
+
+    :goto_2e
+    iput-object v0, v6, LAnyMenu$Card;->theirs:Landroid/widget/ImageView;
 
     const/16 v0, 0x10
 
     invoke-virtual {p0, v0}, LAnyMenu$Card;->setGravity(I)V
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static {p1}, LAnyMenu;->access$400(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1100(LAnyMenu;)F
 
     move-result v0
 
-    const/high16 v1, 0x41800000    # 16.0f
+    const/high16 v10, 0x41800000    # 16.0f
 
-    mul-float/2addr v0, v1
+    mul-float/2addr v0, v10
 
-    float-to-int v0, v0
+    float-to-int v11, v0
 
-    const/high16 v2, 0x42b80000    # 92.0f
+    const/high16 v0, 0x42b80000    # 92.0f
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static {p1}, LAnyMenu;->access$400(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1100(LAnyMenu;)F
+
+    move-result v1
+
+    mul-float/2addr v1, v0
+
+    float-to-int v12, v1
+
+    invoke-virtual {p0, v11, v11, v11, v11}, LAnyMenu$Card;->setPadding(IIII)V
+
+    const/high16 v0, 0x437a0000    # 250.0f
+
+    # getter for: LAnyMenu;->dp:F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1100(LAnyMenu;)F
+
+    move-result v1
+
+    mul-float/2addr v1, v0
+
+    float-to-int v0, v1
+
+    invoke-virtual {p0, v0}, LAnyMenu$Card;->setMinimumWidth(I)V
+
+    new-instance v13, LAnyMenu$Card$1;
+
+    move-object v0, v13
+
+    move-object v1, p0
+
+    move-object/from16 v2, p2
+
+    move-object/from16 v3, p1
+
+    move-object/from16 v4, p4
+
+    move-object/from16 v5, p3
+
+    invoke-direct/range {v0 .. v5}, LAnyMenu$Card$1;-><init>(LAnyMenu$Card;Landroid/content/Context;LAnyMenu;Landroid/widget/ImageView;Landroid/view/View;)V
+
+    new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
+
+    invoke-direct {v0, v12, v12}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    invoke-virtual {p0, v13, v0}, LAnyMenu$Card;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    new-instance v12, Landroid/widget/LinearLayout;
+
+    invoke-direct {v12, v8}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+
+    const/4 v0, 0x1
+
+    invoke-virtual {v12, v0}, Landroid/widget/LinearLayout;->setOrientation(I)V
+
+    const/4 v13, 0x0
+
+    move v14, v13
+
+    :goto_75
+    invoke-interface/range {p5 .. p5}, Ljava/util/List;->size()I
+
+    move-result v0
+
+    if-ge v14, v0, :cond_bd
+
+    const/4 v0, 0x3
+
+    if-ge v14, v0, :cond_bd
+
+    invoke-interface {v9, v14}, Ljava/util/List;->get(I)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/lang/String;
+
+    invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_8b
+
+    goto :goto_ba
+
+    :cond_8b
+    invoke-interface {v9, v14}, Ljava/util/List;->get(I)Ljava/lang/Object;
+
+    move-result-object v0
+
+    move-object v1, v0
+
+    check-cast v1, Ljava/lang/String;
+
+    if-nez v14, :cond_a3
+
+    const-string v4, "semibold"
+
+    # invokes: LAnyMenu;->ink()I
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$900(LAnyMenu;)I
+
+    move-result v5
+
+    const/high16 v2, 0x41880000    # 17.0f
+
+    const/4 v3, 0x2
+
+    :goto_9d
+    move-object v0, p0
+
+    invoke-direct/range {v0 .. v5}, LAnyMenu$Card;->text(Ljava/lang/String;FILjava/lang/String;I)Landroid/widget/TextView;
+
+    move-result-object v0
+
+    goto :goto_b7
+
+    :cond_a3
+    # getter for: LAnyMenu;->night:Z
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1000(LAnyMenu;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_ad
+
+    const v0, -0x6614140b
+
+    goto :goto_b0
+
+    :cond_ad
+    const v0, -0x66c3c3bd
+
+    :goto_b0
+    move v5, v0
+
+    const/high16 v2, 0x41800000    # 16.0f
+
+    const/4 v3, 0x1
+
+    const-string v4, "regular"
+
+    goto :goto_9d
+
+    :goto_b7
+    invoke-virtual {v12, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    :goto_ba
+    add-int/lit8 v14, v14, 0x1
+
+    goto :goto_75
+
+    :cond_bd
+    new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
+
+    const/high16 v1, 0x3f800000    # 1.0f
+
+    const/4 v2, -0x2
+
+    invoke-direct {v0, v2, v2, v1}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
+
+    invoke-virtual {v0, v11, v13, v13, v13}, Landroid/widget/LinearLayout$LayoutParams;->setMargins(IIII)V
+
+    invoke-virtual {p0, v12, v0}, LAnyMenu$Card;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    if-nez p6, :cond_ce
+
+    return-void
+
+    :cond_ce
+    new-instance v0, Landroid/widget/ImageView;
+
+    invoke-direct {v0, v8}, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+
+    new-instance v1, LAnyMenu$Arrow;
+
+    # getter for: LAnyMenu;->night:Z
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1000(LAnyMenu;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_df
+
+    const v2, 0x4debebf5    # 4.9476368E8f
+
+    goto :goto_e2
+
+    :cond_df
+    const v2, 0x4d3c3c43    # 1.9737912E8f
+
+    :goto_e2
+    const/high16 v3, 0x40000000    # 2.0f
+
+    invoke-direct {v1, v7, v2, v3}, LAnyMenu$Arrow;-><init>(LAnyMenu;IF)V
+
+    invoke-virtual {v0, v1}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
+
+    new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
+
+    const/high16 v2, 0x41100000    # 9.0f
+
+    # getter for: LAnyMenu;->dp:F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1100(LAnyMenu;)F
 
     move-result v3
 
@@ -107,179 +342,92 @@
 
     float-to-int v2, v3
 
-    invoke-virtual {p0, v0, v0, v0, v0}, LAnyMenu$Card;->setPadding(IIII)V
+    # getter for: LAnyMenu;->dp:F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1100(LAnyMenu;)F
 
-    const/high16 v3, 0x437a0000    # 250.0f
+    move-result v3
+
+    mul-float/2addr v3, v10
+
+    float-to-int v3, v3
+
+    invoke-direct {v1, v2, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    const/high16 v2, 0x41400000    # 12.0f
 
     # getter for: LAnyMenu;->dp:F
-    invoke-static {p1}, LAnyMenu;->access$400(LAnyMenu;)F
+    invoke-static/range {p1 .. p1}, LAnyMenu;->access$1100(LAnyMenu;)F
 
-    move-result v4
+    move-result v3
 
-    mul-float/2addr v4, v3
+    mul-float/2addr v3, v2
 
-    float-to-int v3, v4
+    float-to-int v2, v3
 
-    invoke-virtual {p0, v3}, LAnyMenu$Card;->setMinimumWidth(I)V
+    invoke-virtual {v1, v2, v13, v13, v13}, Landroid/widget/LinearLayout$LayoutParams;->setMargins(IIII)V
 
-    new-instance v3, LAnyMenu$Card$1;
-
-    invoke-direct {v3, p0, p2, p1, p3}, LAnyMenu$Card$1;-><init>(LAnyMenu$Card;Landroid/content/Context;LAnyMenu;Landroid/view/View;)V
-
-    new-instance p3, Landroid/widget/LinearLayout$LayoutParams;
-
-    invoke-direct {p3, v2, v2}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
-
-    invoke-virtual {p0, v3, p3}, LAnyMenu$Card;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
-
-    new-instance p3, Landroid/widget/LinearLayout;
-
-    invoke-direct {p3, p2}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
-
-    const/4 v2, 0x1
-
-    invoke-virtual {p3, v2}, Landroid/widget/LinearLayout;->setOrientation(I)V
-
-    const-string v7, "semibold"
-
-    # invokes: LAnyMenu;->ink()I
-    invoke-static {p1}, LAnyMenu;->access$2600(LAnyMenu;)I
-
-    move-result v8
-
-    const/high16 v5, 0x41880000    # 17.0f
-
-    const/4 v6, 0x2
-
-    move-object v3, p0
-
-    move-object v4, p4
-
-    invoke-direct/range {v3 .. v8}, LAnyMenu$Card;->text(Ljava/lang/String;FILjava/lang/String;I)Landroid/widget/TextView;
-
-    move-result-object p4
-
-    invoke-virtual {p3, p4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
-
-    invoke-virtual {p5}, Ljava/lang/String;->isEmpty()Z
-
-    move-result p4
-
-    if-nez p4, :cond_86
-
-    # getter for: LAnyMenu;->night:Z
-    invoke-static {p1}, LAnyMenu;->access$300(LAnyMenu;)Z
-
-    move-result p4
-
-    if-eqz p4, :cond_74
-
-    const p4, -0x6614140b
-
-    goto :goto_77
-
-    :cond_74
-    const p4, -0x66c3c3bd
-
-    :goto_77
-    move v7, p4
-
-    const/high16 v4, 0x41800000    # 16.0f
-
-    const/4 v5, 0x1
-
-    const-string v6, "regular"
-
-    move-object v2, p0
-
-    move-object v3, p5
-
-    invoke-direct/range {v2 .. v7}, LAnyMenu$Card;->text(Ljava/lang/String;FILjava/lang/String;I)Landroid/widget/TextView;
-
-    move-result-object p4
-
-    invoke-virtual {p3, p4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
-
-    :cond_86
-    new-instance p4, Landroid/widget/LinearLayout$LayoutParams;
-
-    const/high16 p5, 0x3f800000    # 1.0f
-
-    const/4 v2, -0x2
-
-    invoke-direct {p4, v2, v2, p5}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
-
-    const/4 p5, 0x0
-
-    invoke-virtual {p4, v0, p5, p5, p5}, Landroid/widget/LinearLayout$LayoutParams;->setMargins(IIII)V
-
-    invoke-virtual {p0, p3, p4}, LAnyMenu$Card;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
-
-    if-nez p6, :cond_98
-
-    return-void
-
-    :cond_98
-    new-instance p3, Landroid/widget/ImageView;
-
-    invoke-direct {p3, p2}, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
-
-    new-instance p2, LAnyMenu$Card$Arrow;
-
-    const/4 p4, 0x0
-
-    invoke-direct {p2, p0, p4}, LAnyMenu$Card$Arrow;-><init>(LAnyMenu$Card;LAnyMenu$1;)V
-
-    invoke-virtual {p3, p2}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
-
-    new-instance p2, Landroid/widget/LinearLayout$LayoutParams;
-
-    const/high16 p4, 0x41100000    # 9.0f
-
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {p1}, LAnyMenu;->access$400(LAnyMenu;)F
-
-    move-result p6
-
-    mul-float/2addr p6, p4
-
-    float-to-int p4, p6
-
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {p1}, LAnyMenu;->access$400(LAnyMenu;)F
-
-    move-result p6
-
-    mul-float/2addr p6, v1
-
-    float-to-int p6, p6
-
-    invoke-direct {p2, p4, p6}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
-
-    const/high16 p4, 0x41400000    # 12.0f
-
-    # getter for: LAnyMenu;->dp:F
-    invoke-static {p1}, LAnyMenu;->access$400(LAnyMenu;)F
-
-    move-result p1
-
-    mul-float/2addr p1, p4
-
-    float-to-int p1, p1
-
-    invoke-virtual {p2, p1, p5, p5, p5}, Landroid/widget/LinearLayout$LayoutParams;->setMargins(IIII)V
-
-    invoke-virtual {p0, p3, p2}, LAnyMenu$Card;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    invoke-virtual {p0, v0, v1}, LAnyMenu$Card;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     return-void
 .end method
 
-.method static synthetic access$2500(LAnyMenu$Card;)Landroid/graphics/Path;
+.method static synthetic access$4000(LAnyMenu$Card;)Landroid/graphics/Path;
     .registers 1
 
     iget-object p0, p0, LAnyMenu$Card;->round:Landroid/graphics/Path;
 
     return-object p0
+.end method
+
+.method static synthetic access$4100(LAnyMenu$Card;)Landroid/widget/ImageView;
+    .registers 1
+
+    iget-object p0, p0, LAnyMenu$Card;->theirs:Landroid/widget/ImageView;
+
+    return-object p0
+.end method
+
+.method private first(Landroid/view/View;)Landroid/widget/ImageView;
+    .registers 5
+
+    instance-of v0, p1, Landroid/view/ViewGroup;
+
+    if-eqz v0, :cond_1c
+
+    const/4 v0, 0x0
+
+    :goto_5
+    move-object v1, p1
+
+    check-cast v1, Landroid/view/ViewGroup;
+
+    invoke-virtual {v1}, Landroid/view/ViewGroup;->getChildCount()I
+
+    move-result v2
+
+    if-ge v0, v2, :cond_1c
+
+    invoke-virtual {v1, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v1
+
+    instance-of v2, v1, Landroid/widget/ImageView;
+
+    if-eqz v2, :cond_19
+
+    check-cast v1, Landroid/widget/ImageView;
+
+    return-object v1
+
+    :cond_19
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_5
+
+    :cond_1c
+    const/4 p1, 0x0
+
+    return-object p1
 .end method
 
 .method private text(Ljava/lang/String;FILjava/lang/String;I)Landroid/widget/TextView;
@@ -314,7 +462,38 @@
     iget-object p1, p0, LAnyMenu$Card;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->font(Landroid/widget/TextView;Ljava/lang/String;)V
-    invoke-static {p1, v0, p4}, LAnyMenu;->access$2800(LAnyMenu;Landroid/widget/TextView;Ljava/lang/String;)V
+    invoke-static {p1, v0, p4}, LAnyMenu;->access$4300(LAnyMenu;Landroid/widget/TextView;Ljava/lang/String;)V
 
     return-object v0
+.end method
+
+
+# virtual methods
+.method waits()Z
+    .registers 2
+
+    iget-object v0, p0, LAnyMenu$Card;->own:Landroid/widget/ImageView;
+
+    if-nez v0, :cond_10
+
+    iget-object v0, p0, LAnyMenu$Card;->theirs:Landroid/widget/ImageView;
+
+    if-eqz v0, :cond_10
+
+    # invokes: LAnyMenu;->loaded(Landroid/widget/ImageView;)Z
+    invoke-static {v0}, LAnyMenu;->access$4200(Landroid/widget/ImageView;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_10
+
+    const/4 v0, 0x1
+
+    goto :goto_11
+
+    :cond_10
+    const/4 v0, 0x0
+
+    :goto_11
+    return v0
 .end method

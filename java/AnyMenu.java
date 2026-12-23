@@ -20,6 +20,7 @@ import android.graphics.RectF;
 import android.graphics.RenderEffect;
 import android.graphics.RenderNode;
 import android.graphics.RuntimeShader;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -87,6 +88,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     private static final float SHADOW = 48f;
     /** Between the card of a long press and its menu. */
     private static final float CARD_GAP = 18f;
+    /** Between a second menu and the edge of the screen, and how far it overlaps the first one. */
+    private static final float NEAR = 8f;
 
     private static final String ALBUM = "ANY_ALBUM";
 
@@ -128,12 +131,20 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         {"UNDO_FAVORITE_ITEM", "undo"}, {"ADD_TO_LIBRARY", "headers_add"}, {"REMOVE_DOWNLOAD", "remove_from_this_playlist"},
         {"SHARE_*", "share"}};
 
+    /** Options that lead to a few others. Those open next to them, and the menu stays. */
+    private static final List<String> NESTS = Arrays.asList("SLEEP_TIMER", "SORT_PLAYLIST");
+    /** After this long, the app isn't going to bring them any more. */
+    private static final long PATIENCE = 1200;
+
     // The last touch of the main window
     private static WeakReference<View> window = new WeakReference<>(null);
     private static float downX;
     private static float downY;
     private static long downAt;
     private static boolean down;
+    /** Whether the last finger stayed long enough for a long press, and when it left. */
+    private static boolean heldLong;
+    private static long upAt;
     private static AnyMenu open;
     /** The glass button under the last touch, or null. */
     private static Anchor under;
@@ -172,6 +183,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         Drawable drawn;
         /** A line above it. */
         boolean line;
+        /** An icon at the end of it. */
+        Drawable end;
         /** It opens another page, which has no button for the menu to go back to. */
         boolean leaves;
 
@@ -188,8 +201,18 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     /** A cover or a song under a finger that stays. It turns into a card, and the menu opens below. */
     private final boolean lifts;
     private final AnyHold hold;
-    private float holdAlpha = 1f;
     private AnyLift lift;
+    /** What the page shows of the cover while it is on its way. */
+    private Below below;
+    /** The menu whose option brought this one, and the one that an option of this menu has brought. */
+    private final AnyMenu above;
+    private AnyMenu inner;
+    private AnyNest nest;
+    /** An option that leads to others was chosen, so the app may not close its sheet. */
+    private boolean nests;
+    private View chosen;
+    /** Only this menu closes, and the one above stays. */
+    private boolean back;
     /** The menu before this one, still on its way back. */
     private final AnyMenu old;
     private final float flash;
@@ -209,6 +232,13 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         @Override public boolean onPreDraw() {
             stage.invalidate();
             return true;
+        }
+    };
+
+    /** Looks whether the card's picture is there by now. */
+    private final Runnable look = new Runnable() {
+        @Override public void run() {
+            if (!closing) kick();
         }
     };
 
@@ -237,6 +267,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             AnyHold.touch(e, from);
         } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
             down = false;
+            upAt = SystemClock.uptimeMillis();
+            heldLong = upAt - downAt >= ViewConfiguration.getLongPressTimeout() - 40;
         }
         if (a != MotionEvent.ACTION_DOWN) AnyHold.touch(e, from);
         AnyMenu m = open;
@@ -253,14 +285,29 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     /** The dialog for the app's sheet, or null to leave the sheet as it is. */
     public static Dialog sheet(ActionSheetDialogFragment f) {
         try {
-            if (f.getClass() != ActionSheetDialogFragment.class || !able()) return null;
-            AnyMenu m = new AnyMenu(f.getContext(), f.getTheme(), window.get(), null, under);
+            AnyMenu o = open;
+            if (f.getClass() != ActionSheetDialogFragment.class) {
+                if (o == null || !o.nests || !o.started || o.closing) return null;
+                if (o.inner != null) o.inner.finish();
+                // That one gave its option back, but it is the one that leads here again.
+                o.nests = true;
+                o.inner = new AnyMenu(f.getContext(), f.getTheme(), o.root, null, null, o);
+                return o.inner;
+            }
+            if (!able()) return null;
+            AnyMenu m = new AnyMenu(f.getContext(), f.getTheme(), window.get(), null, under, null);
             m.sheet = f;
             return m;
         } catch (Throwable e) {
             Log.w(TAG, "the sheet stays", e);
             return null;
         }
+    }
+
+    /** The app closes its sheet with every tap. True to keep it, because the next options open next to it. */
+    public static boolean stays(ActionSheetDialogFragment f) {
+        AnyMenu m = open;
+        return m != null && m.sheet == f && m.nests && !m.closing;
     }
 
     /** Opens the menu at the top of a tab. False to leave it to Android. */
@@ -288,7 +335,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
                     }
                 }));
             }
-            AnyMenu d = new AnyMenu(button.getContext(), 0, button.getRootView(), button, null);
+            AnyMenu d = new AnyMenu(button.getContext(), 0, button.getRootView(), button, null, null);
             d.fill(all);
             d.show();
             return true;
@@ -302,7 +349,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     static void choose(View in, List<Choice> all, Anchor from) {
         View r = in.getRootView();
         if (window.get() == null) window = new WeakReference<>(r);
-        AnyMenu d = new AnyMenu(AnyGlass.activity(in.getContext()), 0, r, null, under != null ? under : from);
+        AnyMenu d = new AnyMenu(AnyGlass.activity(in.getContext()), 0, r, null, under != null ? under : from, null);
         d.fill(all);
         d.show();
     }
@@ -314,12 +361,14 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             && w.getResources().getConfiguration().smallestScreenWidthDp < 600;
     }
 
-    private AnyMenu(Context c, int theme, View root, View tapped, Anchor from) {
+    private AnyMenu(Context c, int theme, View root, View tapped, Anchor from, AnyMenu above) {
         super(c, theme == 0 ? android.R.style.Theme_Translucent_NoTitleBar : theme);
         Resources r = c.getResources();
         this.root = root;
+        this.above = above;
+        nest = above == null ? null : new AnyNest();
         anchor = from;
-        old = open != null && open.closing && !open.gone ? open : null;
+        old = above == null && open != null && open.closing && !open.gone ? open : null;
         dp = r.getDisplayMetrics().density;
         night = (r.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         drop = new AnyDrop(dp);
@@ -328,7 +377,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         material.backdrop = night ? Color.BLACK : Color.WHITE;
 
         flash = from == null ? 0f : from.glow();
-        View b = from != null ? null : tapped != null ? tapped : under(root, downX, downY);
+        View b = from != null || above != null ? null : tapped != null ? tapped : under(root, downX, downY);
         float most = LARGEST_BUTTON * dp;
         if (b != null && (b.getWidth() > most || b.getHeight() > most || b.getWidth() == 0)) b = null;
         button = b;
@@ -355,11 +404,53 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         // iOS has glass buttons at the top of a page and plain ones everywhere else, and each opens in its own way.
         drop.plain = from == null && !(tapped != null || inBar(b));
         drop.glazed = from != null;
-        lifts = from == null && b == null && down;
-        hold = lifts ? AnyHold.take() : null;
+        // The app can take a while to bring its sheet, and the finger may have left by then.
+        lifts = above == null && from == null && b == null && (down || heldLong && SystemClock.uptimeMillis() - upAt < STALE);
+        hold = lifts ? taken() : null;
         stage = new Stage(c);
-        held = down && tapped == null;
-        open = this;
+        held = above == null && down && tapped == null;
+        if (above == null) open = this;
+    }
+
+    /** The cover under the finger. Not everything with a long press says that it has one. */
+    private AnyHold taken() {
+        AnyHold h = AnyHold.take();
+        if (h != null) return h;
+        ImageView p = pictureAt(root, downX, downY);
+        return p == null ? null : AnyHold.of(p);
+    }
+
+    private ImageView pictureAt(View v, float x, float y) {
+        if (v.getVisibility() != View.VISIBLE || x < 0 || y < 0 || x >= v.getWidth() || y >= v.getHeight()) return null;
+        if (!(v instanceof ViewGroup)) return picture(v);
+        ViewGroup g = (ViewGroup) v;
+        for (int i = g.getChildCount() - 1; i >= 0; i--) {
+            View c = g.getChildAt(i);
+            ImageView p = pictureAt(c, x + g.getScrollX() - c.getX(), y + g.getScrollY() - c.getY());
+            if (p != null) return p;
+        }
+        return null;
+    }
+
+    /** The largest square picture in [v] that has been loaded. */
+    private ImageView picture(View v) {
+        if (v.getVisibility() != View.VISIBLE) return null;
+        if (v instanceof ImageView) {
+            int w = v.getWidth(), h = v.getHeight();
+            return w >= 40 * dp && Math.abs(w - h) < 0.1f * w && loaded((ImageView) v) ? (ImageView) v : null;
+        }
+        ImageView best = null;
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+            ImageView p = picture(((ViewGroup) v).getChildAt(i));
+            if (p != null && (best == null || p.getWidth() > best.getWidth())) best = p;
+        }
+        return best;
+    }
+
+    /** Until its picture is there, the app shows a shape of Android's in its place. */
+    private static boolean loaded(ImageView v) {
+        Drawable d = v.getDrawable();
+        return d instanceof BitmapDrawable ? ((BitmapDrawable) d).getBitmap() != null : d != null && d.getClass().getClassLoader() != ImageView.class.getClassLoader();
     }
 
     private static boolean inBar(View v) {
@@ -419,29 +510,113 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             return;
         }
         if (buttons != null && (buttons.getVisibility() != View.VISIBLE || both != null && both.getVisibility() != View.VISIBLE)) buttons = null;
+        if (above != null) {
+            // The app's list stays out of sight and gives the options and the taps.
+            stage.source(v, list);
+            super.setContentView(stage);
+            stage.postDelayed(new Runnable() {
+                @Override public void run() {
+                    if (!started) onBackPressed();
+                }
+            }, PATIENCE);
+            return;
+        }
         leave(list);
         leave(buttons);
         stage.rows.fill(list, buttons);
         super.setContentView(stage);
     }
 
+    /** The first line of a second menu: the option that led to it, as a title. A tap on it goes back. */
+    private View title() {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight((int) (ROW * dp));
+        row.setPadding((int) (19 * dp), 0, (int) (38 * dp), 0);
+        ImageView i = new ImageView(getContext());
+        i.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        View first = above.chosen instanceof ViewGroup ? ((ViewGroup) above.chosen).getChildAt(0) : null;
+        if (first instanceof ImageView) i.setImageDrawable(copy(((ImageView) first).getDrawable()));
+        i.setColorFilter(ink());
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams((int) (28 * dp), (int) (28 * dp));
+        p.setMarginEnd((int) (15 * dp));
+        row.addView(i, p);
+        TextView from = above.stage.rows.title(above.chosen), t = new TextView(getContext());
+        t.setText(from == null ? "" : from.getText());
+        t.setTextColor(ink());
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
+        t.setIncludeFontPadding(false);
+        t.setMaxLines(3);
+        t.setPadding(0, (int) (11 * dp), 0, (int) (11 * dp));
+        font(t, "semibold");
+        row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                onBackPressed();
+            }
+        });
+        return row;
+    }
+
+    /** What the app's second sheet offers. Empty until its rows are there. */
+    private List<Choice> read(ViewGroup list) {
+        List<View> rows = new ArrayList<>();
+        for (int i = 0; i < list.getChildCount(); i++) rows.add(list.getChildAt(i));
+        Collections.sort(rows, new Comparator<View>() {
+            @Override public int compare(View a, View b) {
+                return a.getTop() - b.getTop();
+            }
+        });
+        List<Choice> all = new ArrayList<>();
+        for (View v : rows) {
+            TextView t = v.findViewById(id("list_title"));
+            final View hit = t == null ? null : tappable(v);
+            if (hit == null) continue;
+            Choice o = new Choice(t.getText().toString(), 0, new Runnable() {
+                @Override public void run() {
+                    hit.performClick();
+                }
+            });
+            View on = v.findViewById(id("checkmark")), way = v.findViewById(id("sort_direction"));
+            if (on != null && on.getVisibility() == View.VISIBLE) o.drawn = new Tick();
+            if (way instanceof ImageView && way.getVisibility() == View.VISIBLE) o.end = copy(((ImageView) way).getDrawable());
+            all.add(o);
+        }
+        return all;
+    }
+
+    private static Drawable copy(Drawable d) {
+        return d == null || d.getConstantState() == null ? null : d.getConstantState().newDrawable().mutate();
+    }
+
     private void fill(List<Choice> all) {
-        LinearLayout list = new LinearLayout(getContext());
+        LinearLayout list = new LinearLayout(getContext()) {
+            @Override protected boolean drawChild(Canvas c, View v, long at) {
+                return v != stage.title && super.drawChild(c, v, at);
+            }
+        };
         list.setOrientation(LinearLayout.VERTICAL);
         boolean icons = false;
         for (Choice o : all) icons |= o.icon != 0 || o.drawn != null;
+        // A column of ticks is narrower than one of icons.
+        float side = nest != null ? 14f : 26f, gap = nest != null ? 7f : 13f, pad = nest != null && icons ? 14f : 20f;
+        if (nest != null) {
+            stage.title = title();
+            list.addView(stage.title, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            all.get(0).line = true;
+        }
         for (final Choice o : all) {
             LinearLayout row = new LinearLayout(getContext());
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setMinimumHeight((int) (ROW * dp));
-            row.setPadding((int) (20 * dp), 0, (int) (20 * dp), 0);
+            row.setPadding((int) (pad * dp), 0, (int) (20 * dp), 0);
             if (icons) {
                 ImageView i = new ImageView(getContext());
                 i.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
                 i.setImageDrawable(o.icon != 0 ? getContext().getDrawable(o.icon) : o.drawn);
                 i.setColorFilter(ink());
-                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams((int) (26 * dp), (int) (26 * dp));
-                p.setMarginEnd((int) (13 * dp));
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams((int) (side * dp), (int) (side * dp));
+                p.setMarginEnd((int) (gap * dp));
                 row.addView(i, p);
             }
             TextView t = new TextView(getContext());
@@ -452,6 +627,15 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             t.setPadding(0, (int) (11 * dp), 0, (int) (11 * dp));
             font(t);
             row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            if (o.end != null) {
+                ImageView i = new ImageView(getContext());
+                i.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                i.setImageDrawable(o.end);
+                i.setColorFilter(ink());
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams((int) (18 * dp), (int) (18 * dp));
+                p.setMarginStart((int) (10 * dp));
+                row.addView(i, p);
+            }
             row.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     leaves = o.leaves;
@@ -515,7 +699,11 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         stage.keepRows();
         stage.letGo();
-        if (lift != null) {
+        if (inner != null && !inner.closing) inner.dismiss();
+        if (nest != null) {
+            nest.close(!back);
+            above.release(back);
+        } else if (lift != null) {
             lift.cover = hold != null && hold.view.isAttachedToWindow();
             // It comes back to the cover's own size, without what the finger had added.
             if (lift.cover) stage.whereCover();
@@ -526,15 +714,45 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         kick();
     }
 
+    /** The second menu is closing. If something was chosen in it, this one goes too. */
+    private void release(boolean stay) {
+        nests = false;
+        if (closing || gone) return;
+        stage.recede(false);
+        if (!stay) {
+            stage.rows.lend(null);
+            cancel();
+            return;
+        }
+        kick();
+    }
+
+    /** The second menu is gone, and its option is one of this menu's rows again. */
+    private void alone() {
+        inner = null;
+        stage.rows.lend(null);
+        stage.light(null, false);
+        stage.invalidate();
+    }
+
+    @Override public void onBackPressed() {
+        back = true;
+        super.onBackPressed();
+    }
+
     private void finish() {
         if (gone) return;
         gone = true;
+        // Without a start it had nothing to close.
+        if (above != null && !closing) above.release(true);
+        if (above != null) above.alone();
         closing = true;
         if (open == this) open = null;
         if (button != null) button.setAlpha(iconAlpha);
         if (anchor != null) anchor.hide(false);
+        if (below != null) below.go();
         if (hold != null) {
-            hold.view.setAlpha(holdAlpha);
+            hold.show();
             hold.end();
         }
         if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnPreDrawListener(watch);
@@ -556,16 +774,22 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         if (anchor != null) anchor.hide(true);
         if (hold != null) {
             if (lift != null) {
-                stage.takeCover(hold.view);
-                holdAlpha = hold.view.getAlpha();
-                hold.view.setAlpha(0f);
+                stage.takeCover();
+                ViewGroup on = AnyHold.page(hold.view);
+                if (on != null) below = new Below(AnyGlass.live(), on);
+                hold.give();
+            } else {
+                hold.end();
             }
-            hold.end();
         }
         picturePage();
         root.getViewTreeObserver().addOnPreDrawListener(watch);
         if (button != null) button.setAlpha(0f);
-        if (lift != null) lift.open();
+        if (nest != null) {
+            nest.open();
+            above.stage.rows.lend(above.chosen);
+            above.stage.recede(true);
+        } else if (lift != null) lift.open();
         else drop.open();
         if (turns) drop.from(old.drop);
         kick();
@@ -591,24 +815,28 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     @Override public void doFrame(long now) {
         running = false;
         if (gone) return;
-        float dt = last == 0 ? 1f / 120f : Math.min(1f / 30f, (now - last) / 1e9f);
+        float dt = last == 0 ? 1f / 120f : Math.max(0f, Math.min(1f / 30f, (now - last) / 1e9f));
         last = now;
         if (!ValueAnimator.areAnimatorsEnabled()) dt = 10f;
         if (closing && anchor != null) {
             if (leaves || !anchor.find()) drop.lose();
             drop.aim(anchor.x - stage.offX, anchor.y - stage.offY, anchor.middle - stage.offX, anchor.width);
         }
-        boolean on = lift != null ? lift.step(dt) : drop.step(dt);
+        boolean on = nest != null ? nest.step(dt) : lift != null ? lift.step(dt) : drop.step(dt);
         on |= stage.step(dt);
         // The card's picture may still be loading.
         if (lift != null && !closing) on |= lift.t < 1.5f;
         stage.invalidate();
-        float most = lift != null ? 0.45f : drop.plain ? 0.42f : drop.glazed ? 0.75f : 0.6f;
-        if (closing && (!on || (lift != null ? lift.t : drop.t) > most || lift == null && drop.lost() && drop.glass() <= 0f)) {
+        if (inner != null) inner.stage.invalidate();
+        if (below != null) below.invalidateSelf();
+        float most = nest != null ? nest.most() : lift != null ? 0.45f : drop.plain ? 0.42f : drop.glazed ? 0.75f : 0.6f;
+        if (closing && (!on || (nest != null ? nest.t : lift != null ? lift.t : drop.t) > most || nest == null && lift == null && drop.lost() && drop.glass() <= 0f)) {
             finish();
         } else if (on) {
             running = true;
             choreographer.postFrameCallback(this);
+        } else if (lift != null && !closing && stage.face.waits() && lift.t < 4f) {
+            stage.postDelayed(look, 100);
         }
     }
 
@@ -689,10 +917,26 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         private final RectF tmp = new RectF();
         private final int slop;
         private Picture kept;
+        /** The menu below as it was when this one opened. */
+        private final RectF first = new RectF();
         /** Where this window lies in the main one. */
         float offX;
         float offY;
         private boolean scrolls;
+        /** All of this window, for the glass of a second menu to look through. */
+        final RenderNode whole = new RenderNode("menu whole");
+        private final RenderNode behind = new RenderNode("menu behind");
+        private final Path bars = new Path();
+        /** The app's second sheet, out of sight, and how wide its options need the menu to be. */
+        private View source;
+        private ViewGroup options;
+        /** The first line of a second menu. Null until the app has brought its options. */
+        View title;
+        private final Arrow down = new Arrow(ink(), 2.2f);
+        private final RenderNode line = new RenderNode("menu title");
+        /** How far this menu has stepped back behind a second one, and how faint its options are by then. */
+        private final AnySpring far = new AnySpring(0f);
+        private final AnySpring faint = new AnySpring(0f);
 
         // The finger
         private boolean on;
@@ -733,6 +977,14 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             addView(scroll);
         }
 
+        void source(View v, ViewGroup list) {
+            source = v;
+            options = list;
+            v.setAlpha(0f);
+            v.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            addView(v, 0);
+        }
+
         // ---- Place
 
         private Insets bars() {
@@ -746,6 +998,12 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             Insets in = bars();
             int most = (int) (h - in.top - in.bottom - 2 * EDGE * dp);
             int wide = MeasureSpec.makeMeasureSpec((int) Math.min(WIDTH * dp, w - 2 * EDGE * dp), MeasureSpec.EXACTLY);
+            if (nest != null) {
+                source.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
+                if (title == null) return;
+                above.stage.base(tmp);
+                wide = MeasureSpec.makeMeasureSpec(Math.round(tmp.width()), MeasureSpec.EXACTLY);
+            }
             scroll.measure(wide, MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST));
             if (lifts && !started && face == null) face = rows.face();
             if (face == null) return;
@@ -755,6 +1013,65 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             }
             face.measure(MeasureSpec.makeMeasureSpec((int) (w - 40 * dp), MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
             scroll.measure(wide, MeasureSpec.makeMeasureSpec((int) (most - face.getMeasuredHeight() - CARD_GAP * dp), MeasureSpec.AT_MOST));
+        }
+
+        /** Over the first menu, as wide as that one, with the title a little higher than the option was. */
+        private void over(int high) {
+            RectF base = new RectF();
+            above.stage.base(base);
+            above.stage.rows.place(above.chosen, nest.row);
+            base.offset(above.stage.offX - offX, above.stage.offY - offY);
+            nest.row.offset(above.stage.offX - offX, above.stage.offY - offY);
+            Insets in = bars();
+            float mh = scroll.getMeasuredHeight(), top = in.top + NEAR * dp, low = high - in.bottom - NEAR * dp;
+            float head = 5 * dp + title.getMeasuredHeight() / 2f, options = (mh - head) / (ROW * dp);
+            // A long one rises more, so that less of it hangs below the first menu.
+            float y = nest.row.centerY() - AnyDrop.mix(14.5f, 29f, AnyDrop.clamp((options - 3.5f) / 4f)) * dp - head;
+            y = Math.max(top, Math.min(low - mh, y));
+            int ix = Math.round(base.left), iy = Math.round(y), mw = scroll.getMeasuredWidth();
+            scroll.layout(ix, iy, ix + mw, iy + (int) mh);
+            scrolls = rows.getMeasuredHeight() > mh + 1;
+            nest.rest.set(ix, iy, ix + mw, iy + mh);
+            nest.head = iy + head;
+            above.stage.outline(first);
+        }
+
+        /** Where this menu rests while nothing lies over it. */
+        void base(RectF r) {
+            if (lift != null) r.set(lift.menu);
+            else r.set(drop.mx - drop.mw / 2f, drop.my - drop.mh / 2f, drop.mx + drop.mw / 2f, drop.my + drop.mh / 2f);
+        }
+
+        void recede(boolean on) {
+            far.go(on ? 1f : 0f, 15f, 1f, 0f);
+            faint.go(on ? 1f : 0f, on ? 8f : 12f, 1f, 0f);
+            if (on) {
+                shown.snap(0f);
+                lit = null;
+            }
+            kick();
+        }
+
+        /** Makes [r] smaller towards the corner that the menu came from. Gives how much. */
+        private float step(RectF r) {
+            float s = 1f - 0.028f * far.x;
+            if (s == 1f) return s;
+            float x = Math.max(r.left, Math.min(r.right, lift != null ? lift.card.left > r.left + 1f ? r.right : r.left : drop.bx));
+            float y = lift != null || drop.my > drop.by ? r.top : r.bottom;
+            r.set(x + (r.left - x) * s, y + (r.top - y) * s, x + (r.right - x) * s, y + (r.bottom - y) * s);
+            return s;
+        }
+
+        /** Where the menu is now, in this window. */
+        void outline(RectF r) {
+            if (nest != null) {
+                r.set(nest.rest);
+            } else if (lift != null) {
+                lift.menuAt(r);
+            } else {
+                shape();
+                r.set(a);
+            }
         }
 
         /** The card stays where the cover was if it can, and the menu goes below it on the same side. */
@@ -785,19 +1102,17 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         }
 
         void whereCover() {
-            View v = hold.view;
-            int[] at = new int[2];
-            v.getLocationInWindow(at);
-            lift.from.set(0f, 0f, v.getWidth() * v.getScaleX(), v.getHeight() * v.getScaleY());
-            lift.from.offset(at[0] - offX, at[1] - offY);
+            hold.where(lift.from);
+            lift.from.offset(-offX, -offY);
         }
 
-        void takeCover(View v) {
+        void takeCover() {
+            View v = hold.view;
             v.setPressed(false);
             v.jumpDrawablesToCurrentState();
             cover.setPosition(0, 0, v.getWidth(), v.getHeight());
             RecordingCanvas c = cover.beginRecording();
-            v.draw(c);
+            hold.draw(c);
             cover.endRecording();
         }
 
@@ -807,6 +1122,23 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             root.getLocationOnScreen(it);
             offX = me[0] - it[0];
             offY = me[1] - it[1];
+            if (nest != null) {
+                source.layout(0, 0, r - l, bottom - t);
+                if (title == null) {
+                    List<Choice> all = read(options);
+                    if (all.isEmpty()) return;
+                    AnyMenu.this.fill(all);
+                    post(new Runnable() {
+                        @Override public void run() {
+                            requestLayout();
+                        }
+                    });
+                } else if (scroll.getMeasuredHeight() > 0 && !closing) {
+                    over(bottom - t);
+                    if (!started) start();
+                }
+                return;
+            }
             if (lift != null) {
                 place(r - l, bottom - t);
                 if (scroll.getMeasuredHeight() > 0 && !started) start();
@@ -845,7 +1177,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         boolean step(float dt) {
             float e = 0.05f * dp;
             boolean m = glow.step(dt, 0.004f) | shown.step(dt, 0.004f) | pullX.step(dt, e) | pullY.step(dt, e);
-            m |= lx.step(dt, e) | ly.step(dt, e) | lw.step(dt, e) | lh.step(dt, e);
+            m |= lx.step(dt, e) | ly.step(dt, e) | lw.step(dt, e) | lh.step(dt, e) | far.step(dt, 0.001f) | faint.step(dt, 0.002f);
             if (on) aim();
             if (scrolled && lit != null) {
                 rows.place(lit, tmp);
@@ -875,13 +1207,26 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
                 && drop.scale.idle() && drop.rowsY.idle();
         }
 
-        @Override protected void dispatchDraw(Canvas c) {
-            if (!started || gone || !c.isHardwareAccelerated()) return;
+        @Override protected void dispatchDraw(Canvas screen) {
+            if (!started || gone || !screen.isHardwareAccelerated()) return;
+            whole.setPosition(0, 0, getWidth(), getHeight());
+            RecordingCanvas c = whole.beginRecording();
+            paint(c);
+            whole.endRecording();
+            screen.drawRenderNode(whole);
+        }
+
+        private void paint(Canvas c) {
+            if (nest != null) {
+                drawNest(c);
+                return;
+            }
             if (lift != null) {
                 drawLift(c);
                 return;
             }
             shape();
+            float small = step(a), fade = 1f - 0.38f * faint.x;
             float melt = drop.melt(), corner = drop.corner(), shows = drop.glass();
             boolean still = still(), two = melt > 0.3f * dp || drop.glazed && (closing ? !drop.lost() : drop.t < 0.035f);
             if (two) melt = Math.max(melt, 0.5f * dp);
@@ -910,6 +1255,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
                 one = other = flare;
             }
             pane.thick(drop.pageBlur(), drop.tone(), drop.thick());
+            pane.bend(drop.deep());
             pane.record(w, h, left + offX, top + offY, null, null, 0f);
             pane.set(a, corner, two ? b : null, melt, null, 0f, one, other, shows);
 
@@ -921,7 +1267,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
                 bend.setFloatUniform("rad", corner);
                 bend.setFloatUniform("k", two ? melt : 0f);
                 bend.setFloatUniform("power", drop.bend());
-                bend.setFloatUniform("vis", seen);
+                bend.setFloatUniform("vis", seen * fade);
             }
 
             c.save();
@@ -929,7 +1275,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             c.drawRenderNode(pane.node);
             if (seen > 0f) {
                 writeRows();
-                float sx = still ? a.width() / drop.mw : drop.rowsScale(), sy = still ? a.height() / drop.mh : sx;
+                float sx = still ? a.width() / drop.mw : drop.rowsScale() * small, sy = still ? a.height() / drop.mh : sx;
                 float mx = a.centerX(), my = still ? a.centerY() : drop.rowsAt() + pullY.x - top;
                 bent.setPosition(0, 0, w, h);
                 RecordingCanvas r = bent.beginRecording();
@@ -949,6 +1295,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
                     bent.setOutline(outline);
                 }
                 bent.setClipToOutline(!bends);
+                bent.setAlpha(bends ? 1f : fade);
                 c.drawRenderNode(bent);
             }
             if (anchor != null) drawIcons(c, w, h, left, top, corner, two ? melt : 0f);
@@ -977,49 +1324,139 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             c.drawRenderNode(ghost);
         }
 
+        /** The menu below a card in [a], [s] times as big as where it rests. */
+        private void drawMenu(Canvas c, float s) {
+            float shown = lift.menuShown(), blur = lift.menuBlur();
+            if (shown <= 0.004f) return;
+            float corner = AnyDrop.CORNER * dp * Math.min(1f, s);
+            tmp.set(a);
+            tmp.inset(-SHADOW * dp, -SHADOW * dp);
+            int left = (int) Math.floor(Math.max(0f, tmp.left)), top = (int) Math.floor(Math.max(0f, tmp.top));
+            int w = (int) Math.ceil(Math.min(getWidth(), tmp.right)) - left, h = (int) Math.ceil(Math.min(getHeight(), tmp.bottom)) - top;
+            if (w <= 0 || h <= 0) return;
+            a.offset(-left, -top);
+            light.at(x - left, y - top);
+            light.all = 0f;
+            light.spot = glow.x * (night ? 0.30f : 0.06f);
+            light.reach = 150f;
+            pane.thick(AnyDrop.HAZE, 1f, 1f);
+            pane.bend(lift.deep());
+            pane.record(w, h, left + offX, top + offY, null, null, 0f);
+            pane.set(a, corner, null, 0f, null, 0f, light, light, shown);
+            writeRows();
+            bent.setPosition(0, 0, w, h);
+            RecordingCanvas r = bent.beginRecording();
+            r.translate(a.left, a.top);
+            r.scale(s, s);
+            r.translate(-lift.menu.left, -lift.menu.top);
+            r.drawRenderNode(list);
+            bent.endRecording();
+            bent.setRenderEffect(blur > 0.25f ? AnyMaterial.blur(blur * dp) : null);
+            outline.setRoundRect(Math.round(a.left), Math.round(a.top), Math.round(a.right), Math.round(a.bottom), corner);
+            outline.setAlpha(1f);
+            bent.setOutline(outline);
+            bent.setClipToOutline(true);
+            bent.setAlpha(shown * (1f - 0.38f * faint.x));
+            c.save();
+            c.translate(left, top);
+            c.drawRenderNode(pane.node);
+            c.drawRenderNode(bent);
+            c.restore();
+        }
+
+        private void drawNest(Canvas c) {
+            float shown = nest.shown(), s = 1f, dy = nest.middle() - nest.head;
+            if (shown <= 0.004f) return;
+            nest.at(a);
+            if (nest.both) {
+                // The first menu takes this one along on its way back to the button.
+                above.stage.outline(b);
+                s = b.width() / Math.max(1f, first.width());
+                float y = b.top + (nest.rest.top - first.top) * b.height() / Math.max(1f, first.height()), x = b.left + (nest.rest.left - first.left) * s;
+                a.set(x, y, x + nest.rest.width() * s, y + nest.rest.height() * s);
+                dy = 0f;
+            }
+            float corner = Math.min(a.height() / 2f, nest.corner(AnyDrop.CORNER * dp)) * s;
+            tmp.set(a);
+            tmp.inset(-SHADOW * dp, -SHADOW * dp);
+            int left = (int) Math.floor(Math.max(0f, tmp.left)), top = (int) Math.floor(Math.max(0f, tmp.top));
+            int w = (int) Math.ceil(Math.min(getWidth(), tmp.right)) - left, h = (int) Math.ceil(Math.min(getHeight(), tmp.bottom)) - top;
+            if (w <= 0 || h <= 0) return;
+            behind.setPosition(0, 0, root.getWidth(), root.getHeight());
+            RecordingCanvas u = behind.beginRecording();
+            u.translate(above.stage.offX, above.stage.offY);
+            if (!above.gone) u.drawRenderNode(above.stage.whole);
+            behind.endRecording();
+            a.offset(-left, -top);
+            light.at(x - left, y - top);
+            light.all = 0f;
+            light.spot = glow.x * (night ? 0.30f : 0.06f);
+            light.reach = 150f;
+            float thick = nest.thick();
+            pane.thick(AnyDrop.mix(0.7f, AnyDrop.HAZE, thick), AnyDrop.mix(0.35f, 1f, thick), 1f);
+            pane.bend(thick);
+            pane.record(w, h, left + offX, top + offY, null, behind, 0f);
+            pane.set(a, corner, null, 0f, null, 0f, light, light, shown);
+            writeRows();
+            bent.setPosition(0, 0, w, h);
+            RecordingCanvas r = bent.beginRecording();
+            r.translate(a.left, nest.both ? a.top : nest.rest.top + dy - top);
+            r.scale(s, s);
+            r.translate(-nest.rest.left, -nest.rest.top);
+            // The title stays in the middle of both menus' options, so it moves only up and down.
+            r.translate(nest.both ? 0f : nest.rest.left - left - a.left, 0f);
+            r.drawRenderNode(list);
+            bent.endRecording();
+            bent.setRenderEffect(null);
+            outline.setRoundRect(Math.round(a.left), Math.round(a.top), Math.round(a.right), Math.round(a.bottom), corner);
+            outline.setAlpha(1f);
+            bent.setOutline(outline);
+            bent.setClipToOutline(true);
+            bent.setAlpha(nest.items());
+            line.setPosition(0, 0, w, h);
+            r = line.beginRecording();
+            r.translate(nest.both ? a.left : nest.rest.left - left, nest.both ? a.top : nest.rest.top + dy - top);
+            r.scale(s, s);
+            drawTitle(r);
+            line.endRecording();
+            line.setAlpha(nest.both ? shown : 1f);
+            c.save();
+            c.translate(left, top);
+            c.drawRenderNode(pane.node);
+            c.drawRenderNode(bent);
+            c.drawRenderNode(line);
+            c.restore();
+        }
+
+        /** The first line, half way between an option of the first menu and the title of this one. */
+        private void drawTitle(Canvas c) {
+            float k = nest.title(), head = nest.head - nest.rest.top, w = nest.rest.width();
+            View was = above.chosen;
+            if (k < 1f && was != null && !nest.both) {
+                c.saveLayerAlpha(null, (int) (255 * Math.min(1f, 2f * (1f - k))));
+                c.translate(0f, head - was.getHeight() / 2f);
+                was.draw(c);
+                c.restore();
+            }
+            c.saveLayerAlpha(null, (int) (255 * Math.min(1f, 2f * k)));
+            c.translate(0f, head - title.getHeight() / 2f);
+            title.draw(c);
+            c.restore();
+            c.save();
+            c.translate(w - 22 * dp, head);
+            c.rotate(90f * nest.turn());
+            down.setBounds(0, 0, 0, 0);
+            down.draw(c);
+            c.restore();
+        }
+
         private void drawLift(Canvas c) {
             float dim = lift.dim();
             c.drawColor(Color.argb((int) (255 * dim * (night ? 0.53f : 0.25f)), 0, 0, 0));
             material.veil = dim * (night ? 0.3f : 0.1f);
-            float shown = lift.menuShown();
-            if (shown > 0.004f) {
-                lift.menuAt(a);
-                float s = lift.menuScale(), corner = AnyDrop.CORNER * dp * Math.min(1f, s);
-                tmp.set(a);
-                tmp.inset(-SHADOW * dp, -SHADOW * dp);
-                int left = (int) Math.floor(Math.max(0f, tmp.left)), top = (int) Math.floor(Math.max(0f, tmp.top));
-                int w = (int) Math.ceil(Math.min(getWidth(), tmp.right)) - left, h = (int) Math.ceil(Math.min(getHeight(), tmp.bottom)) - top;
-                if (w > 0 && h > 0) {
-                    a.offset(-left, -top);
-                    light.at(x - left, y - top);
-                    light.all = 0f;
-                    light.spot = glow.x * (night ? 0.30f : 0.06f);
-                    light.reach = 150f;
-                    pane.thick(8f, 1f, 1f);
-                    pane.record(w, h, left + offX, top + offY, null, null, 0f);
-                    pane.set(a, corner, null, 0f, null, 0f, light, light, shown);
-                    writeRows();
-                    bent.setPosition(0, 0, w, h);
-                    RecordingCanvas r = bent.beginRecording();
-                    r.translate(a.left, a.top);
-                    r.scale(s, s);
-                    r.translate(-lift.menu.left, -lift.menu.top);
-                    r.drawRenderNode(list);
-                    bent.endRecording();
-                    float blur = lift.menuBlur();
-                    bent.setRenderEffect(blur > 0.25f ? AnyMaterial.blur(blur * dp) : null);
-                    outline.setRoundRect(Math.round(a.left), Math.round(a.top), Math.round(a.right), Math.round(a.bottom), corner);
-                    outline.setAlpha(1f);
-                    bent.setOutline(outline);
-                    bent.setClipToOutline(true);
-                    bent.setAlpha(shown);
-                    c.save();
-                    c.translate(left, top);
-                    c.drawRenderNode(pane.node);
-                    c.drawRenderNode(bent);
-                    c.restore();
-                }
-            }
+            lift.menuAt(a);
+            float s = lift.menuScale();
+            drawMenu(c, s * step(a));
             lift.cardAt(b);
             float is = lift.isCard(), was = lift.isCover();
             int w = Math.max(1, Math.round(b.width())), h = Math.max(1, Math.round(b.height()));
@@ -1048,10 +1485,31 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             outline.setAlpha(1f);
             lifted.setOutline(outline);
             lifted.setClipToOutline(true);
+            // The bars are part of the main window. They keep their place in front of a cover, which the page draws there.
+            float front = below == null || !lift.cover ? 1f : lift.front();
+            if (front < 1f) below.bars(bars, -offX, -offY);
+            if (front >= 1f || bars.isEmpty()) {
+                drawLifted(c, 1f);
+                return;
+            }
+            c.save();
+            c.clipOutPath(bars);
+            drawLifted(c, 1f);
+            c.restore();
+            if (front <= 0.004f) return;
+            c.save();
+            c.clipPath(bars);
+            drawLifted(c, front);
+            c.restore();
+        }
+
+        private void drawLifted(Canvas c, float alpha) {
+            if (alpha < 1f) c.saveLayerAlpha(b, (int) (255 * alpha));
             c.save();
             c.translate(b.left, b.top);
             c.drawRenderNode(lifted);
             c.restore();
+            if (alpha < 1f) c.restore();
         }
 
         private void writeRows() {
@@ -1122,6 +1580,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             if (action == MotionEvent.ACTION_DOWN || passed && !on && action == MotionEvent.ACTION_MOVE) {
                 outside = !passed && !near(px, py, 8f * dp);
                 if (outside) {
+                    // A tap on the menu below goes back to it.
+                    back = nest != null && above.stage.near(px + offX - above.stage.offX, py + offY - above.stage.offY, 0f);
                     cancel();
                     return;
                 }
@@ -1157,6 +1617,11 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         }
 
         private boolean near(float px, float py, float by) {
+            if (nest != null) {
+                tmp.set(nest.rest);
+                tmp.inset(-by, -by);
+                return tmp.contains(px, py);
+            }
             if (lift != null) {
                 tmp.set(lift.menu);
                 tmp.inset(-by, -by);
@@ -1175,13 +1640,25 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
         private void choose(View row) {
             View v = tappable(row);
+            nests = NESTS.contains(rows.name(row));
+            chosen = row;
             if (v != null) v.performClick();
-            if (!closing) light(null, false);
+            if (closing) return;
+            if (!nests) {
+                light(null, false);
+                return;
+            }
+            postDelayed(new Runnable() {
+                @Override public void run() {
+                    // The app had something else in mind.
+                    if (nests && inner == null) release(false);
+                }
+            }, PATIENCE);
         }
 
         /** The glass leans the way the finger moves, and follows it a little when it leaves the menu. */
         private void aim() {
-            if (lift != null) return;
+            if (lift != null || nest != null) return;
             long now = SystemClock.uptimeMillis();
             float dt = Math.max(0.004f, (now - lastAt) / 1000f);
             float vx = (x - lastX) / dt, vy = (y - lastY) / dt, k = Math.min(1f, dt / 0.06f);
@@ -1231,38 +1708,80 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         final int ground = night ? 0xFF1E1E20 : 0xFFFFFFFF;
         private final Path round = new Path();
 
-        Card(Context c, final View picture, String title, String by, boolean leads) {
+        private final ImageView theirs;
+        private final ImageView own;
+
+        /** [area] is where the app puts the picture, and [own] the same picture on the page, which is there already. */
+        Card(Context c, final View area, final ImageView own, List<String> says, boolean leads) {
             super(c);
+            this.own = own;
+            theirs = area == null ? null : first(area);
             setGravity(Gravity.CENTER_VERTICAL);
             int pad = (int) (16 * dp), side = (int) (PICTURE * dp);
             setPadding(pad, pad, pad, pad);
             setMinimumWidth((int) (250 * dp));
             View p = new View(c) {
                 @Override protected void onDraw(Canvas k) {
-                    if (picture.getWidth() == 0 || picture.getHeight() == 0) return;
                     round.reset();
                     round.addRoundRect(0f, 0f, getWidth(), getHeight(), 8 * dp, 8 * dp, Path.Direction.CW);
                     k.clipPath(round);
-                    float s = Math.min((float) getWidth() / picture.getWidth(), (float) getHeight() / picture.getHeight());
-                    k.translate((getWidth() - s * picture.getWidth()) / 2f, (getHeight() - s * picture.getHeight()) / 2f);
+                    boolean mine = own != null && (theirs == null || own.getWidth() >= 0.7f * getWidth() || !loaded(theirs));
+                    if (mine) fit(k, own, null);
+                    if (area != null) fit(k, area, mine ? theirs : null);
+                }
+
+                /** Draws [v] as big as this, or only what lies in front of [skip] in it. */
+                private void fit(Canvas k, View v, View skip) {
+                    if (v.getWidth() == 0 || v.getHeight() == 0) return;
+                    float s = Math.min((float) getWidth() / v.getWidth(), (float) getHeight() / v.getHeight());
+                    k.save();
+                    k.translate((getWidth() - s * v.getWidth()) / 2f, (getHeight() - s * v.getHeight()) / 2f);
                     k.scale(s, s);
-                    picture.draw(k);
+                    if (skip == null) {
+                        v.draw(k);
+                    } else {
+                        ViewGroup g = (ViewGroup) v;
+                        for (int i = g.indexOfChild(skip) + 1; i < g.getChildCount(); i++) {
+                            View o = g.getChildAt(i);
+                            if (o.getVisibility() != VISIBLE) continue;
+                            k.save();
+                            k.translate(o.getLeft(), o.getTop());
+                            o.draw(k);
+                            k.restore();
+                        }
+                    }
+                    k.restore();
                 }
             };
             addView(p, new LayoutParams(side, side));
             LinearLayout words = new LinearLayout(c);
             words.setOrientation(VERTICAL);
-            words.addView(text(title, 17f, 2, "semibold", ink()));
-            if (!by.isEmpty()) words.addView(text(by, 16f, 1, "regular", night ? 0x99EBEBF5 : 0x993C3C43));
+            for (int i = 0; i < says.size() && i < 3; i++) {
+                if (says.get(i).isEmpty()) continue;
+                words.addView(i == 0 ? text(says.get(i), 17f, 2, "semibold", ink()) : text(says.get(i), 16f, 1, "regular", night ? 0x99EBEBF5 : 0x993C3C43));
+            }
             LayoutParams l = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 1f);
             l.setMargins(pad, 0, 0, 0);
             addView(words, l);
             if (!leads) return;
             ImageView arrow = new ImageView(c);
-            arrow.setImageDrawable(new Arrow());
+            arrow.setImageDrawable(new Arrow(night ? 0x4DEBEBF5 : 0x4D3C3C43, 2f));
             l = new LayoutParams((int) (9 * dp), (int) (16 * dp));
             l.setMargins((int) (12 * dp), 0, 0, 0);
             addView(arrow, l);
+        }
+
+        private ImageView first(View area) {
+            if (area instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) area).getChildCount(); i++) {
+                View v = ((ViewGroup) area).getChildAt(i);
+                if (v instanceof ImageView) return (ImageView) v;
+            }
+            return null;
+        }
+
+        /** The app is still getting the picture, and there is none on the page to show until then. */
+        boolean waits() {
+            return own == null && theirs != null && !loaded(theirs);
         }
 
         private TextView text(String s, float size, int lines, String font, int color) {
@@ -1276,27 +1795,127 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             AnyMenu.this.font(t, font);
             return t;
         }
+    }
 
-        /** The chevron of iOS at the end of what leads somewhere. */
-        private final class Arrow extends Drawable {
-            private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** The chevron of iOS at the end of what leads somewhere. */
+    private final class Arrow extends Stroke {
+        Arrow(int color, float width) {
+            super(color, width);
+        }
 
-            @Override public void draw(Canvas c) {
-                p.setColor(night ? 0x4DEBEBF5 : 0x4D3C3C43);
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(2f * dp);
-                p.setStrokeCap(Paint.Cap.ROUND);
-                float x = getBounds().exactCenterX(), y = getBounds().exactCenterY();
-                c.drawLine(x - 2.6f * dp, y - 5.4f * dp, x + 2.6f * dp, y, p);
-                c.drawLine(x + 2.6f * dp, y, x - 2.6f * dp, y + 5.4f * dp, p);
+        @Override void shape(Path p) {
+            p.moveTo(-2.6f, -5.4f);
+            p.lineTo(2.6f, 0f);
+            p.lineTo(-2.6f, 5.4f);
+        }
+    }
+
+    /** The tick of iOS before what is chosen already. */
+    private final class Tick extends Stroke {
+        Tick() {
+            super(ink(), 2.1f);
+        }
+
+        @Override void shape(Path p) {
+            p.moveTo(-5.4f, 0.8f);
+            p.lineTo(-1.7f, 4.9f);
+            p.lineTo(5.4f, -5.2f);
+        }
+    }
+
+    private abstract class Stroke extends Drawable {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path();
+
+        Stroke(int color, float width) {
+            p.setColor(color);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(width);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);
+            shape(path);
+        }
+
+        /** The line in dp, around the middle. */
+        abstract void shape(Path p);
+
+        @Override public void draw(Canvas c) {
+            c.save();
+            c.translate(getBounds().exactCenterX(), getBounds().exactCenterY());
+            c.scale(dp, dp);
+            c.drawPath(path, p);
+            c.restore();
+        }
+
+        @Override public void setAlpha(int a) {}
+        @Override public void setColorFilter(ColorFilter f) {}
+
+        @Override public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
+    }
+
+    /** The part of a cover on its way that lies behind the bars. The page draws it, so that their glass bends it. */
+    private final class Below extends Drawable {
+        private final AnyGlass glass;
+        private final ViewGroup host;
+        private final Path wide = new Path();
+        private final Path round = new Path();
+        private final RectF r = new RectF();
+        private final int[] at = new int[2];
+
+        Below(AnyGlass glass, ViewGroup host) {
+            this.glass = glass;
+            this.host = host;
+            setBounds(0, 0, host.getWidth(), host.getHeight());
+            host.getOverlay().add(this);
+        }
+
+        void go() {
+            host.getOverlay().remove(this);
+        }
+
+        /** The outlines of the bars, from the main window's place to [dx, dy] more. */
+        void bars(Path p, float dx, float dy) {
+            p.rewind();
+            glass.floating(p, 0f);
+            glass.root.getLocationInWindow(at);
+            p.offset(at[0] + dx, at[1] + dy);
+        }
+
+        @Override public void draw(Canvas c) {
+            if (lift == null || !started || gone || !lift.cover || lift.still()) return;
+            host.getLocationInWindow(at);
+            int hx = at[0], hy = at[1];
+            lift.cardAt(r);
+            r.offset(stage.offX - hx, stage.offY - hy);
+            glass.root.getLocationInWindow(at);
+            wide.rewind();
+            // Glass bends in what lies a little way outside of it.
+            glass.floating(wide, 40 * dp);
+            wide.offset(at[0] - hx, at[1] - hy);
+            round.rewind();
+            round.addRoundRect(r, lift.cardCorner(), lift.cardCorner(), Path.Direction.CW);
+            float was = lift.isCover();
+            int n = c.save();
+            c.clipPath(wide);
+            c.clipPath(round);
+            if (was < 1f) c.drawColor(stage.face.ground);
+            if (was > 0f) {
+                float s = r.width() / Math.max(1, hold.view.getWidth());
+                if (was < 1f) c.saveLayerAlpha(r, (int) (255 * was));
+                c.translate(r.left, r.top);
+                c.scale(s, s);
+                hold.draw(c);
             }
+            c.restoreToCount(n);
+        }
 
-            @Override public void setAlpha(int a) {}
-            @Override public void setColorFilter(ColorFilter f) {}
+        @Override public void setAlpha(int a) {}
+        @Override public void setColorFilter(ColorFilter f) {}
 
-            @Override public int getOpacity() {
-                return PixelFormat.TRANSLUCENT;
-            }
+        @Override public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
         }
     }
 
@@ -1347,6 +1966,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         private View header;
         private View album;
         private final Paint line = new Paint();
+        private final Arrow arrow = new Arrow(ink(), 2.2f);
 
         Rows(Context c) {
             super(c);
@@ -1551,14 +2171,47 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
         /** Goes where the first row of the app's sheet leads. */
         void follow() {
-            View h = header == null ? null : tappable(header);
-            if (h != null) h.performClick();
+            View h = header != null ? tappable(header) : hold != null ? tappable(hold.view) : null;
+            if (h == null) return;
+            if (header == null) cancel();
+            h.performClick();
         }
 
         /** The card for a long press, with what the app's sheet starts with. Null if it doesn't start with anything. */
         Card face() {
-            View picture = header == null ? null : header.findViewById(id("artwork_area"));
-            return picture == null || said(0).isEmpty() ? null : new Card(getContext(), picture, said(0), said(1), tappable(header) != null);
+            ImageView own = hold == null ? null : picture(hold.view);
+            View area = header == null ? null : header.findViewById(id("artwork_area"));
+            if (area != null && !said(0).isEmpty()) {
+                return new Card(getContext(), area, own, Arrays.asList(said(0), said(1)), tappable(header) != null);
+            }
+            // Some sheets, such as a concert's, start with nothing. Then the page has to know.
+            List<String> words = own == null ? new ArrayList<String>() : around(own);
+            return words.isEmpty() ? null : new Card(getContext(), null, own, words, tappable(hold.view) != null);
+        }
+
+        /** What stands below a picture on the page. */
+        private List<String> around(View picture) {
+            List<String> out = new ArrayList<>();
+            int[] at = new int[2];
+            picture.getLocationInWindow(at);
+            View v = picture;
+            for (int up = 0; up < 4 && out.isEmpty() && v.getParent() instanceof ViewGroup; up++) {
+                v = (View) v.getParent();
+                if (v instanceof RecyclerView) break;
+                gather(v, at[1] + picture.getHeight() * 0.9f, out);
+            }
+            return out;
+        }
+
+        private void gather(View v, float below, List<String> out) {
+            if (v.getVisibility() != VISIBLE) return;
+            if (v instanceof TextView) {
+                int[] at = new int[2];
+                v.getLocationInWindow(at);
+                if (at[1] >= below && ((TextView) v).length() > 0) out.add(((TextView) v).getText().toString());
+            } else if (v instanceof ViewGroup) {
+                for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) gather(((ViewGroup) v).getChildAt(i), below, out);
+            }
         }
 
         /** The title, the artist or the album that the app's sheet starts with. */
@@ -1615,7 +2268,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             row.setOrientation(i.top ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
             row.setGravity(i.top ? Gravity.CENTER_HORIZONTAL : Gravity.CENTER_VERTICAL);
             row.setMinimumHeight(i.top ? 0 : px(ROW));
-            row.setPadding(i.top ? 0 : px(19), i.top ? px(14) : 0, i.top ? 0 : px(20), i.top ? px(8) : 0);
+            row.setPadding(i.top ? 0 : px(19), i.top ? px(14) : 0, i.top ? 0 : px(NESTS.contains(i.name) ? 38 : 20), i.top ? px(8) : 0);
             for (int j = 0; j < row.getChildCount(); j++) {
                 View v = row.getChildAt(j);
                 LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) v.getLayoutParams();
@@ -1763,7 +2416,14 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             }
             hold();
             long now = getDrawingTime();
-            for (Item i : items) if (i.v.getParent() != null) drawChild(c, i.v, now);
+            for (Item i : items) {
+                if (i.v == away) continue;
+                if (i.v.getParent() != null) drawChild(c, i.v, now);
+                if (i.top || !NESTS.contains(i.name)) continue;
+                int x = i.left + i.width - px(22), y = i.y + i.height / 2;
+                arrow.setBounds(x - px(8), y - px(8), x + px(8), y + px(8));
+                arrow.draw(c);
+            }
             for (int y : lines) c.drawRect(px(22), y, getWidth() - px(22), y + thin, line);
         }
 
@@ -1800,6 +2460,21 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             if (v.getVisibility() != VISIBLE || !v.isEnabled()) return false;
             View t = tappable(v);
             return t != null && t.isEnabled();
+        }
+
+        /** The option that has become the title of a second menu. That one draws it. */
+        private View away;
+
+        void lend(View row) {
+            if (row == away) return;
+            away = row;
+            invalidate();
+        }
+
+        /** The app's name for an option, or nothing. */
+        String name(View row) {
+            for (Item i : items) if (i.v == row) return i.name;
+            return "";
         }
 
         /** Where the light of an option lies, in the window. */

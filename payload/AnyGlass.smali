@@ -3429,6 +3429,22 @@
     return-void
 .end method
 
+.method static outline(Landroid/graphics/Path;Landroid/graphics/RectF;FF)V
+    .registers 5
+
+    neg-float v0, p3
+
+    invoke-virtual {p1, v0, v0}, Landroid/graphics/RectF;->inset(FF)V
+
+    add-float/2addr p2, p3
+
+    sget-object p3, Landroid/graphics/Path$Direction;->CW:Landroid/graphics/Path$Direction;
+
+    invoke-virtual {p0, p1, p2, p2, p3}, Landroid/graphics/Path;->addRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Path$Direction;)V
+
+    return-void
+.end method
+
 .method private pillWidth()F
     .registers 5
 
@@ -6338,6 +6354,103 @@
     return-void
 .end method
 
+.method floating(Landroid/graphics/Path;F)V
+    .registers 7
+
+    iget v0, p0, LAnyGlass;->open:F
+
+    const/high16 v1, 0x3f800000    # 1.0f
+
+    cmpl-float v0, v0, v1
+
+    if-gez v0, :cond_56
+
+    iget v0, p0, LAnyGlass;->width:I
+
+    if-nez v0, :cond_d
+
+    goto :goto_56
+
+    :cond_d
+    new-instance v0, Landroid/graphics/RectF;
+
+    invoke-direct {v0}, Landroid/graphics/RectF;-><init>()V
+
+    invoke-direct {p0, v0}, LAnyGlass;->barRect(Landroid/graphics/RectF;)V
+
+    invoke-virtual {v0}, Landroid/graphics/RectF;->height()F
+
+    move-result v1
+
+    const/high16 v2, 0x40000000    # 2.0f
+
+    div-float/2addr v1, v2
+
+    invoke-static {p1, v0, v1, p2}, LAnyGlass;->outline(Landroid/graphics/Path;Landroid/graphics/RectF;FF)V
+
+    iget-object v1, p0, LAnyGlass;->split:LAnySpring;
+
+    iget v1, v1, LAnySpring;->x:F
+
+    const/4 v3, 0x0
+
+    cmpl-float v1, v1, v3
+
+    if-lez v1, :cond_33
+
+    invoke-direct {p0, v0}, LAnyGlass;->searchRect(Landroid/graphics/RectF;)V
+
+    invoke-virtual {v0}, Landroid/graphics/RectF;->height()F
+
+    move-result v1
+
+    div-float/2addr v1, v2
+
+    invoke-static {p1, v0, v1, p2}, LAnyGlass;->outline(Landroid/graphics/Path;Landroid/graphics/RectF;FF)V
+
+    :cond_33
+    iget-object v1, p0, LAnyGlass;->mini:LAnyGlass$Mini;
+
+    invoke-virtual {v1}, LAnyGlass$Mini;->getVisibility()I
+
+    move-result v1
+
+    if-nez v1, :cond_51
+
+    invoke-direct {p0, v0}, LAnyGlass;->openingRect(Landroid/graphics/RectF;)V
+
+    iget v1, p0, LAnyGlass;->open:F
+
+    cmpl-float v1, v1, v3
+
+    if-lez v1, :cond_49
+
+    invoke-direct {p0}, LAnyGlass;->openingRadius()F
+
+    move-result v1
+
+    goto :goto_4e
+
+    :cond_49
+    invoke-virtual {v0}, Landroid/graphics/RectF;->height()F
+
+    move-result v1
+
+    div-float/2addr v1, v2
+
+    :goto_4e
+    invoke-static {p1, v0, v1, p2}, LAnyGlass;->outline(Landroid/graphics/Path;Landroid/graphics/RectF;FF)V
+
+    :cond_51
+    iget-object v0, p0, LAnyGlass;->top:Ljava/lang/Object;
+
+    invoke-static {v0, p1, p2}, LAnyBar;->floating(Ljava/lang/Object;Landroid/graphics/Path;F)V
+
+    :cond_56
+    :goto_56
+    return-void
+.end method
+
 .method hideWords(Z)V
     .registers 3
 
@@ -6359,6 +6472,37 @@
 
     :cond_d
     return-void
+.end method
+
+.method holds(Landroid/view/View;)Z
+    .registers 3
+
+    :goto_0
+    invoke-virtual {p1}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object p1
+
+    instance-of v0, p1, Landroid/view/View;
+
+    if-eqz v0, :cond_11
+
+    iget-object v0, p0, LAnyGlass;->page:Leightbitlab/com/blurview/BlurTarget;
+
+    if-ne p1, v0, :cond_e
+
+    const/4 p1, 0x1
+
+    return p1
+
+    :cond_e
+    check-cast p1, Landroid/view/View;
+
+    goto :goto_0
+
+    :cond_11
+    const/4 p1, 0x0
+
+    return p1
 .end method
 
 .method kick()V

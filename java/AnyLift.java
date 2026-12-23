@@ -76,6 +76,14 @@ final class AnyLift {
         return closing ? AnyDrop.smooth(0f, 0.075f, t) : 1f - AnyDrop.smooth(0.03f, 0.085f, t);
     }
 
+    /**
+     * How far the card has come up in front of the bars. A cover comes from behind them and goes back there, but a
+     * card may have to rest on them.
+     */
+    float front() {
+        return closing ? 1f - AnyDrop.smooth(0f, 0.08f, t) : AnyDrop.smooth(0.05f, 0.14f, t);
+    }
+
     float menuScale() {
         return mix(SMALL_WIDTH, 1f, grown.x);
     }
@@ -96,6 +104,11 @@ final class AnyLift {
 
     float menuBlur() {
         return closing ? 5f * AnyDrop.smooth(0f, 0.05f, t) : 4f * (1f - AnyDrop.smooth(0.02f, 0.12f, t));
+    }
+
+    /** From the bend of glass on the move, 0, to the deep edge of a menu at rest, 1. */
+    float deep() {
+        return closing ? 1f - AnyDrop.smooth(0f, 0.06f, t) : AnyDrop.smooth(0.08f, 0.24f, t);
     }
 
     float dim() {

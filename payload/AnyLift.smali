@@ -226,6 +226,44 @@
     return-void
 .end method
 
+.method deep()F
+    .registers 4
+
+    iget-boolean v0, p0, LAnyLift;->closing:Z
+
+    if-eqz v0, :cond_12
+
+    const v0, 0x3d75c28f    # 0.06f
+
+    iget v1, p0, LAnyLift;->t:F
+
+    const/4 v2, 0x0
+
+    invoke-static {v2, v0, v1}, LAnyDrop;->smooth(FFF)F
+
+    move-result v0
+
+    const/high16 v1, 0x3f800000    # 1.0f
+
+    sub-float/2addr v1, v0
+
+    goto :goto_1e
+
+    :cond_12
+    const v0, 0x3e75c28f    # 0.24f
+
+    iget v1, p0, LAnyLift;->t:F
+
+    const v2, 0x3da3d70a    # 0.08f
+
+    invoke-static {v2, v0, v1}, LAnyDrop;->smooth(FFF)F
+
+    move-result v1
+
+    :goto_1e
+    return v1
+.end method
+
 .method dim()F
     .registers 3
 
@@ -246,6 +284,44 @@
     move-result v0
 
     return v0
+.end method
+
+.method front()F
+    .registers 4
+
+    iget-boolean v0, p0, LAnyLift;->closing:Z
+
+    if-eqz v0, :cond_12
+
+    const v0, 0x3da3d70a    # 0.08f
+
+    iget v1, p0, LAnyLift;->t:F
+
+    const/4 v2, 0x0
+
+    invoke-static {v2, v0, v1}, LAnyDrop;->smooth(FFF)F
+
+    move-result v0
+
+    const/high16 v1, 0x3f800000    # 1.0f
+
+    sub-float/2addr v1, v0
+
+    goto :goto_1e
+
+    :cond_12
+    const v0, 0x3e0f5c29    # 0.14f
+
+    iget v1, p0, LAnyLift;->t:F
+
+    const v2, 0x3d4ccccd    # 0.05f
+
+    invoke-static {v2, v0, v1}, LAnyDrop;->smooth(FFF)F
+
+    move-result v1
+
+    :goto_1e
+    return v1
 .end method
 
 .method isCard()F

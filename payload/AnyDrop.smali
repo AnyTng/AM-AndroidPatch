@@ -8,6 +8,8 @@
 
 .field static final CORNER:F = 28.0f
 
+.field static final HAZE:F = 5.5f
+
 
 # instance fields
 .field bx:F
@@ -1044,6 +1046,44 @@
     return v0
 .end method
 
+.method deep()F
+    .registers 4
+
+    iget-boolean v0, p0, LAnyDrop;->closing:Z
+
+    if-eqz v0, :cond_12
+
+    const v0, 0x3d8f5c29    # 0.07f
+
+    iget v1, p0, LAnyDrop;->t:F
+
+    const/4 v2, 0x0
+
+    invoke-static {v2, v0, v1}, LAnyDrop;->smooth(FFF)F
+
+    move-result v0
+
+    const/high16 v1, 0x3f800000    # 1.0f
+
+    sub-float/2addr v1, v0
+
+    goto :goto_1e
+
+    :cond_12
+    const v0, 0x3eb851ec    # 0.36f
+
+    iget v1, p0, LAnyDrop;->t:F
+
+    const v2, 0x3e23d70a    # 0.16f
+
+    invoke-static {v2, v0, v1}, LAnyDrop;->smooth(FFF)F
+
+    move-result v1
+
+    :goto_1e
+    return v1
+.end method
+
 .method flash()F
     .registers 4
 
@@ -1926,7 +1966,7 @@
     :cond_21
     iget-boolean v0, p0, LAnyDrop;->closing:Z
 
-    const v2, 0x40e9999a    # 7.3f
+    const v2, 0x4099999a    # 4.8f
 
     if-eqz v0, :cond_37
 
@@ -1942,7 +1982,7 @@
 
     mul-float/2addr v0, v2
 
-    const/high16 v1, 0x41000000    # 8.0f
+    const/high16 v1, 0x40b00000    # 5.5f
 
     sub-float/2addr v1, v0
 

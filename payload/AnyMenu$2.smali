@@ -7,8 +7,8 @@
 
 
 # annotations
-.annotation system Ldalvik/annotation/EnclosingMethod;
-    value = LAnyMenu;->overflow(Landroid/view/View;)Z
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = LAnyMenu;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,23 +18,22 @@
 
 
 # instance fields
-.field final synthetic val$m:Landroid/view/MenuItem;
-
-.field final synthetic val$menu:Landroid/view/Menu;
+.field final synthetic this$0:LAnyMenu;
 
 
 # direct methods
-.method constructor <init>(Landroid/view/Menu;Landroid/view/MenuItem;)V
-    .registers 3
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
+.method constructor <init>(LAnyMenu;)V
+    .registers 2
+    .annotation system Ldalvik/annotation/MethodParameters;
+        accessFlags = {
+            0x8010
+        }
+        names = {
+            null
         }
     .end annotation
 
-    iput-object p1, p0, LAnyMenu$2;->val$menu:Landroid/view/Menu;
-
-    iput-object p2, p0, LAnyMenu$2;->val$m:Landroid/view/MenuItem;
+    iput-object p1, p0, LAnyMenu$2;->this$0:LAnyMenu;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -44,19 +43,22 @@
 
 # virtual methods
 .method public run()V
-    .registers 4
+    .registers 2
 
-    iget-object v0, p0, LAnyMenu$2;->val$menu:Landroid/view/Menu;
+    iget-object v0, p0, LAnyMenu$2;->this$0:LAnyMenu;
 
-    iget-object v1, p0, LAnyMenu$2;->val$m:Landroid/view/MenuItem;
+    # getter for: LAnyMenu;->closing:Z
+    invoke-static {v0}, LAnyMenu;->access$100(LAnyMenu;)Z
 
-    invoke-interface {v1}, Landroid/view/MenuItem;->getItemId()I
+    move-result v0
 
-    move-result v1
+    if-nez v0, :cond_d
 
-    const/4 v2, 0x0
+    iget-object v0, p0, LAnyMenu$2;->this$0:LAnyMenu;
 
-    invoke-interface {v0, v1, v2}, Landroid/view/Menu;->performIdentifierAction(II)Z
+    # invokes: LAnyMenu;->kick()V
+    invoke-static {v0}, LAnyMenu;->access$200(LAnyMenu;)V
 
+    :cond_d
     return-void
 .end method

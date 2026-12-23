@@ -96,7 +96,7 @@
     iget-object p1, p1, LAnyMenu$Item;->name:Ljava/lang/String;
 
     # invokes: LAnyMenu$Rows;->slot(Ljava/lang/String;)I
-    invoke-static {v0, p1}, LAnyMenu$Rows;->access$3400(LAnyMenu$Rows;Ljava/lang/String;)I
+    invoke-static {v0, p1}, LAnyMenu$Rows;->access$4900(LAnyMenu$Rows;Ljava/lang/String;)I
 
     move-result p1
 
@@ -105,7 +105,7 @@
     iget-object p2, p2, LAnyMenu$Item;->name:Ljava/lang/String;
 
     # invokes: LAnyMenu$Rows;->slot(Ljava/lang/String;)I
-    invoke-static {v0, p2}, LAnyMenu$Rows;->access$3400(LAnyMenu$Rows;Ljava/lang/String;)I
+    invoke-static {v0, p2}, LAnyMenu$Rows;->access$4900(LAnyMenu$Rows;Ljava/lang/String;)I
 
     move-result p2
 

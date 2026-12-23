@@ -277,6 +277,34 @@ public final class AnyGlass implements Choreographer.FrameCallback, ViewTreeObse
         return g != null && g.root.isAttachedToWindow() ? g : null;
     }
 
+    /** True if [v] lies on the page, under the bars. */
+    boolean holds(View v) {
+        for (Object p = v.getParent(); p instanceof View; p = ((View) p).getParent()) if (p == page) return true;
+        return false;
+    }
+
+    /** Adds the outlines of all glass that floats over the page to [p], each [more] pixels wider. In pixels of [root]. */
+    void floating(Path p, float more) {
+        if (open >= 1f || width == 0) return;
+        RectF r = new RectF();
+        barRect(r);
+        outline(p, r, r.height() / 2f, more);
+        if (split.x > 0f) {
+            searchRect(r);
+            outline(p, r, r.height() / 2f, more);
+        }
+        if (mini.getVisibility() == View.VISIBLE) {
+            openingRect(r);
+            outline(p, r, open > 0f ? openingRadius() : r.height() / 2f, more);
+        }
+        AnyBar.floating(top, p, more);
+    }
+
+    static void outline(Path p, RectF r, float round, float more) {
+        r.inset(-more, -more);
+        p.addRoundRect(r, round + more, round + more, Path.Direction.CW);
+    }
+
     /** The player lies over the whole page. */
     boolean covered() {
         return open >= 1f;

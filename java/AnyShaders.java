@@ -18,6 +18,7 @@ final class AnyShaders {
         "uniform float3 glowB;\n" +
         "uniform float2 limit;\n" +
         "uniform float tone;\n" +
+        "uniform float3 deep;\n" +
         "uniform float4 dyea;\n" +
         "uniform float4 dyeb;\n" +
         "uniform float vis;\n" +
@@ -55,8 +56,8 @@ final class AnyShaders {
         "    if (cov <= 0.0) return half4(0.0, 0.0, 0.0, sh * tone * vis);\n" +
         "    float2 n = a.yz / max(length(a.yz), 0.001);\n" +
         "    float d = max(-sd, 0.0);\n" +
-        "    float t = clamp(1.0 - d / (ma * 0.5), 0.0, 1.0);\n" +
-        "    float2 q = p - n * (ma * (1.0 - sqrt(max(1.0 - t * t, 0.0))));\n" +
+        "    float t = clamp(1.0 - d / mix(ma * 0.5, deep.x, deep.z), 0.0, 1.0);\n" +
+        "    float2 q = p - n * (mix(ma, deep.y, deep.z) * (1.0 - sqrt(max(1.0 - t * t, 0.0))));\n" +
         "    float3 c = float3(content.eval(q).rgb);\n" +
         "    float3 raw = c;\n" +
         "    float l = dot(c, float3(0.299, 0.587, 0.114));\n" +

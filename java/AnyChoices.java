@@ -121,7 +121,7 @@ public final class AnyChoices {
         });
         o.line = line;
         o.leaves = true;
-        o.drawn = new AnyGlyph(to.equals("action_settings"), v.getResources().getDisplayMetrics().density);
+        o.drawn = new AnyGlyph(to.equals("action_settings"), v.getResources(), v.getContext().getPackageName());
         out.add(o);
     }
 }

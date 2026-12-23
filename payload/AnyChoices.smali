@@ -176,11 +176,11 @@
 
     move-result v1
 
-    if-eqz p3, :cond_4b
+    if-eqz p3, :cond_4d
 
     if-nez v1, :cond_1d
 
-    goto :goto_4b
+    goto :goto_4d
 
     :cond_1d
     new-instance v2, LAnyMenu$Choice;
@@ -213,22 +213,24 @@
 
     invoke-virtual {p1}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
 
+    move-result-object p4
+
+    invoke-virtual {p1}, Landroid/view/View;->getContext()Landroid/content/Context;
+
     move-result-object p1
 
-    invoke-virtual {p1}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+    invoke-virtual {p1}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
     move-result-object p1
 
-    iget p1, p1, Landroid/util/DisplayMetrics;->density:F
-
-    invoke-direct {p2, p3, p1}, LAnyGlyph;-><init>(ZF)V
+    invoke-direct {p2, p3, p4, p1}, LAnyGlyph;-><init>(ZLandroid/content/res/Resources;Ljava/lang/String;)V
 
     iput-object p2, v2, LAnyMenu$Choice;->drawn:Landroid/graphics/drawable/Drawable;
 
     invoke-interface {p0, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    :cond_4b
-    :goto_4b
+    :cond_4d
+    :goto_4d
     return-void
 .end method
 

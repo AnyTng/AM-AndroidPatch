@@ -5,6 +5,8 @@
 final class AnyDrop {
     /** The button's side on iOS. The glass starts and ends as a circle of this size. */
     static final float BUTTON = 44f;
+    /** How blurred the page is behind a menu, as the standard deviation in dp. */
+    static final float HAZE = 5.5f;
     /** The corner a menu comes to rest with. */
     static final float CORNER = 28f;
 
@@ -290,7 +292,12 @@ final class AnyDrop {
     /** How blurred the page is behind the glass. It is almost clear while the glass moves. */
     float pageBlur() {
         if (glazed && closing && t > 0.12f) return 0.7f + 4.3f * smooth(0.12f, 0.3f, t);
-        return closing ? 8f - 7.3f * smooth(0f, 0.035f, t) : 0.7f + 7.3f * smooth(0.07f, 0.13f, t);
+        return closing ? HAZE - (HAZE - 0.7f) * smooth(0f, 0.035f, t) : 0.7f + (HAZE - 0.7f) * smooth(0.07f, 0.13f, t);
+    }
+
+    /** From the bend of glass on the move, 0, to the deep edge of a menu at rest, 1. */
+    float deep() {
+        return closing ? 1f - smooth(0f, 0.07f, t) : smooth(0.16f, 0.36f, t);
     }
 
     float iconShown() {
