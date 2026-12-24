@@ -31,7 +31,53 @@ def atmos(names):
     return v0
     :any_other
 """ % codec.name)
+
+    sink = names.need(n.SINK)
+    one("the track's channels", [f for f in sink.fields if f.name == "outputChannelConfig"])
+    decodes = one("the decoder check", names.need(n.CAPABILITIES).taking(
+        n.STRING, "Lcom/google/android/exoplayer2/audio/AudioCapabilities;", returns="Z", static=True))
+    read = n.SOUND + "->getAudioAttributesV21()Landroid/media/AudioAttributes;"
+    text = swap(names.code.text(sink.name), "createAudioTrackV21(Z%sI)Landroid/media/AudioTrack;" % n.SOUND,
+                "where the track's sound is described",
+                lambda l: op(l).startswith("invoke") and target(l) == read,
+                lambda l: "invoke-static {p0, %s}, %s->any_sound(%s%s)Landroid/media/AudioAttributes;" % (
+                    registers(l)[0], sink.name, sink.name, n.SOUND))
+    out[sink.name] = text + PLAIN % {"sink": sink.name, "sound": n.SOUND, "read": read, "decodes": decodes.ref}
     return out
+
+
+# Without the Atmos part, 5.1 sounds worse through Android's own Spatial Audio than folded down to
+# stereo, so those tracks ask Android to leave them alone. That exists from Android 12L on.
+PLAIN = """
+
+.method public static any_sound(%(sink)s%(sound)s)Landroid/media/AudioAttributes;
+    .locals 3
+
+    invoke-virtual {p1}, %(read)s
+    move-result-object v0
+    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
+    const/16 v2, 0x20
+    if-lt v1, v2, :any_done
+    iget v1, p0, %(sink)s->outputChannelConfig:I
+    invoke-static {v1}, Ljava/lang/Integer;->bitCount(I)I
+    move-result v1
+    const/4 v2, 0x2
+    if-le v1, v2, :any_done
+    const-string v1, "audio/eac3-joc"
+    const/4 v2, 0x0
+    invoke-static {v1, v2}, %(decodes)s
+    move-result v1
+    if-nez v1, :any_done
+    new-instance v1, Landroid/media/AudioAttributes$Builder;
+    invoke-direct {v1, v0}, Landroid/media/AudioAttributes$Builder;-><init>(Landroid/media/AudioAttributes;)V
+    const/4 v0, 0x1
+    invoke-virtual {v1, v0}, Landroid/media/AudioAttributes$Builder;->setSpatializationBehavior(I)Landroid/media/AudioAttributes$Builder;
+    invoke-virtual {v1}, Landroid/media/AudioAttributes$Builder;->build()Landroid/media/AudioAttributes;
+    move-result-object v0
+    :any_done
+    return-object v0
+.end method
+"""
 
 
 def glass(names):

@@ -24,6 +24,8 @@ ACTIVITY = "Landroid/app/Activity;"
 CANVAS = "Landroid/graphics/Canvas;"
 STRING = "Ljava/lang/String;"
 CODEC = "Lcom/google/android/exoplayer2/mediacodec/MediaCodecInfo;"
+SINK = "Lcom/google/android/exoplayer2/audio/DefaultAudioSink$Configuration;"
+SOUND = "Lcom/google/android/exoplayer2/audio/AudioAttributes;"
 
 ARRAY_LIST = "Ljava/util/ArrayList;"
 LISTENERS = "Ljava/util/concurrent/CopyOnWriteArraySet;"
