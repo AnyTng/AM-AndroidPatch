@@ -188,6 +188,126 @@
     return p0
 .end method
 
+.method private push()V
+    .registers 7
+
+    invoke-direct {p0}, LAnyDrop;->tall()F
+
+    move-result v0
+
+    iget-object v1, p0, LAnyDrop;->x:LAnySpring;
+
+    const v2, 0x41233333    # 10.2f
+
+    mul-float/2addr v2, v0
+
+    iget v3, p0, LAnyDrop;->mx:F
+
+    iget v4, v1, LAnySpring;->x:F
+
+    sub-float/2addr v3, v4
+
+    mul-float/2addr v2, v3
+
+    iput v2, v1, LAnySpring;->v:F
+
+    iget-object v1, p0, LAnyDrop;->w:LAnySpring;
+
+    const v2, 0x410e6666    # 8.9f
+
+    mul-float/2addr v2, v0
+
+    iget v3, p0, LAnyDrop;->mw:F
+
+    iget v4, v1, LAnySpring;->x:F
+
+    sub-float/2addr v3, v4
+
+    mul-float/2addr v2, v3
+
+    iput v2, v1, LAnySpring;->v:F
+
+    iget-object v1, p0, LAnyDrop;->y:LAnySpring;
+
+    iget v2, p0, LAnyDrop;->my:F
+
+    iget v3, p0, LAnyDrop;->by:F
+
+    sub-float/2addr v2, v3
+
+    invoke-static {v2}, Ljava/lang/Math;->signum(F)F
+
+    move-result v2
+
+    const/high16 v3, 0x44180000    # 608.0f
+
+    mul-float/2addr v2, v3
+
+    iget v3, p0, LAnyDrop;->dp:F
+
+    mul-float/2addr v2, v3
+
+    iget v3, p0, LAnyDrop;->my:F
+
+    iget v4, p0, LAnyDrop;->by:F
+
+    sub-float/2addr v3, v4
+
+    invoke-static {v3}, Ljava/lang/Math;->abs(F)F
+
+    move-result v3
+
+    const/high16 v4, 0x42480000    # 50.0f
+
+    iget v5, p0, LAnyDrop;->dp:F
+
+    mul-float/2addr v5, v4
+
+    div-float/2addr v3, v5
+
+    invoke-static {v3}, LAnyDrop;->clamp(F)F
+
+    move-result v3
+
+    mul-float/2addr v2, v3
+
+    iget v3, p0, LAnyDrop;->my:F
+
+    iget-object v4, p0, LAnyDrop;->y:LAnySpring;
+
+    iget v4, v4, LAnySpring;->x:F
+
+    sub-float/2addr v3, v4
+
+    const v4, 0x41433333    # 12.2f
+
+    mul-float/2addr v3, v4
+
+    invoke-static {v2, v3, v0}, LAnyDrop;->mix(FFF)F
+
+    move-result v2
+
+    iput v2, v1, LAnySpring;->v:F
+
+    iget-object v1, p0, LAnyDrop;->h:LAnySpring;
+
+    const v2, 0x403ccccd    # 2.95f
+
+    mul-float/2addr v0, v2
+
+    iget v2, p0, LAnyDrop;->mh:F
+
+    iget v3, v1, LAnySpring;->x:F
+
+    sub-float/2addr v2, v3
+
+    mul-float/2addr v0, v2
+
+    iput v0, v1, LAnySpring;->v:F
+
+    return-void
+.end method
+
 .method static smooth(FFF)F
     .registers 3
 
@@ -349,12 +469,48 @@
     return-void
 .end method
 
-.method bend()F
+.method band()F
     .registers 4
 
     iget-boolean v0, p0, LAnyDrop;->closing:Z
 
-    if-eqz v0, :cond_f
+    const/high16 v1, 0x41400000    # 12.0f
+
+    if-eqz v0, :cond_7
+
+    goto :goto_1b
+
+    :cond_7
+    iget v0, p0, LAnyDrop;->t:F
+
+    const v2, 0x3de147ae    # 0.11f
+
+    sub-float/2addr v0, v2
+
+    const v2, 0x3e0f5c29    # 0.14f
+
+    div-float/2addr v0, v2
+
+    invoke-static {v0}, LAnyDrop;->clamp(F)F
+
+    move-result v0
+
+    const/high16 v2, 0x42380000    # 46.0f
+
+    invoke-static {v2, v1, v0}, LAnyDrop;->mix(FFF)F
+
+    move-result v1
+
+    :goto_1b
+    return v1
+.end method
+
+.method bend()F
+    .registers 5
+
+    iget-boolean v0, p0, LAnyDrop;->closing:Z
+
+    if-eqz v0, :cond_12
 
     const v0, 0x3d4ccccd    # 0.05f
 
@@ -366,25 +522,45 @@
 
     move-result v0
 
-    goto :goto_1f
+    const/high16 v1, 0x40a00000    # 5.0f
 
-    :cond_f
-    const v0, 0x3e8ccccd    # 0.275f
+    :goto_10
+    mul-float/2addr v0, v1
 
-    iget v1, p0, LAnyDrop;->t:F
+    return v0
 
-    const v2, 0x3e428f5c    # 0.19f
+    :cond_12
+    iget v0, p0, LAnyDrop;->t:F
 
-    invoke-static {v2, v0, v1}, LAnyDrop;->smooth(FFF)F
+    const v1, 0x3de147ae    # 0.11f
+
+    sub-float/2addr v0, v1
+
+    const v1, 0x3e19999a    # 0.15f
+
+    div-float/2addr v0, v1
+
+    invoke-static {v0}, LAnyDrop;->clamp(F)F
 
     move-result v0
 
     const/high16 v1, 0x3f800000    # 1.0f
 
-    sub-float v0, v1, v0
+    sub-float/2addr v1, v0
 
-    :goto_1f
-    return v0
+    float-to-double v0, v1
+
+    const-wide v2, 0x3ff3333340000000L    # 1.2000000476837158
+
+    invoke-static {v0, v1, v2, v3}, Ljava/lang/Math;->pow(DD)D
+
+    move-result-wide v0
+
+    double-to-float v0, v0
+
+    const/high16 v1, 0x42200000    # 40.0f
+
+    goto :goto_10
 .end method
 
 .method buttonSize()F
@@ -1115,11 +1291,11 @@
 .end method
 
 .method from(LAnyDrop;)V
-    .registers 5
+    .registers 6
 
     iget-boolean v0, p1, LAnyDrop;->closing:Z
 
-    if-eqz v0, :cond_65
+    if-eqz v0, :cond_6b
 
     iget-boolean v0, p0, LAnyDrop;->plain:Z
 
@@ -1133,7 +1309,7 @@
 
     if-lez v0, :cond_12
 
-    goto :goto_65
+    goto :goto_6b
 
     :cond_12
     iget-object v0, p0, LAnyDrop;->x:LAnySpring;
@@ -1143,18 +1319,6 @@
     iget v1, v1, LAnySpring;->x:F
 
     iput v1, v0, LAnySpring;->x:F
-
-    iget-object v0, p0, LAnyDrop;->x:LAnySpring;
-
-    iget-object v1, p1, LAnyDrop;->x:LAnySpring;
-
-    iget v1, v1, LAnySpring;->v:F
-
-    const/high16 v2, 0x3f000000    # 0.5f
-
-    mul-float/2addr v1, v2
-
-    iput v1, v0, LAnySpring;->v:F
 
     iget-object v0, p0, LAnyDrop;->y:LAnySpring;
 
@@ -1179,6 +1343,24 @@
     move-result v1
 
     iput v1, v0, LAnySpring;->x:F
+
+    invoke-direct {p0}, LAnyDrop;->push()V
+
+    iget-object v0, p0, LAnyDrop;->x:LAnySpring;
+
+    iget v1, v0, LAnySpring;->v:F
+
+    iget-object v2, p1, LAnyDrop;->x:LAnySpring;
+
+    iget v2, v2, LAnySpring;->v:F
+
+    const/high16 v3, 0x3f000000    # 0.5f
+
+    mul-float/2addr v2, v3
+
+    add-float/2addr v1, v2
+
+    iput v1, v0, LAnySpring;->v:F
 
     iget-object v0, p0, LAnyDrop;->r:LAnySpring;
 
@@ -1222,8 +1404,8 @@
 
     iput p1, v0, LAnySpring;->x:F
 
-    :cond_65
-    :goto_65
+    :cond_6b
+    :goto_6b
     return-void
 .end method
 
@@ -1801,9 +1983,15 @@
 
     iget-object v1, p0, LAnyDrop;->scale:LAnySpring;
 
-    const v2, 0x3e4ccccd    # 0.2f
+    const v2, -0x40f81062    # -0.531f
 
     invoke-virtual {v1, v2}, LAnySpring;->snap(F)V
+
+    iget-object v1, p0, LAnyDrop;->scale:LAnySpring;
+
+    const/high16 v2, 0x42040000    # 33.0f
+
+    iput v2, v1, LAnySpring;->v:F
 
     iget-object v1, p0, LAnyDrop;->rowsY:LAnySpring;
 
@@ -1811,25 +1999,19 @@
 
     invoke-virtual {v1, v2}, LAnySpring;->snap(F)V
 
-    iget-object v1, p0, LAnyDrop;->y:LAnySpring;
+    iget-object v1, p0, LAnyDrop;->rowsY:LAnySpring;
 
-    iget v2, p0, LAnyDrop;->my:F
+    const v2, 0x41a13333    # 20.15f
 
-    iget v3, p0, LAnyDrop;->by:F
+    invoke-direct {p0}, LAnyDrop;->tall()F
 
-    sub-float/2addr v2, v3
+    move-result v3
 
-    invoke-static {v2}, Ljava/lang/Math;->signum(F)F
+    const v4, 0x412b3333    # 10.7f
+
+    invoke-static {v4, v2, v3}, LAnyDrop;->mix(FFF)F
 
     move-result v2
-
-    const/high16 v3, 0x44180000    # 608.0f
-
-    mul-float/2addr v2, v3
-
-    iget v3, p0, LAnyDrop;->dp:F
-
-    mul-float/2addr v2, v3
 
     iget v3, p0, LAnyDrop;->my:F
 
@@ -1837,39 +2019,11 @@
 
     sub-float/2addr v3, v4
 
-    invoke-static {v3}, Ljava/lang/Math;->abs(F)F
-
-    move-result v3
-
-    const/high16 v4, 0x42480000    # 50.0f
-
-    iget v5, p0, LAnyDrop;->dp:F
-
-    mul-float/2addr v5, v4
-
-    div-float/2addr v3, v5
-
-    invoke-static {v3}, LAnyDrop;->clamp(F)F
-
-    move-result v3
-
     mul-float/2addr v2, v3
 
     iput v2, v1, LAnySpring;->v:F
 
-    iget-object v1, p0, LAnyDrop;->rowsY:LAnySpring;
-
-    iget v2, p0, LAnyDrop;->my:F
-
-    iget v3, p0, LAnyDrop;->by:F
-
-    sub-float/2addr v2, v3
-
-    const v3, 0x412b3333    # 10.7f
-
-    mul-float/2addr v2, v3
-
-    iput v2, v1, LAnySpring;->v:F
+    invoke-direct {p0}, LAnyDrop;->push()V
 
     iget-object v1, p0, LAnyDrop;->mid:LAnySpring;
 
@@ -2136,43 +2290,57 @@
 
     iget-boolean v0, p0, LAnyDrop;->closing:Z
 
+    if-eqz v0, :cond_12
+
+    const v0, 0x3db851ec    # 0.09f
+
+    iget v1, p0, LAnyDrop;->t:F
+
+    const/4 v2, 0x0
+
+    invoke-static {v2, v0, v1}, LAnyDrop;->smooth(FFF)F
+
+    move-result v0
+
     const/high16 v1, 0x40800000    # 4.0f
 
-    if-eqz v0, :cond_14
-
-    const v0, 0x3dcccccd    # 0.1f
-
-    iget v2, p0, LAnyDrop;->t:F
-
-    const v3, 0x3ca3d70a    # 0.02f
-
-    invoke-static {v3, v0, v2}, LAnyDrop;->smooth(FFF)F
-
-    move-result v0
-
+    :goto_10
     mul-float/2addr v0, v1
 
-    goto :goto_25
+    return v0
 
-    :cond_14
-    const v0, 0x3e570a3d    # 0.21f
+    :cond_12
+    iget v0, p0, LAnyDrop;->t:F
 
-    iget v2, p0, LAnyDrop;->t:F
+    const v1, 0x3da3d70a    # 0.08f
 
-    const v3, 0x3cf5c28f    # 0.03f
+    sub-float/2addr v0, v1
 
-    invoke-static {v3, v0, v2}, LAnyDrop;->smooth(FFF)F
+    const v1, 0x3e3851ec    # 0.18f
+
+    div-float/2addr v0, v1
+
+    invoke-static {v0}, LAnyDrop;->clamp(F)F
 
     move-result v0
 
-    const/high16 v2, 0x3f800000    # 1.0f
+    const/high16 v1, 0x3f800000    # 1.0f
 
-    sub-float/2addr v2, v0
+    sub-float/2addr v1, v0
 
-    mul-float v0, v2, v1
+    float-to-double v0, v1
 
-    :goto_25
-    return v0
+    const-wide v2, 0x3ff99999a0000000L    # 1.600000023841858
+
+    invoke-static {v0, v1, v2, v3}, Ljava/lang/Math;->pow(DD)D
+
+    move-result-wide v0
+
+    double-to-float v0, v0
+
+    const/high16 v1, 0x40400000    # 3.0f
+
+    goto :goto_10
 .end method
 
 .method rowsScale()F
@@ -2180,15 +2348,21 @@
 
     iget-boolean v0, p0, LAnyDrop;->closing:Z
 
-    if-nez v0, :cond_9
+    if-nez v0, :cond_10
 
     iget-object v0, p0, LAnyDrop;->scale:LAnySpring;
 
     iget v0, v0, LAnySpring;->x:F
 
+    const v1, 0x3e4ccccd    # 0.2f
+
+    invoke-static {v1, v0}, Ljava/lang/Math;->max(FF)F
+
+    move-result v0
+
     return v0
 
-    :cond_9
+    :cond_10
     iget-object v0, p0, LAnyDrop;->w:LAnySpring;
 
     iget v0, v0, LAnySpring;->x:F
@@ -2221,155 +2395,187 @@
 .end method
 
 .method rowsShown()F
-    .registers 4
+    .registers 5
 
     iget-boolean v0, p0, LAnyDrop;->closing:Z
 
-    if-eqz v0, :cond_13
+    const/high16 v1, 0x3f800000    # 1.0f
 
-    const/high16 v0, 0x3e000000    # 0.125f
+    if-eqz v0, :cond_14
 
-    iget v1, p0, LAnyDrop;->t:F
+    const v0, 0x3db851ec    # 0.09f
 
-    const v2, 0x3d0f5c29    # 0.035f
+    iget v2, p0, LAnyDrop;->t:F
 
-    invoke-static {v2, v0, v1}, LAnyDrop;->smooth(FFF)F
+    const v3, 0x3ba3d70a    # 0.005f
+
+    invoke-static {v3, v0, v2}, LAnyDrop;->smooth(FFF)F
 
     move-result v0
 
-    const/high16 v1, 0x3f800000    # 1.0f
-
+    :goto_12
     sub-float/2addr v1, v0
 
-    goto :goto_1f
-
-    :cond_13
-    const v0, 0x3e2e147b    # 0.17f
-
-    iget v1, p0, LAnyDrop;->t:F
-
-    const v2, 0x3ca3d70a    # 0.02f
-
-    invoke-static {v2, v0, v1}, LAnyDrop;->smooth(FFF)F
-
-    move-result v1
-
-    :goto_1f
     return v1
+
+    :cond_14
+    iget v0, p0, LAnyDrop;->t:F
+
+    const v2, 0x3cb43958    # 0.022f
+
+    sub-float/2addr v0, v2
+
+    const v2, 0x3e4ccccd    # 0.2f
+
+    div-float/2addr v0, v2
+
+    invoke-static {v0}, LAnyDrop;->clamp(F)F
+
+    move-result v0
+
+    sub-float v0, v1, v0
+
+    mul-float/2addr v0, v0
+
+    goto :goto_12
 .end method
 
 .method settle()V
-    .registers 8
-
-    iget-object v0, p0, LAnyDrop;->x:LAnySpring;
-
-    iget v1, p0, LAnyDrop;->mx:F
-
-    const/high16 v2, 0x41980000    # 19.0f
-
-    const v3, 0x3f47ae14    # 0.78f
-
-    const/4 v4, 0x0
-
-    invoke-virtual {v0, v1, v2, v3, v4}, LAnySpring;->go(FFFF)V
-
-    iget-object v0, p0, LAnyDrop;->w:LAnySpring;
-
-    iget v1, p0, LAnyDrop;->mw:F
-
-    const v2, 0x4194cccd    # 18.6f
-
-    const v3, 0x3f43d70a    # 0.765f
-
-    invoke-virtual {v0, v1, v2, v3, v4}, LAnySpring;->go(FFFF)V
-
-    iget-object v0, p0, LAnyDrop;->y:LAnySpring;
-
-    iget v1, p0, LAnyDrop;->my:F
-
-    const v2, 0x419b3333    # 19.4f
-
-    const v3, 0x3f0e147b    # 0.555f
-
-    invoke-virtual {v0, v1, v2, v3, v4}, LAnySpring;->go(FFFF)V
-
-    iget-object v0, p0, LAnyDrop;->h:LAnySpring;
-
-    iget v1, p0, LAnyDrop;->mh:F
-
-    const/high16 v2, 0x41780000    # 15.5f
+    .registers 9
 
     invoke-direct {p0}, LAnyDrop;->tall()F
 
-    move-result v3
+    move-result v0
 
-    const v5, 0x41c4cccd    # 24.6f
+    iget-object v1, p0, LAnyDrop;->x:LAnySpring;
 
-    invoke-static {v5, v2, v3}, LAnyDrop;->mix(FFF)F
+    iget v2, p0, LAnyDrop;->mx:F
 
-    move-result v2
+    const/high16 v3, 0x41980000    # 19.0f
 
-    const v3, 0x3f30a3d7    # 0.69f
+    const v4, 0x41866666    # 16.8f
 
-    invoke-direct {p0}, LAnyDrop;->tall()F
-
-    move-result v5
-
-    const v6, 0x3f4ccccd    # 0.8f
-
-    invoke-static {v6, v3, v5}, LAnyDrop;->mix(FFF)F
+    invoke-static {v3, v4, v0}, LAnyDrop;->mix(FFF)F
 
     move-result v3
 
-    invoke-virtual {v0, v1, v2, v3, v4}, LAnySpring;->go(FFFF)V
+    const v4, 0x3f46a7f0    # 0.776f
 
-    iget-object v0, p0, LAnyDrop;->r:LAnySpring;
+    const/4 v5, 0x0
 
-    const/high16 v1, 0x41e00000    # 28.0f
+    invoke-virtual {v1, v2, v3, v4, v5}, LAnySpring;->go(FFFF)V
 
-    iget v2, p0, LAnyDrop;->dp:F
+    iget-object v1, p0, LAnyDrop;->w:LAnySpring;
 
-    mul-float/2addr v2, v1
+    iget v2, p0, LAnyDrop;->mw:F
 
-    iget v1, p0, LAnyDrop;->t:F
+    const v3, 0x4194cccd    # 18.6f
 
-    cmpl-float v1, v1, v4
+    const v4, 0x418ccccd    # 17.6f
 
-    if-nez v1, :cond_5a
+    invoke-static {v3, v4, v0}, LAnyDrop;->mix(FFF)F
 
-    const v1, 0x3d4ccccd    # 0.05f
+    move-result v3
 
-    goto :goto_5b
+    const v6, 0x3f445a1d    # 0.767f
 
-    :cond_5a
-    move v1, v4
+    invoke-virtual {v1, v2, v3, v6, v5}, LAnySpring;->go(FFFF)V
 
-    :goto_5b
-    const v3, 0x416b3333    # 14.7f
+    iget-object v1, p0, LAnyDrop;->y:LAnySpring;
 
-    const v5, 0x3f570a3d    # 0.84f
+    iget v2, p0, LAnyDrop;->my:F
 
-    invoke-virtual {v0, v2, v3, v5, v1}, LAnySpring;->go(FFFF)V
+    const v3, 0x419b3333    # 19.4f
 
-    iget-object v0, p0, LAnyDrop;->scale:LAnySpring;
+    const v6, 0x41a1999a    # 20.2f
 
-    const/high16 v1, 0x41ac0000    # 21.5f
+    invoke-static {v3, v6, v0}, LAnyDrop;->mix(FFF)F
 
-    const v2, 0x3f2147ae    # 0.63f
+    move-result v3
 
-    const/high16 v3, 0x3f800000    # 1.0f
+    const v6, 0x3f0e147b    # 0.555f
 
-    invoke-virtual {v0, v3, v1, v2, v4}, LAnySpring;->go(FFFF)V
+    const v7, 0x3f23d70a    # 0.64f
 
-    iget-object v0, p0, LAnyDrop;->rowsY:LAnySpring;
+    invoke-static {v6, v7, v0}, LAnyDrop;->mix(FFF)F
 
-    iget v1, p0, LAnyDrop;->my:F
+    move-result v6
 
-    const v2, 0x41aa6666    # 21.3f
+    invoke-virtual {v1, v2, v3, v6, v5}, LAnySpring;->go(FFFF)V
+
+    iget-object v1, p0, LAnyDrop;->h:LAnySpring;
+
+    iget v2, p0, LAnyDrop;->mh:F
+
+    const v3, 0x41c4cccd    # 24.6f
+
+    invoke-static {v3, v4, v0}, LAnyDrop;->mix(FFF)F
+
+    move-result v3
+
+    const v4, 0x3f4ccccd    # 0.8f
+
+    const v6, 0x3f358106    # 0.709f
+
+    invoke-static {v4, v6, v0}, LAnyDrop;->mix(FFF)F
+
+    move-result v4
+
+    invoke-virtual {v1, v2, v3, v4, v5}, LAnySpring;->go(FFFF)V
+
+    iget-object v1, p0, LAnyDrop;->r:LAnySpring;
+
+    const/high16 v2, 0x41e00000    # 28.0f
+
+    iget v3, p0, LAnyDrop;->dp:F
+
+    mul-float/2addr v3, v2
+
+    iget v2, p0, LAnyDrop;->t:F
+
+    cmpl-float v2, v2, v5
+
+    if-nez v2, :cond_70
+
+    const v2, 0x3d4ccccd    # 0.05f
+
+    goto :goto_71
+
+    :cond_70
+    move v2, v5
+
+    :goto_71
+    const v4, 0x416b3333    # 14.7f
+
+    const v6, 0x3f570a3d    # 0.84f
+
+    invoke-virtual {v1, v3, v4, v6, v2}, LAnySpring;->go(FFFF)V
+
+    iget-object v1, p0, LAnyDrop;->scale:LAnySpring;
+
+    const/high16 v2, 0x41900000    # 18.0f
+
+    const v3, 0x3f5fbe77    # 0.874f
+
+    const/high16 v4, 0x3f800000    # 1.0f
+
+    invoke-virtual {v1, v4, v2, v3, v5}, LAnySpring;->go(FFFF)V
+
+    iget-object v1, p0, LAnyDrop;->rowsY:LAnySpring;
+
+    iget v2, p0, LAnyDrop;->my:F
 
     const v3, 0x3f170a3d    # 0.59f
 
-    invoke-virtual {v0, v1, v2, v3, v4}, LAnySpring;->go(FFFF)V
+    const v4, 0x3f36c8b4    # 0.714f
+
+    invoke-static {v3, v4, v0}, LAnyDrop;->mix(FFF)F
+
+    move-result v0
+
+    const/high16 v3, 0x41a80000    # 21.0f
+
+    invoke-virtual {v1, v2, v3, v0, v5}, LAnySpring;->go(FFFF)V
 
     return-void
 .end method

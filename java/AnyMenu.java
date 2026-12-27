@@ -1397,7 +1397,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
                 bend.setFloatUniform("rb", b.left, b.top, b.right, b.bottom);
                 bend.setFloatUniform("rad", corner);
                 bend.setFloatUniform("k", two ? melt : 0f);
-                bend.setFloatUniform("power", drop.bend());
+                bend.setFloatUniform("power", 0.6f, 0.66f);
+                bend.setFloatUniform("most", drop.band() * dp, drop.bend() * dp);
                 bend.setFloatUniform("vis", seen * fade);
             }
 
@@ -1445,7 +1446,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             iconBend.setFloatUniform("rb", b.left, b.top, b.right, b.bottom);
             iconBend.setFloatUniform("rad", melt > 0f ? corner : 9999f);
             iconBend.setFloatUniform("k", melt);
-            iconBend.setFloatUniform("power", 1f - AnyDrop.smooth(0.14f, 0.24f, closing ? drop.t : 0f));
+            iconBend.setFloatUniform("power", 0.5f, 1f - AnyDrop.smooth(0.14f, 0.24f, closing ? drop.t : 0f));
+            iconBend.setFloatUniform("most", 9999f, 9999f);
             iconBend.setFloatUniform("vis", seen);
             RenderEffect e = RenderEffect.createRuntimeShaderEffect(iconBend, "content");
             float blur = drop.iconBlur();

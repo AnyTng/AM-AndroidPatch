@@ -155,14 +155,18 @@ final class AnyShaders {
         "    return half4(half3(clamp(o, 0.0, 1.0)), 1.0) * half(cov * vis);\n" +
         "}\n";
 
-    /** The rows of a menu, bent by the same edge as the page behind them. */
+    /**
+     * What lies in the glass, bent by its edge. [power] says from how far in and how strongly, in parts of the corner,
+     * and [most] is the limit of both in pixels.
+     */
     static final String ROWS =
         "uniform shader content;\n" +
         "uniform float4 ra;\n" +
         "uniform float4 rb;\n" +
         "uniform float rad;\n" +
         "uniform float k;\n" +
-        "uniform float power;\n" +
+        "uniform float2 power;\n" +
+        "uniform float2 most;\n" +
         "uniform float vis;\n" +
         "\n" +
         "float3 cap(float2 p, float4 r, float m) {\n" +
@@ -189,8 +193,8 @@ final class AnyShaders {
         "    float cov = clamp(0.5 - sd, 0.0, 1.0);\n" +
         "    if (cov <= 0.0) return half4(0.0);\n" +
         "    float2 n = a.yz / max(length(a.yz), 0.001);\n" +
-        "    float t = clamp(1.0 - max(-sd, 0.0) / (ma * 0.5), 0.0, 1.0);\n" +
-        "    return content.eval(p - n * (power * ma * (1.0 - sqrt(max(1.0 - t * t, 0.0))))) * half(cov * vis);\n" +
+        "    float t = clamp(1.0 - max(-sd, 0.0) / max(min(power.x * ma, most.x), 1.0), 0.0, 1.0);\n" +
+        "    return content.eval(p - n * (min(power.y * ma, most.y) * (1.0 - sqrt(max(1.0 - t * t, 0.0))))) * half(cov * vis);\n" +
         "}\n";
 
     private AnyShaders() {}

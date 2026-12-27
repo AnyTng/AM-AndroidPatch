@@ -165,7 +165,7 @@
 
     iput-object v0, p0, LAnyMenu$Stage;->pane:LAnyMaterial$Pane;
 
-    const-string v0, "uniform shader content;\nuniform float4 ra;\nuniform float4 rb;\nuniform float rad;\nuniform float k;\nuniform float power;\nuniform float vis;\n\nfloat3 cap(float2 p, float4 r, float m) {\n    float2 c = (r.xy + r.zw) * 0.5;\n    float2 h = max((r.zw - r.xy) * 0.5, float2(0.01));\n    m = min(m, min(h.x, h.y));\n    float2 q = p - c;\n    q = sign(q) * max(abs(q) - (h - m), float2(0.0));\n    float l = length(q);\n    return float3(l - m, q / max(l, 0.001));\n}\n\nhalf4 main(float2 p) {\n    float3 a = cap(p, ra, rad);\n    float ma = min(rad, min(ra.z - ra.x, ra.w - ra.y) * 0.5);\n    if (k > 0.0) {\n        float3 b = cap(p, rb, 9999.0);\n        float mb = min(rb.z - rb.x, rb.w - rb.y) * 0.5;\n        float w = clamp(0.5 + 0.5 * (b.x - a.x) / k, 0.0, 1.0);\n        a = float3(mix(b.x, a.x, w) - k * w * (1.0 - w), mix(b.yz, a.yz, w));\n        ma = mix(mb, ma, w);\n    }\n    float sd = a.x;\n    float cov = clamp(0.5 - sd, 0.0, 1.0);\n    if (cov <= 0.0) return half4(0.0);\n    float2 n = a.yz / max(length(a.yz), 0.001);\n    float t = clamp(1.0 - max(-sd, 0.0) / (ma * 0.5), 0.0, 1.0);\n    return content.eval(p - n * (power * ma * (1.0 - sqrt(max(1.0 - t * t, 0.0))))) * half(cov * vis);\n}\n"
+    const-string v0, "uniform shader content;\nuniform float4 ra;\nuniform float4 rb;\nuniform float rad;\nuniform float k;\nuniform float2 power;\nuniform float2 most;\nuniform float vis;\n\nfloat3 cap(float2 p, float4 r, float m) {\n    float2 c = (r.xy + r.zw) * 0.5;\n    float2 h = max((r.zw - r.xy) * 0.5, float2(0.01));\n    m = min(m, min(h.x, h.y));\n    float2 q = p - c;\n    q = sign(q) * max(abs(q) - (h - m), float2(0.0));\n    float l = length(q);\n    return float3(l - m, q / max(l, 0.001));\n}\n\nhalf4 main(float2 p) {\n    float3 a = cap(p, ra, rad);\n    float ma = min(rad, min(ra.z - ra.x, ra.w - ra.y) * 0.5);\n    if (k > 0.0) {\n        float3 b = cap(p, rb, 9999.0);\n        float mb = min(rb.z - rb.x, rb.w - rb.y) * 0.5;\n        float w = clamp(0.5 + 0.5 * (b.x - a.x) / k, 0.0, 1.0);\n        a = float3(mix(b.x, a.x, w) - k * w * (1.0 - w), mix(b.yz, a.yz, w));\n        ma = mix(mb, ma, w);\n    }\n    float sd = a.x;\n    float cov = clamp(0.5 - sd, 0.0, 1.0);\n    if (cov <= 0.0) return half4(0.0);\n    float2 n = a.yz / max(length(a.yz), 0.001);\n    float t = clamp(1.0 - max(-sd, 0.0) / max(min(power.x * ma, most.x), 1.0), 0.0, 1.0);\n    return content.eval(p - n * (min(power.y * ma, most.y) * (1.0 - sqrt(max(1.0 - t * t, 0.0))))) * half(cov * vis);\n}\n"
 
     invoke-static {v0}, LAnyShaders;->take(Ljava/lang/String;)Landroid/graphics/RuntimeShader;
 
@@ -1810,7 +1810,7 @@
 
     cmpg-float v4, v2, v3
 
-    if-lez v4, :cond_110
+    if-lez v4, :cond_11a
 
     iget-object v4, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
@@ -1829,7 +1829,7 @@
 
     if-gez v4, :cond_25
 
-    goto/16 :goto_110
+    goto/16 :goto_11a
 
     :cond_25
     iget-object v4, v0, LAnyMenu$Stage;->ghost:Landroid/graphics/RenderNode;
@@ -1962,19 +1962,21 @@
 
     iget-object v6, v0, LAnyMenu$Stage;->iconBend:Landroid/graphics/RuntimeShader;
 
-    if-lez v4, :cond_a5
+    const v7, 0x461c3c00    # 9999.0f
+
+    if-lez v4, :cond_a8
 
     move/from16 v4, p6
 
-    goto :goto_a8
+    goto :goto_a9
 
-    :cond_a5
-    const v4, 0x461c3c00    # 9999.0f
+    :cond_a8
+    move v4, v7
 
-    :goto_a8
-    const-string v7, "rad"
+    :goto_a9
+    const-string v8, "rad"
 
-    invoke-virtual {v6, v7, v4}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
+    invoke-virtual {v6, v8, v4}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
 
     iget-object v4, v0, LAnyMenu$Stage;->iconBend:Landroid/graphics/RuntimeShader;
 
@@ -1991,7 +1993,7 @@
 
     move-result v4
 
-    if-eqz v4, :cond_c6
+    if-eqz v4, :cond_c7
 
     iget-object v3, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
@@ -2002,7 +2004,7 @@
 
     iget v3, v3, LAnyDrop;->t:F
 
-    :cond_c6
+    :cond_c7
     const v4, 0x3e0f5c29    # 0.14f
 
     const v6, 0x3e75c28f    # 0.24f
@@ -2015,7 +2017,15 @@
 
     const-string v3, "power"
 
-    invoke-virtual {v1, v3, v5}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
+    const/high16 v4, 0x3f000000    # 0.5f
+
+    invoke-virtual {v1, v3, v4, v5}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FF)V
+
+    iget-object v1, v0, LAnyMenu$Stage;->iconBend:Landroid/graphics/RuntimeShader;
+
+    const-string v3, "most"
+
+    invoke-virtual {v1, v3, v7, v7}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FF)V
 
     iget-object v1, v0, LAnyMenu$Stage;->iconBend:Landroid/graphics/RuntimeShader;
 
@@ -2048,7 +2058,7 @@
 
     cmpl-float v4, v2, v4
 
-    if-lez v4, :cond_106
+    if-lez v4, :cond_110
 
     iget-object v4, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
@@ -2067,7 +2077,7 @@
 
     move-result-object v1
 
-    :cond_106
+    :cond_110
     invoke-virtual {v3, v1}, Landroid/graphics/RenderNode;->setRenderEffect(Landroid/graphics/RenderEffect;)Z
 
     iget-object v1, v0, LAnyMenu$Stage;->ghost:Landroid/graphics/RenderNode;
@@ -2076,8 +2086,8 @@
 
     invoke-virtual {v2, v1}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
-    :cond_110
-    :goto_110
+    :cond_11a
+    :goto_11a
     return-void
 .end method
 
@@ -5720,11 +5730,11 @@
 
     sub-int v5, v1, v7
 
-    if-lez v6, :cond_48a
+    if-lez v6, :cond_4af
 
     if-gtz v5, :cond_11a
 
-    goto/16 :goto_48a
+    goto/16 :goto_4af
 
     :cond_11a
     iget-object v1, v10, LAnyMenu$Stage;->a:Landroid/graphics/RectF;
@@ -6328,7 +6338,7 @@
     move/from16 v25, v4
 
     :goto_322
-    if-eqz v25, :cond_393
+    if-eqz v25, :cond_3b8
 
     iget-object v14, v10, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
 
@@ -6416,6 +6426,16 @@
 
     iget-object v0, v10, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
 
+    const v1, 0x3f19999a    # 0.6f
+
+    const v5, 0x3f28f5c3    # 0.66f
+
+    const-string v6, "power"
+
+    invoke-virtual {v0, v6, v1, v5}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FF)V
+
+    iget-object v0, v10, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
+
     iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
@@ -6423,13 +6443,42 @@
 
     move-result-object v1
 
-    invoke-virtual {v1}, LAnyDrop;->bend()F
+    invoke-virtual {v1}, LAnyDrop;->band()F
 
     move-result v1
 
-    const-string v5, "power"
+    iget-object v5, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
-    invoke-virtual {v0, v5, v1}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
+    # getter for: LAnyMenu;->dp:F
+    invoke-static {v5}, LAnyMenu;->access$1400(LAnyMenu;)F
+
+    move-result v5
+
+    mul-float/2addr v1, v5
+
+    iget-object v5, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->drop:LAnyDrop;
+    invoke-static {v5}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+
+    move-result-object v5
+
+    invoke-virtual {v5}, LAnyDrop;->bend()F
+
+    move-result v5
+
+    iget-object v6, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->dp:F
+    invoke-static {v6}, LAnyMenu;->access$1400(LAnyMenu;)F
+
+    move-result v6
+
+    mul-float/2addr v5, v6
+
+    const-string v6, "most"
+
+    invoke-virtual {v0, v6, v1, v5}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;FF)V
 
     iget-object v0, v10, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
 
@@ -6439,7 +6488,7 @@
 
     invoke-virtual {v0, v1, v5}, Landroid/graphics/RuntimeShader;->setFloatUniform(Ljava/lang/String;F)V
 
-    :cond_393
+    :cond_3b8
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->save()I
 
     invoke-virtual {v11, v3, v12}, Landroid/graphics/Canvas;->translate(FF)V
@@ -6452,7 +6501,7 @@
 
     cmpl-float v0, v28, v35
 
-    if-lez v0, :cond_463
+    if-lez v0, :cond_488
 
     invoke-direct/range {p0 .. p0}, LAnyMenu$Stage;->writeRows()V
 
@@ -6514,7 +6563,7 @@
 
     invoke-virtual {v0}, Landroid/graphics/RenderNode;->endRecording()V
 
-    if-eqz v25, :cond_414
+    if-eqz v25, :cond_439
 
     iget-object v0, v10, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
 
@@ -6541,7 +6590,7 @@
 
     cmpl-float v3, v1, v3
 
-    if-lez v3, :cond_40e
+    if-lez v3, :cond_433
 
     iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
@@ -6560,14 +6609,14 @@
 
     move-result-object v0
 
-    :cond_40e
+    :cond_433
     invoke-virtual {v2, v0}, Landroid/graphics/RenderNode;->setRenderEffect(Landroid/graphics/RenderEffect;)Z
 
     const/high16 v1, 0x3f800000    # 1.0f
 
-    goto :goto_44d
+    goto :goto_472
 
-    :cond_414
+    :cond_439
     iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
     invoke-virtual {v0, v2}, Landroid/graphics/RenderNode;->setRenderEffect(Landroid/graphics/RenderEffect;)Z
@@ -6622,7 +6671,7 @@
 
     invoke-virtual {v0, v2}, Landroid/graphics/RenderNode;->setOutline(Landroid/graphics/Outline;)Z
 
-    :goto_44d
+    :goto_472
     iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
     xor-int/lit8 v2, v25, 0x1
@@ -6631,28 +6680,28 @@
 
     iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
-    if-eqz v25, :cond_459
+    if-eqz v25, :cond_47e
 
-    goto :goto_45a
+    goto :goto_47f
 
-    :cond_459
+    :cond_47e
     move v1, v13
 
-    :goto_45a
+    :goto_47f
     invoke-virtual {v0, v1}, Landroid/graphics/RenderNode;->setAlpha(F)Z
 
     iget-object v0, v10, LAnyMenu$Stage;->bent:Landroid/graphics/RenderNode;
 
     invoke-virtual {v11, v0}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
-    goto :goto_467
+    goto :goto_48c
 
-    :cond_463
+    :cond_488
     move/from16 v12, v37
 
     move/from16 v14, v38
 
-    :goto_467
+    :goto_48c
     iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
@@ -6660,18 +6709,18 @@
 
     move-result-object v0
 
-    if-eqz v0, :cond_484
+    if-eqz v0, :cond_4a9
 
-    if-eqz v26, :cond_474
+    if-eqz v26, :cond_499
 
     move/from16 v7, v27
 
-    goto :goto_476
+    goto :goto_49b
 
-    :cond_474
+    :cond_499
     move/from16 v7, v35
 
-    :goto_476
+    :goto_49b
     move-object/from16 v0, p0
 
     move-object/from16 v1, p1
@@ -6688,13 +6737,13 @@
 
     invoke-direct/range {v0 .. v7}, LAnyMenu$Stage;->drawIcons(Landroid/graphics/Canvas;IIIIFF)V
 
-    :cond_484
+    :cond_4a9
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->restore()V
 
     invoke-direct/range {p0 .. p1}, LAnyMenu$Stage;->drawIcon(Landroid/graphics/Canvas;)V
 
-    :cond_48a
-    :goto_48a
+    :cond_4af
+    :goto_4af
     return-void
 .end method
 
@@ -8801,7 +8850,7 @@
 
     iget-object v0, p0, LAnyMenu$Stage;->bend:Landroid/graphics/RuntimeShader;
 
-    const-string v1, "uniform shader content;\nuniform float4 ra;\nuniform float4 rb;\nuniform float rad;\nuniform float k;\nuniform float power;\nuniform float vis;\n\nfloat3 cap(float2 p, float4 r, float m) {\n    float2 c = (r.xy + r.zw) * 0.5;\n    float2 h = max((r.zw - r.xy) * 0.5, float2(0.01));\n    m = min(m, min(h.x, h.y));\n    float2 q = p - c;\n    q = sign(q) * max(abs(q) - (h - m), float2(0.0));\n    float l = length(q);\n    return float3(l - m, q / max(l, 0.001));\n}\n\nhalf4 main(float2 p) {\n    float3 a = cap(p, ra, rad);\n    float ma = min(rad, min(ra.z - ra.x, ra.w - ra.y) * 0.5);\n    if (k > 0.0) {\n        float3 b = cap(p, rb, 9999.0);\n        float mb = min(rb.z - rb.x, rb.w - rb.y) * 0.5;\n        float w = clamp(0.5 + 0.5 * (b.x - a.x) / k, 0.0, 1.0);\n        a = float3(mix(b.x, a.x, w) - k * w * (1.0 - w), mix(b.yz, a.yz, w));\n        ma = mix(mb, ma, w);\n    }\n    float sd = a.x;\n    float cov = clamp(0.5 - sd, 0.0, 1.0);\n    if (cov <= 0.0) return half4(0.0);\n    float2 n = a.yz / max(length(a.yz), 0.001);\n    float t = clamp(1.0 - max(-sd, 0.0) / (ma * 0.5), 0.0, 1.0);\n    return content.eval(p - n * (power * ma * (1.0 - sqrt(max(1.0 - t * t, 0.0))))) * half(cov * vis);\n}\n"
+    const-string v1, "uniform shader content;\nuniform float4 ra;\nuniform float4 rb;\nuniform float rad;\nuniform float k;\nuniform float2 power;\nuniform float2 most;\nuniform float vis;\n\nfloat3 cap(float2 p, float4 r, float m) {\n    float2 c = (r.xy + r.zw) * 0.5;\n    float2 h = max((r.zw - r.xy) * 0.5, float2(0.01));\n    m = min(m, min(h.x, h.y));\n    float2 q = p - c;\n    q = sign(q) * max(abs(q) - (h - m), float2(0.0));\n    float l = length(q);\n    return float3(l - m, q / max(l, 0.001));\n}\n\nhalf4 main(float2 p) {\n    float3 a = cap(p, ra, rad);\n    float ma = min(rad, min(ra.z - ra.x, ra.w - ra.y) * 0.5);\n    if (k > 0.0) {\n        float3 b = cap(p, rb, 9999.0);\n        float mb = min(rb.z - rb.x, rb.w - rb.y) * 0.5;\n        float w = clamp(0.5 + 0.5 * (b.x - a.x) / k, 0.0, 1.0);\n        a = float3(mix(b.x, a.x, w) - k * w * (1.0 - w), mix(b.yz, a.yz, w));\n        ma = mix(mb, ma, w);\n    }\n    float sd = a.x;\n    float cov = clamp(0.5 - sd, 0.0, 1.0);\n    if (cov <= 0.0) return half4(0.0);\n    float2 n = a.yz / max(length(a.yz), 0.001);\n    float t = clamp(1.0 - max(-sd, 0.0) / max(min(power.x * ma, most.x), 1.0), 0.0, 1.0);\n    return content.eval(p - n * (min(power.y * ma, most.y) * (1.0 - sqrt(max(1.0 - t * t, 0.0))))) * half(cov * vis);\n}\n"
 
     invoke-static {v1, v0}, LAnyShaders;->give(Ljava/lang/String;Landroid/graphics/RuntimeShader;)V
 

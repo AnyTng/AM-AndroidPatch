@@ -82,10 +82,12 @@ final class AnyDrop {
         w.snap(18.7f * dp);
         h.snap(18.7f * dp);
         r.snap(178f * dp);
-        scale.snap(0.2f);
+        // The rows come up faster than the glass, grow a little too big, and shrink back while they turn sharp.
+        scale.snap(-0.531f);
+        scale.v = 33f;
         rowsY.snap(by);
-        y.v = Math.signum(my - by) * 608f * dp * clamp(Math.abs(my - by) / (50f * dp));
-        rowsY.v = 10.7f * (my - by);
+        rowsY.v = mix(10.7f, 20.15f, tall()) * (my - by);
+        push();
         mid.snap(gx);
         size.snap(BUTTON * dp + swell);
         size.go(0f, 52f, 1f, 0f);
@@ -96,14 +98,24 @@ final class AnyDrop {
         settle();
     }
 
+    /** The speed the glass leaves with. */
+    private void push() {
+        float k = tall();
+        x.v = k * 10.2f * (mx - x.x);
+        w.v = k * 8.9f * (mw - w.x);
+        y.v = mix(Math.signum(my - by) * 608f * dp * clamp(Math.abs(my - by) / (50f * dp)), 12.2f * (my - y.x), k);
+        h.v = k * 2.95f * (mh - h.x);
+    }
+
     /** Goes on from where an earlier menu of the same button is on its way back. */
     void from(AnyDrop o) {
         if (!o.closing || plain && o.t > 0.15f) return;
         x.x = o.x.x;
-        x.v = 0.5f * o.x.v;
         y.x = o.y.x;
         w.x = o.width();
         h.x = o.height();
+        push();
+        x.v += 0.5f * o.x.v;
         r.x = o.corner();
         size.x = o.size.x + swell;
         span.x = Math.max(0f, o.span.x);
@@ -142,13 +154,14 @@ final class AnyDrop {
 
     /** Sends everything to its place, also when the menu changes size while it is open. */
     void settle() {
-        x.go(mx, 19f, 0.78f, 0f);
-        w.go(mw, 18.6f, 0.765f, 0f);
-        y.go(my, 19.4f, 0.555f, 0f);
-        h.go(mh, mix(24.6f, 15.5f, tall()), mix(0.80f, 0.69f, tall()), 0f);
+        float k = tall();
+        x.go(mx, mix(19f, 16.8f, k), 0.776f, 0f);
+        w.go(mw, mix(18.6f, 17.6f, k), 0.767f, 0f);
+        y.go(my, mix(19.4f, 20.2f, k), mix(0.555f, 0.64f, k), 0f);
+        h.go(mh, mix(24.6f, 17.6f, k), mix(0.80f, 0.709f, k), 0f);
         r.go(CORNER * dp, 14.7f, 0.84f, t == 0f ? 0.05f : 0f);
-        scale.go(1f, 21.5f, 0.63f, 0f);
-        rowsY.go(my, 21.3f, 0.59f, 0f);
+        scale.go(1f, 18f, 0.874f, 0f);
+        rowsY.go(my, 21f, mix(0.59f, 0.714f, k), 0f);
     }
 
     void close() {
@@ -262,7 +275,7 @@ final class AnyDrop {
     // ---- What is inside
 
     float rowsScale() {
-        if (!closing) return scale.x;
+        if (!closing) return Math.max(0.2f, scale.x);
         float p = clamp(1f - w.x / Math.max(1f, mw));
         return 1f - 1.7f * p * p;
     }
@@ -276,17 +289,26 @@ final class AnyDrop {
     }
 
     float rowsShown() {
-        return closing ? 1f - smooth(0.035f, 0.125f, t) : smooth(0.02f, 0.17f, t);
+        if (closing) return 1f - smooth(0.005f, 0.09f, t);
+        float left = 1f - clamp((t - 0.022f) / 0.2f);
+        return 1f - left * left;
     }
 
-    /** How blurred the rows are, as the standard deviation in dp. */
+    /** How blurred the rows are, as the standard deviation in dp. They are still soft when they are at their biggest. */
     float rowsBlur() {
-        return closing ? 4f * smooth(0.02f, 0.10f, t) : 4f * (1f - smooth(0.03f, 0.21f, t));
+        if (closing) return 4f * smooth(0f, 0.09f, t);
+        return 3f * (float) Math.pow(1f - clamp((t - 0.08f) / 0.18f), 1.6f);
     }
 
-    /** How strongly the edge of the glass bends the rows. Once the menu is open they lie flat. */
+    /** How far in from the edge of the glass the rows are bent, in dp. */
+    float band() {
+        return closing ? 12f : mix(46f, 12f, clamp((t - 0.11f) / 0.14f));
+    }
+
+    /** How far the very edge bends them, in dp. Rows that go away again hardly bend. */
     float bend() {
-        return closing ? smooth(0f, 0.05f, t) : 1f - smooth(0.19f, 0.275f, t);
+        if (closing) return 5f * smooth(0f, 0.05f, t);
+        return 40f * (float) Math.pow(1f - clamp((t - 0.11f) / 0.15f), 1.2f);
     }
 
     /** How blurred the page is behind the glass. It is almost clear while the glass moves. */
