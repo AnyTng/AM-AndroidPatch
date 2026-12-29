@@ -167,6 +167,7 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
     TextView artist;
     private int appPeek = -1;
     private int ownPeek = -1;
+    private boolean low;
     private boolean placing;
     /** How far the sheet still lies from where it is about to rest. */
     private int late;
@@ -231,7 +232,7 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
                     return;
                 }
                 openingRect(r);
-                o.setRoundRect((int) r.left, 0, (int) r.right, (int) (r.bottom - r.top), openingRadius());
+                o.setRoundRect((int) r.left, (int) r.top - sheetTop, (int) r.right, (int) r.bottom - sheetTop, openingRadius());
             }
         });
         root.addOnAttachStateChangeListener(this);
@@ -310,12 +311,12 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
         p.addRoundRect(r, round + more, round + more, Path.Direction.CW);
     }
 
-    /** The player lies over the whole page. */
     /** Whether what is on screen is dark, whatever the phone's theme. The player always is, and some albums' pages. */
     boolean night() {
         return open > 0.5f || dark.to > 0.5f;
     }
 
+    /** The player lies over the whole page. */
     @Override public boolean covered() {
         return open >= 1f;
     }
@@ -378,6 +379,7 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
             redraw();
         }
         readMenu();
+        if (open > 0f) keepPeek();
         followSheet();
         if (mini.getVisibility() != miniBlur.getVisibility()) {
             mini.setVisibility(miniBlur.getVisibility());
@@ -410,6 +412,8 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
         if (o >= 1f) wasOpen = true;
         if (b.state == 4) wasOpen = false;
         boolean moved = o != open || top != sheetTop;
+        // What Android draws under the open player is empty, and nothing else says that the buttons show again.
+        if (o >= 1f != open >= 1f) AnyBar.stale();
         open = o;
         sheetTop = top;
         fade(b);
@@ -543,7 +547,13 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
         r.left = AnyMaterial.mix(r.left, 0f, w);
         r.right = AnyMaterial.mix(r.right, width, w);
         r.bottom = AnyMaterial.mix(r.bottom, height + 50 * dp, clamp(open * (wasOpen ? 5f : 1.2f)));
-        r.top = sheetTop;
+        r.top = sheetTop + inset() * (1f - w);
+    }
+
+    /** How far below the top of the sheet the mini player lies, while one of them still moves to where the other is. */
+    private float inset() {
+        BottomSheetBehavior<View> b = behavior();
+        return b == null || appPeek <= 0 ? 0f : Math.max(0f, drop() * miniY.x - (appPeek - b.peekHeight));
     }
 
     private float openingRadius() {
@@ -654,13 +664,19 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
         return BottomSheetBehavior.from((View) sheet);
     }
 
-    /** The sheet rests lower while the mini player sits between the circles, so the page above it can be touched. */
+    /**
+     * The sheet rests lower while the mini player sits between the circles, so the page above it can be touched.
+     * The app sets its own height again whenever the music plays, stops or changes, also under the open player, and
+     * the player must find the right one when it closes.
+     */
     private void keepPeek() {
         BottomSheetBehavior<View> b = behavior();
         if (b == null) return;
         if (b.peekHeight != ownPeek) appPeek = b.peekHeight;
-        if (appPeek <= 0 || b.state != 4 || flying) return;
-        boolean low = small && miniY.idle() && miniBlur.getVisibility() == View.VISIBLE;
+        if (appPeek <= 0 || b.state == 5) return;
+        if (b.state == 4 && !flying) low = small && miniY.idle() && miniBlur.getVisibility() == View.VISIBLE;
+        else if (open >= 1f) low = small;
+        else low &= small;
         int want = low ? appPeek - (int) drop() : appPeek;
         if (want != b.peekHeight) {
             ownPeek = want;

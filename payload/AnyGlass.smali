@@ -138,6 +138,8 @@
 
 .field private lone:[Landroid/graphics/drawable/Drawable;
 
+.field private low:Z
+
 .field private final lyrics:LAnyLyrics;
 
 .field final material:LAnyMaterial;
@@ -2366,7 +2368,7 @@
 .end method
 
 .method private followSheet()V
-    .registers 10
+    .registers 12
 
     invoke-direct {p0}, LAnyGlass;->behavior()Lcom/google/android/material/bottomsheet/BottomSheetBehavior;
 
@@ -2500,101 +2502,128 @@
     iput-boolean v7, p0, LAnyGlass;->wasOpen:Z
 
     :cond_73
-    iget v6, v0, Lcom/google/android/material/bottomsheet/BottomSheetBehavior;->state:I
+    iget v8, v0, Lcom/google/android/material/bottomsheet/BottomSheetBehavior;->state:I
 
-    const/4 v8, 0x4
+    const/4 v9, 0x4
 
-    if-ne v6, v8, :cond_7a
+    if-ne v8, v9, :cond_7a
 
     iput-boolean v3, p0, LAnyGlass;->wasOpen:Z
 
     :cond_7a
-    iget v6, p0, LAnyGlass;->open:F
+    iget v8, p0, LAnyGlass;->open:F
 
-    cmpl-float v6, v2, v6
+    cmpl-float v10, v2, v8
 
-    if-nez v6, :cond_87
+    if-nez v10, :cond_87
 
-    iget v6, p0, LAnyGlass;->sheetTop:I
+    iget v10, p0, LAnyGlass;->sheetTop:I
 
-    if-eq v1, v6, :cond_85
+    if-eq v1, v10, :cond_85
 
     goto :goto_87
 
     :cond_85
-    move v6, v3
+    move v10, v3
 
     goto :goto_88
 
     :cond_87
     :goto_87
-    move v6, v7
+    move v10, v7
 
     :goto_88
+    if-ltz v6, :cond_8c
+
+    move v6, v7
+
+    goto :goto_8d
+
+    :cond_8c
+    move v6, v3
+
+    :goto_8d
+    cmpl-float v8, v8, v5
+
+    if-ltz v8, :cond_93
+
+    move v8, v7
+
+    goto :goto_94
+
+    :cond_93
+    move v8, v3
+
+    :goto_94
+    if-eq v6, v8, :cond_99
+
+    invoke-static {}, LAnyBar;->stale()V
+
+    :cond_99
     iput v2, p0, LAnyGlass;->open:F
 
     iput v1, p0, LAnyGlass;->sheetTop:I
 
     invoke-direct {p0, v0}, LAnyGlass;->fade(Lcom/google/android/material/bottomsheet/BottomSheetBehavior;)V
 
-    if-nez v6, :cond_92
+    if-nez v10, :cond_a3
 
     return-void
 
-    :cond_92
+    :cond_a3
     iget-object v0, p0, LAnyGlass;->fingers:LAnyGlass$Fingers;
 
     cmpl-float v4, v2, v4
 
-    if-lez v4, :cond_99
+    if-lez v4, :cond_aa
 
-    goto :goto_9a
+    goto :goto_ab
 
-    :cond_99
-    move v8, v3
+    :cond_aa
+    move v9, v3
 
-    :goto_9a
-    invoke-virtual {v0, v8}, LAnyGlass$Fingers;->setImportantForAccessibility(I)V
+    :goto_ab
+    invoke-virtual {v0, v9}, LAnyGlass$Fingers;->setImportantForAccessibility(I)V
 
-    if-lez v4, :cond_a3
+    if-lez v4, :cond_b4
 
     cmpg-float v0, v2, v5
 
-    if-ltz v0, :cond_ab
+    if-ltz v0, :cond_bc
 
-    :cond_a3
+    :cond_b4
     iget-boolean v0, p0, LAnyGlass;->flying:Z
 
-    if-eqz v0, :cond_ac
+    if-eqz v0, :cond_bd
 
     iget v0, p0, LAnyGlass;->restTop:I
 
-    if-le v1, v0, :cond_ac
+    if-le v1, v0, :cond_bd
 
-    :cond_ab
+    :cond_bc
     move v3, v7
 
-    :cond_ac
+    :cond_bd
     iget-object v0, p0, LAnyGlass;->sheet:Landroid/view/ViewGroup;
 
     invoke-virtual {v0}, Landroid/view/ViewGroup;->getClipToOutline()Z
 
     move-result v0
 
-    if-eq v0, v3, :cond_b9
+    if-eq v0, v3, :cond_ca
 
     iget-object v0, p0, LAnyGlass;->sheet:Landroid/view/ViewGroup;
 
     invoke-virtual {v0, v3}, Landroid/view/ViewGroup;->setClipToOutline(Z)V
 
-    :cond_b9
-    if-eqz v3, :cond_c0
+    :cond_ca
+    if-eqz v3, :cond_d1
 
     iget-object v0, p0, LAnyGlass;->sheet:Landroid/view/ViewGroup;
 
     invoke-virtual {v0}, Landroid/view/ViewGroup;->invalidateOutline()V
 
-    :cond_c0
+    :cond_d1
     invoke-virtual {p0}, LAnyGlass;->redraw()V
 
     return-void
@@ -2778,6 +2807,53 @@
     return-void
 .end method
 
+.method private inset()F
+    .registers 5
+
+    invoke-direct {p0}, LAnyGlass;->behavior()Lcom/google/android/material/bottomsheet/BottomSheetBehavior;
+
+    move-result-object v0
+
+    const/4 v1, 0x0
+
+    if-eqz v0, :cond_20
+
+    iget v2, p0, LAnyGlass;->appPeek:I
+
+    if-gtz v2, :cond_c
+
+    goto :goto_20
+
+    :cond_c
+    invoke-direct {p0}, LAnyGlass;->drop()F
+
+    move-result v2
+
+    iget-object v3, p0, LAnyGlass;->miniY:LAnySpring;
+
+    iget v3, v3, LAnySpring;->x:F
+
+    mul-float/2addr v2, v3
+
+    iget v3, p0, LAnyGlass;->appPeek:I
+
+    iget v0, v0, Lcom/google/android/material/bottomsheet/BottomSheetBehavior;->peekHeight:I
+
+    sub-int/2addr v3, v0
+
+    int-to-float v0, v3
+
+    sub-float/2addr v2, v0
+
+    invoke-static {v1, v2}, Ljava/lang/Math;->max(FF)F
+
+    move-result v1
+
+    :cond_20
+    :goto_20
+    return v1
+.end method
+
 .method private install()V
     .registers 7
 
@@ -2884,7 +2960,7 @@
 .end method
 
 .method private keepPeek()V
-    .registers 4
+    .registers 5
 
     invoke-direct {p0}, LAnyGlass;->behavior()Lcom/google/android/material/bottomsheet/BottomSheetBehavior;
 
@@ -2908,24 +2984,32 @@
     :cond_11
     iget v1, p0, LAnyGlass;->appPeek:I
 
-    if-lez v1, :cond_48
+    if-lez v1, :cond_6b
 
+    iget v1, v0, Lcom/google/android/material/bottomsheet/BottomSheetBehavior;->state:I
+
+    const/4 v2, 0x5
+
+    if-ne v1, v2, :cond_1b
+
+    goto :goto_6b
+
+    :cond_1b
     iget v1, v0, Lcom/google/android/material/bottomsheet/BottomSheetBehavior;->state:I
 
     const/4 v2, 0x4
 
-    if-ne v1, v2, :cond_48
+    const/4 v3, 0x0
+
+    if-ne v1, v2, :cond_3f
 
     iget-boolean v1, p0, LAnyGlass;->flying:Z
 
-    if-eqz v1, :cond_1f
+    if-nez v1, :cond_3f
 
-    goto :goto_48
-
-    :cond_1f
     iget-boolean v1, p0, LAnyGlass;->small:Z
 
-    if-eqz v1, :cond_3c
+    if-eqz v1, :cond_3b
 
     iget-object v1, p0, LAnyGlass;->miniY:LAnySpring;
 
@@ -2933,7 +3017,7 @@
 
     move-result v1
 
-    if-eqz v1, :cond_3c
+    if-eqz v1, :cond_3b
 
     iget-object v1, p0, LAnyGlass;->miniBlur:Landroid/view/View;
 
@@ -2941,7 +3025,48 @@
 
     move-result v1
 
-    if-nez v1, :cond_3c
+    if-nez v1, :cond_3b
+
+    const/4 v1, 0x1
+
+    goto :goto_3c
+
+    :cond_3b
+    move v1, v3
+
+    :goto_3c
+    iput-boolean v1, p0, LAnyGlass;->low:Z
+
+    goto :goto_53
+
+    :cond_3f
+    iget v1, p0, LAnyGlass;->open:F
+
+    const/high16 v2, 0x3f800000    # 1.0f
+
+    cmpl-float v1, v1, v2
+
+    if-ltz v1, :cond_4c
+
+    iget-boolean v1, p0, LAnyGlass;->small:Z
+
+    iput-boolean v1, p0, LAnyGlass;->low:Z
+
+    goto :goto_53
+
+    :cond_4c
+    iget-boolean v1, p0, LAnyGlass;->low:Z
+
+    iget-boolean v2, p0, LAnyGlass;->small:Z
+
+    and-int/2addr v1, v2
+
+    iput-boolean v1, p0, LAnyGlass;->low:Z
+
+    :goto_53
+    iget-boolean v1, p0, LAnyGlass;->low:Z
+
+    if-eqz v1, :cond_60
 
     iget v1, p0, LAnyGlass;->appPeek:I
 
@@ -2953,24 +3078,22 @@
 
     sub-int/2addr v1, v2
 
-    goto :goto_3e
+    goto :goto_62
 
-    :cond_3c
+    :cond_60
     iget v1, p0, LAnyGlass;->appPeek:I
 
-    :goto_3e
+    :goto_62
     iget v2, v0, Lcom/google/android/material/bottomsheet/BottomSheetBehavior;->peekHeight:I
 
-    if-eq v1, v2, :cond_48
+    if-eq v1, v2, :cond_6b
 
     iput v1, p0, LAnyGlass;->ownPeek:I
 
-    const/4 v2, 0x0
+    invoke-virtual {v0, v1, v3}, Lcom/google/android/material/bottomsheet/BottomSheetBehavior;->setPeekHeight(IZ)V
 
-    invoke-virtual {v0, v1, v2}, Lcom/google/android/material/bottomsheet/BottomSheetBehavior;->setPeekHeight(IZ)V
-
-    :cond_48
-    :goto_48
+    :cond_6b
+    :goto_6b
     return-void
 .end method
 
@@ -3386,7 +3509,7 @@
 .end method
 
 .method private openingRect(Landroid/graphics/RectF;)V
-    .registers 7
+    .registers 8
 
     invoke-direct {p0, p1}, LAnyGlass;->miniRect(Landroid/graphics/RectF;)V
 
@@ -3452,29 +3575,29 @@
 
     invoke-static {v1, v2, v0}, LAnyMaterial;->mix(FFF)F
 
-    move-result v0
+    move-result v1
 
-    iput v0, p1, Landroid/graphics/RectF;->right:F
+    iput v1, p1, Landroid/graphics/RectF;->right:F
 
-    iget v0, p1, Landroid/graphics/RectF;->bottom:F
+    iget v1, p1, Landroid/graphics/RectF;->bottom:F
 
-    iget v1, p0, LAnyGlass;->height:I
+    iget v2, p0, LAnyGlass;->height:I
 
-    int-to-float v1, v1
+    int-to-float v2, v2
 
-    const/high16 v2, 0x42480000    # 50.0f
+    const/high16 v4, 0x42480000    # 50.0f
 
-    iget v4, p0, LAnyGlass;->dp:F
+    iget v5, p0, LAnyGlass;->dp:F
 
-    mul-float/2addr v4, v2
+    mul-float/2addr v5, v4
 
-    add-float/2addr v1, v4
+    add-float/2addr v2, v5
 
-    iget v2, p0, LAnyGlass;->open:F
+    iget v4, p0, LAnyGlass;->open:F
 
-    iget-boolean v4, p0, LAnyGlass;->wasOpen:Z
+    iget-boolean v5, p0, LAnyGlass;->wasOpen:Z
 
-    if-eqz v4, :cond_4d
+    if-eqz v5, :cond_4d
 
     goto :goto_50
 
@@ -3482,23 +3605,35 @@
     const v3, 0x3f99999a    # 1.2f
 
     :goto_50
-    mul-float/2addr v2, v3
+    mul-float/2addr v4, v3
 
-    invoke-static {v2}, LAnyGlass;->clamp(F)F
+    invoke-static {v4}, LAnyGlass;->clamp(F)F
+
+    move-result v3
+
+    invoke-static {v1, v2, v3}, LAnyMaterial;->mix(FFF)F
+
+    move-result v1
+
+    iput v1, p1, Landroid/graphics/RectF;->bottom:F
+
+    iget v1, p0, LAnyGlass;->sheetTop:I
+
+    int-to-float v1, v1
+
+    invoke-direct {p0}, LAnyGlass;->inset()F
 
     move-result v2
 
-    invoke-static {v0, v1, v2}, LAnyMaterial;->mix(FFF)F
+    const/high16 v3, 0x3f800000    # 1.0f
 
-    move-result v0
+    sub-float/2addr v3, v0
 
-    iput v0, p1, Landroid/graphics/RectF;->bottom:F
+    mul-float/2addr v2, v3
 
-    iget v0, p0, LAnyGlass;->sheetTop:I
+    add-float/2addr v1, v2
 
-    int-to-float v0, v0
-
-    iput v0, p1, Landroid/graphics/RectF;->top:F
+    iput v1, p1, Landroid/graphics/RectF;->top:F
 
     return-void
 .end method
@@ -5490,7 +5625,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_f2
+    if-eqz v0, :cond_fb
 
     iget-object v0, p0, LAnyGlass;->root:Landroid/view/ViewGroup;
 
@@ -5500,7 +5635,7 @@
 
     if-nez v0, :cond_12
 
-    goto/16 :goto_f2
+    goto/16 :goto_fb
 
     :cond_12
     iget-object v0, p0, LAnyGlass;->nav:Lapple/NavigationBar;
@@ -5639,6 +5774,17 @@
     :cond_94
     invoke-direct {p0}, LAnyGlass;->readMenu()V
 
+    iget v0, p0, LAnyGlass;->open:F
+
+    const/4 v1, 0x0
+
+    cmpl-float v0, v0, v1
+
+    if-lez v0, :cond_a1
+
+    invoke-direct {p0}, LAnyGlass;->keepPeek()V
+
+    :cond_a1
     invoke-direct {p0}, LAnyGlass;->followSheet()V
 
     iget-object v0, p0, LAnyGlass;->mini:LAnyGlass$Mini;
@@ -5647,27 +5793,27 @@
 
     move-result v0
 
-    iget-object v1, p0, LAnyGlass;->miniBlur:Landroid/view/View;
+    iget-object v2, p0, LAnyGlass;->miniBlur:Landroid/view/View;
 
-    invoke-virtual {v1}, Landroid/view/View;->getVisibility()I
+    invoke-virtual {v2}, Landroid/view/View;->getVisibility()I
 
-    move-result v1
+    move-result v2
 
-    if-eq v0, v1, :cond_b6
+    if-eq v0, v2, :cond_c0
 
     iget-object v0, p0, LAnyGlass;->mini:LAnyGlass$Mini;
 
-    iget-object v1, p0, LAnyGlass;->miniBlur:Landroid/view/View;
+    iget-object v2, p0, LAnyGlass;->miniBlur:Landroid/view/View;
 
-    invoke-virtual {v1}, Landroid/view/View;->getVisibility()I
+    invoke-virtual {v2}, Landroid/view/View;->getVisibility()I
 
-    move-result v1
+    move-result v2
 
-    invoke-virtual {v0, v1}, LAnyGlass$Mini;->setVisibility(I)V
+    invoke-virtual {v0, v2}, LAnyGlass$Mini;->setVisibility(I)V
 
     invoke-virtual {p0}, LAnyGlass;->redraw()V
 
-    :cond_b6
+    :cond_c0
     invoke-direct {p0}, LAnyGlass;->findMini()V
 
     invoke-direct {p0}, LAnyGlass;->readLook()V
@@ -5678,11 +5824,9 @@
 
     iget v0, p0, LAnyGlass;->open:F
 
-    const/4 v1, 0x0
-
     cmpl-float v0, v0, v1
 
-    if-lez v0, :cond_d0
+    if-lez v0, :cond_d9
 
     iget-object v0, p0, LAnyGlass;->lyrics:LAnyLyrics;
 
@@ -5690,14 +5834,14 @@
 
     invoke-virtual {v0, v1}, LAnyLyrics;->sync(Landroid/view/View;)V
 
-    :cond_d0
+    :cond_d9
     iget-boolean v0, p0, LAnyGlass;->small:Z
 
-    if-eqz v0, :cond_f2
+    if-eqz v0, :cond_fb
 
     iget-boolean v0, p0, LAnyGlass;->pullingDown:Z
 
-    if-eqz v0, :cond_f2
+    if-eqz v0, :cond_fb
 
     iget-object v0, p0, LAnyGlass;->scroller:Ljava/lang/ref/WeakReference;
 
@@ -5707,13 +5851,13 @@
 
     check-cast v0, Landroid/view/View;
 
-    if-eqz v0, :cond_ef
+    if-eqz v0, :cond_f8
 
     invoke-virtual {v0}, Landroid/view/View;->isAttachedToWindow()Z
 
     move-result v1
 
-    if-eqz v1, :cond_ef
+    if-eqz v1, :cond_f8
 
     const/4 v1, -0x1
 
@@ -5721,13 +5865,13 @@
 
     move-result v0
 
-    if-nez v0, :cond_f2
+    if-nez v0, :cond_fb
 
-    :cond_ef
+    :cond_f8
     invoke-virtual {p0, v3}, LAnyGlass;->shrink(Z)V
 
-    :cond_f2
-    :goto_f2
+    :cond_fb
+    :goto_fb
     return-void
 .end method
 

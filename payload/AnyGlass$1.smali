@@ -61,7 +61,7 @@
 
     cmpl-float v0, v0, v1
 
-    if-gez v0, :cond_4d
+    if-gez v0, :cond_5c
 
     iget-object v0, p0, LAnyGlass$1;->this$0:LAnyGlass;
 
@@ -92,7 +92,7 @@
 
     if-gt v0, v1, :cond_26
 
-    goto :goto_4d
+    goto :goto_5c
 
     :cond_26
     iget-object p1, p0, LAnyGlass$1;->this$0:LAnyGlass;
@@ -110,6 +110,21 @@
 
     iget-object p1, p0, LAnyGlass$1;->r:Landroid/graphics/RectF;
 
+    iget p1, p1, Landroid/graphics/RectF;->top:F
+
+    float-to-int p1, p1
+
+    iget-object v0, p0, LAnyGlass$1;->this$0:LAnyGlass;
+
+    # getter for: LAnyGlass;->sheetTop:I
+    invoke-static {v0}, LAnyGlass;->access$100(LAnyGlass;)I
+
+    move-result v0
+
+    sub-int v2, p1, v0
+
+    iget-object p1, p0, LAnyGlass$1;->r:Landroid/graphics/RectF;
+
     iget p1, p1, Landroid/graphics/RectF;->right:F
 
     float-to-int v3, p1
@@ -118,13 +133,16 @@
 
     iget p1, p1, Landroid/graphics/RectF;->bottom:F
 
-    iget-object v0, p0, LAnyGlass$1;->r:Landroid/graphics/RectF;
+    float-to-int p1, p1
 
-    iget v0, v0, Landroid/graphics/RectF;->top:F
+    iget-object v0, p0, LAnyGlass$1;->this$0:LAnyGlass;
 
-    sub-float/2addr p1, v0
+    # getter for: LAnyGlass;->sheetTop:I
+    invoke-static {v0}, LAnyGlass;->access$100(LAnyGlass;)I
 
-    float-to-int v4, p1
+    move-result v0
+
+    sub-int v4, p1, v0
 
     iget-object p1, p0, LAnyGlass$1;->this$0:LAnyGlass;
 
@@ -133,16 +151,14 @@
 
     move-result v5
 
-    const/4 v2, 0x0
-
     move-object v0, p2
 
     invoke-virtual/range {v0 .. v5}, Landroid/graphics/Outline;->setRoundRect(IIIIF)V
 
     return-void
 
-    :cond_4d
-    :goto_4d
+    :cond_5c
+    :goto_5c
     invoke-virtual {p1}, Landroid/view/View;->getWidth()I
 
     move-result v0
