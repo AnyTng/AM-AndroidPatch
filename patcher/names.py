@@ -27,6 +27,12 @@ CODEC = "Lcom/google/android/exoplayer2/mediacodec/MediaCodecInfo;"
 SINK = "Lcom/google/android/exoplayer2/audio/DefaultAudioSink$Configuration;"
 SOUND = "Lcom/google/android/exoplayer2/audio/AudioAttributes;"
 
+ITEM = "Lcom/apple/android/music/model/CollectionItemView;"
+COVER = "Lcom/apple/android/music/model/ArtworkVariantType;"
+PLAYING = "Lcom/apple/android/music/playback/model/LibraryMediaItem;"
+PAGE = "Lcom/apple/android/music/mediaapi/models/Album;"
+PICTURES = "Lcom/apple/android/music/provider/ArtworkContentProvider;"
+
 ARRAY_LIST = "Ljava/util/ArrayList;"
 LISTENERS = "Ljava/util/concurrent/CopyOnWriteArraySet;"
 
@@ -87,6 +93,22 @@ class Names:
         return one(what, [m for m in methods if not m.abstract and test(self.body(m))])
 
     # ---- Rules by area
+
+    def covers(self):
+        """The one that finds covers, and what it is asked with and answers to."""
+        finder = one("what finds covers", [c for c in self.app.classes.values()
+                                           if any(f.name == "artistPidsWithoutArtwork" for f in c.fields)])
+        wanted = lambda c: c and len(c.of(ITEM, False)) == 1 and len(c.of(COVER, False)) == 1
+        self.find_cover = one("finding a cover", [
+            m for m in finder.methods if not m.static and m.returns == "V" and len(m.args) == 2
+            and wanted(self.app.get(m.args[0])) and self.app.get(m.args[1])])
+        ask, answer = map(self.need, self.find_cover.args)
+        self.cover_item, self.cover_kind = ask.of(ITEM, False)[0], ask.of(COVER, False)[0]
+        self.cover_found = one("the answer about a cover", answer.taking(STRING, COVER, returns="V")
+                               and [m for m in answer.named("setImageUrl")])
+        kept = one("the covers of downloads", {target(l) for l in self.body(self.find_cover)
+                                               if op(l) == "invoke-static" and target(l).endswith("(J)Z")})
+        self.member("Saved", "has", self._method(self.cls("Saved", kept.split("->")[0]), kept))
 
     def glass(self):
         self._player()

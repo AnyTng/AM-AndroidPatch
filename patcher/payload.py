@@ -10,7 +10,9 @@ CLASS = re.compile(r"L[\w/$]+;")
 SYSTEM = ("Landroid/", "Ljava/", "Ldalvik/")
 # Which feature a class belongs to. The rest are shared.
 FEATURES = {"AnyLyrics": "lyrics", "AnyMenu": "menus", "AnyDrop": "menus", "AnyLift": "menus", "AnyHold": "menus", "AnyNest": "menus", "AnyBar": "buttons", "AnyPlace": "buttons", "AnyButton": "buttons",
-            "AnyChoices": "buttons", "AnyGlyph": "buttons"}
+            "AnyChoices": "buttons", "AnyGlyph": "buttons", "AnyCover": "covers"}
+# These need none of the shared classes, so they work without the glass.
+ALONE = ("covers",)
 
 
 def read():
@@ -24,9 +26,11 @@ def read():
 
 def build(names, features):
     """{file name: smali} with the names of this version."""
-    out = {}
+    out, alone = {}, features[-1] in ALONE
     for name, text in read().items():
         feature = FEATURES.get(name.split("$")[0])
+        if alone and feature != features[-1]:
+            continue
         if feature and feature not in features:
             if "$" not in name:
                 out[name] = hollow(text)

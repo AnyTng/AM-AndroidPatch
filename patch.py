@@ -29,6 +29,7 @@ FEATURES = {
     "menus": "Liquid glass menus",
     "buttons": "Liquid glass buttons at the top",
     "lyrics": "Lyrics blur and springs",
+    "covers": "Covers of albums with the same name",
 }
 
 # What a feature can't do without: the glass is the bar's, and the buttons open the menus.

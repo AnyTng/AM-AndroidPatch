@@ -80,6 +80,75 @@ PLAIN = """
 """
 
 
+def covers(names):
+    """Two albums with the same name share one cover in the app's library. A song's own data has the right one."""
+    out, find, found = {}, names.find_cover, names.cover_found
+    out[find.owner] = at_start(names.code.text(find.owner), find.sign, 4, """
+    move-object/from16 v0, p1
+    iget-object v1, v0, %s
+    iget-object v2, v0, %s
+    invoke-static {v1, v2}, LAnyCover;->of(%s%s)Ljava/lang/String;
+    move-result-object v1
+    if-eqz v1, :any_ask
+    move-object/from16 v3, p2
+    invoke-%s {v3, v1, v2}, %s
+    return-void
+    :any_ask
+""" % (names.cover_item.ref, names.cover_kind.ref, n.ITEM, n.COVER,
+       "interface" if names.need(found.owner).interface else "virtual", found.ref))
+
+    playing = names.need(n.PLAYING)
+    where = one("where the playing song's picture is", playing.taking("I", "I", returns=n.STRING))
+    text = names.code.text(playing.name)
+    body = names.code.body(where)
+    at = one("the album's number", [i for i, l in enumerate(body) if op(l) == "invoke-interface"
+                                    and target(l).endswith("->getCollectionPersistentId()J")])
+    item, number, kind = registers(body[at])[0], registers(body[at + 1])[0], body[at + 2]
+    if op(body[at + 1]) != "move-result-wide" or not re.fullmatch(r"const/4 v\d+, 0x3", kind):
+        raise NotFound("the picture of the playing song: it no longer goes by its album")
+    field = one("the playing song", [f for c in names.app.chain(playing.name) for f in c.fields
+                                     if f.name == "playbackItem"])
+    a, b = span(text, where.sign)
+    m = text[a:b]
+    if m.count(kind) != 1:
+        raise NotFound("the kind of the playing song's picture")
+    m = m.replace(body[at], "invoke-static {%s}, LAnyCover;->id(%s)J" % (item, n.ITEM))
+    m = m.replace(kind, """iget-object %(k)s, p0, %(f)s
+    invoke-static {%(n)s, %(w)s, %(k)s}, LAnyCover;->kind(J%(i)s)I
+    move-result %(k)s""" % {"k": registers(kind)[0], "f": field.ref, "n": number, "i": n.ITEM,
+                            "w": number[0] + str(int(number[1:]) + 1)})
+    out[playing.name] = text[:a] + m + text[b:]
+
+    pictures = names.need(n.PICTURES)
+    source = one("where a picture comes from", pictures.taking("I", "J", "J", n.STRING, returns=n.STRING, static=True))
+    out[pictures.name] = at_start(names.code.text(pictures.name), source.sign, 1, """
+    invoke-static {p0, p5}, LAnyCover;->file(ILjava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    if-eqz v0, :any_ask
+    return-object v0
+    :any_ask
+""")
+
+    page = names.need(n.PAGE)
+    shown = one("an album's page", page.taking("Landroid/os/Bundle;", "Z", returns=n.ITEM, static=False))
+    text = names.code.text(page.name)
+    a, _ = span(text, shown.sign)
+    head = text[a:text.index("\n", a)]
+    inner = head.replace(" %s(" % shown.name, " any_%s(" % shown.name).replace("public ", "public final ", 1)
+    out[page.name] = text[:a] + inner + text[a + len(head):] + """
+
+.method public %(sign)s
+    .locals 1
+
+    invoke-virtual {p0, p1, p2}, %(page)s->any_%(sign)s
+    move-result-object v0
+    invoke-static {p0, v0}, LAnyCover;->colours(%(page)s%(item)s)V
+    return-object v0
+.end method
+""" % {"sign": shown.sign, "page": page.name, "item": n.ITEM}
+    return out
+
+
 def glass(names):
     c = names.need(n.CONTENT)
     text = names.code.text(c.name)
