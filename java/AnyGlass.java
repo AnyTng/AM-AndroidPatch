@@ -70,6 +70,7 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
     final AnyMaterial material;
     private final NavigationBar nav;
     private final AnyLyrics lyrics;
+    private final AnyStar star = new AnyStar();
     private final AnyFollow follow;
     private final View navBlur;
     private final View miniBlur;
@@ -389,7 +390,10 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
         readLook();
         keepPeek();
         holdMini();
-        if (open > 0f) lyrics.sync(sheet);
+        if (open > 0f) {
+            lyrics.sync(sheet);
+            star.sync();
+        }
         if (small && pullingDown) {
             View v = scroller.get();
             if (v == null || !v.isAttachedToWindow() || !v.canScrollVertically(-1)) shrink(false);
@@ -926,6 +930,7 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
         try {
             if (e.getActionMasked() != MotionEvent.ACTION_DOWN) return;
             fingerDown = true;
+            if (open > 0f) star.touch(sheet, e.getX(), e.getY());
             catchSheet(e.getY());
             RectF r = new RectF();
             miniRect(r);

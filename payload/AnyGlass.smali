@@ -230,6 +230,8 @@
 
 .field private final split:LAnySpring;
 
+.field private final star:LAnyStar;
+
 .field private final swell:LAnySpring;
 
 .field private final tall:LAnySpring;
@@ -270,6 +272,12 @@
     .registers 9
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    new-instance v0, LAnyStar;
+
+    invoke-direct {v0}, LAnyStar;-><init>()V
+
+    iput-object v0, p0, LAnyGlass;->star:LAnyStar;
 
     invoke-static {}, Landroid/view/Choreographer;->getInstance()Landroid/view/Choreographer;
 
@@ -5625,7 +5633,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_fb
+    if-eqz v0, :cond_100
 
     iget-object v0, p0, LAnyGlass;->root:Landroid/view/ViewGroup;
 
@@ -5635,7 +5643,7 @@
 
     if-nez v0, :cond_12
 
-    goto/16 :goto_fb
+    goto/16 :goto_100
 
     :cond_12
     iget-object v0, p0, LAnyGlass;->nav:Lapple/NavigationBar;
@@ -5826,7 +5834,7 @@
 
     cmpl-float v0, v0, v1
 
-    if-lez v0, :cond_d9
+    if-lez v0, :cond_de
 
     iget-object v0, p0, LAnyGlass;->lyrics:LAnyLyrics;
 
@@ -5834,14 +5842,18 @@
 
     invoke-virtual {v0, v1}, LAnyLyrics;->sync(Landroid/view/View;)V
 
-    :cond_d9
+    iget-object v0, p0, LAnyGlass;->star:LAnyStar;
+
+    invoke-virtual {v0}, LAnyStar;->sync()V
+
+    :cond_de
     iget-boolean v0, p0, LAnyGlass;->small:Z
 
-    if-eqz v0, :cond_fb
+    if-eqz v0, :cond_100
 
     iget-boolean v0, p0, LAnyGlass;->pullingDown:Z
 
-    if-eqz v0, :cond_fb
+    if-eqz v0, :cond_100
 
     iget-object v0, p0, LAnyGlass;->scroller:Ljava/lang/ref/WeakReference;
 
@@ -5851,13 +5863,13 @@
 
     check-cast v0, Landroid/view/View;
 
-    if-eqz v0, :cond_f8
+    if-eqz v0, :cond_fd
 
     invoke-virtual {v0}, Landroid/view/View;->isAttachedToWindow()Z
 
     move-result v1
 
-    if-eqz v1, :cond_f8
+    if-eqz v1, :cond_fd
 
     const/4 v1, -0x1
 
@@ -5865,13 +5877,13 @@
 
     move-result v0
 
-    if-nez v0, :cond_fb
+    if-nez v0, :cond_100
 
-    :cond_f8
+    :cond_fd
     invoke-virtual {p0, v3}, LAnyGlass;->shrink(Z)V
 
-    :cond_fb
-    :goto_fb
+    :cond_100
+    :goto_100
     return-void
 .end method
 
@@ -6034,7 +6046,7 @@
 .end method
 
 .method beforeTouch(Landroid/view/MotionEvent;)V
-    .registers 6
+    .registers 8
 
     :try_start_0
     invoke-virtual {p1}, Landroid/view/MotionEvent;->getActionMasked()I
@@ -6050,6 +6062,29 @@
 
     iput-boolean v0, p0, LAnyGlass;->fingerDown:Z
 
+    iget v1, p0, LAnyGlass;->open:F
+
+    const/4 v2, 0x0
+
+    cmpl-float v1, v1, v2
+
+    if-lez v1, :cond_20
+
+    iget-object v1, p0, LAnyGlass;->star:LAnyStar;
+
+    iget-object v3, p0, LAnyGlass;->sheet:Landroid/view/ViewGroup;
+
+    invoke-virtual {p1}, Landroid/view/MotionEvent;->getX()F
+
+    move-result v4
+
+    invoke-virtual {p1}, Landroid/view/MotionEvent;->getY()F
+
+    move-result v5
+
+    invoke-virtual {v1, v3, v4, v5}, LAnyStar;->touch(Landroid/view/View;FF)V
+
+    :cond_20
     invoke-virtual {p1}, Landroid/view/MotionEvent;->getY()F
 
     move-result v1
@@ -6062,13 +6097,11 @@
 
     invoke-direct {p0, v1}, LAnyGlass;->miniRect(Landroid/graphics/RectF;)V
 
-    iget v2, p0, LAnyGlass;->open:F
+    iget v3, p0, LAnyGlass;->open:F
 
-    const/4 v3, 0x0
+    cmpl-float v2, v3, v2
 
-    cmpl-float v2, v2, v3
-
-    if-nez v2, :cond_37
+    if-nez v2, :cond_4c
 
     iget-object v2, p0, LAnyGlass;->mini:LAnyGlass$Mini;
 
@@ -6076,7 +6109,7 @@
 
     move-result v2
 
-    if-nez v2, :cond_37
+    if-nez v2, :cond_4c
 
     invoke-virtual {p1}, Landroid/view/MotionEvent;->getX()F
 
@@ -6090,21 +6123,21 @@
 
     move-result p1
 
-    if-eqz p1, :cond_37
+    if-eqz p1, :cond_4c
 
-    goto :goto_38
+    goto :goto_4d
 
-    :cond_37
+    :cond_4c
     const/4 v0, 0x0
 
-    :goto_38
+    :goto_4d
     iput-boolean v0, p0, LAnyGlass;->miniHeld:Z
-    :try_end_3a
-    .catchall {:try_start_0 .. :try_end_3a} :catchall_3b
+    :try_end_4f
+    .catchall {:try_start_0 .. :try_end_4f} :catchall_50
 
-    goto :goto_43
+    goto :goto_58
 
-    :catchall_3b
+    :catchall_50
     move-exception p1
 
     const-string v0, "AnyGlass"
@@ -6113,7 +6146,7 @@
 
     invoke-static {v0, v1, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    :goto_43
+    :goto_58
     return-void
 .end method
 
