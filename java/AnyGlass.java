@@ -400,6 +400,17 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
         }
     }
 
+    private boolean moves(BottomSheetBehavior<View> b) {
+        return flying || b.state == 1 || b.state == 2;
+    }
+
+    /** Whether the player is on its way between open and closed. */
+    static boolean travels() {
+        AnyGlass g = live();
+        BottomSheetBehavior<View> b = g == null ? null : g.behavior();
+        return b != null && g.moves(b);
+    }
+
     /** The mini player's glass grows into the player as the sheet rises, and the sheet stays inside it. */
     private void followSheet() {
         BottomSheetBehavior<View> b = behavior();
@@ -418,6 +429,8 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
         boolean moved = o != open || top != sheetTop;
         // What Android draws under the open player is empty, and nothing else says that the buttons show again.
         if (o >= 1f != open >= 1f) AnyBar.stale();
+        if (o < 1f && open >= 1f) AnyArt.settle();
+        if (!moves(b)) AnyArt.rest();
         open = o;
         sheetTop = top;
         fade(b);

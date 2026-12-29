@@ -367,10 +367,28 @@ class Names:
             i for i in found if self.need(i).taking(returns="Ljava/util/List;"))))
         self.member("PlayerScreen", "getViews", one("the views of a player screen",
                                                     screen.taking(returns="Ljava/util/List;")))
+        self._cover_sizes()
         self.cls("NavigationBar", self.need(BOTTOM_NAV).parent)
         self.member(BLUR, "node", one("the picture of the page",
                                       self.need(BLUR).of("Landroid/graphics/RenderNode;", False)))
 
+    def _cover_sizes(self):
+        """What makes the open player's cover smaller while paused, and what reads its size when the player moves."""
+        classes = self.app.classes.values()
+        made = [m for c in classes for m in c.taking(VIEW, "I", "Z", returns="V", static=False) if not m.abstract]
+        self.code.load({m.owner for m in made})
+        self.cover_size = self.where("the size of the open player's cover", made,
+                                     lambda b: any('"cardElevation"' in l for l in b))
+        self.cls("CoverSize", self.cover_size.owner)
+        self.member("CoverSize", "set", self.cover_size)
+        read = [m for c in classes if c.name.startswith(PLAYER[:-1] + "$") for m in c.taking(VIEW, returns="V", static=False)]
+        self.code.load({m.owner for m in read})
+        self.cover_read = self.where("reading the size of the cover", read,
+                                     lambda b: any("->getScaleX()F" in l for l in b))
+        watcher = self.need(self.cover_read.owner)
+        self.cover_move = self.where("moving the cover", watcher.taking("F", returns="V", static=False),
+                                     lambda b: any("->setTranslationX(F)V" in l for l in b))
+        self.cover_view = one("the cover that moves", watcher.of(VIEW, False))
     def _sheet(self):
         sheet = self.need(SHEET)
         fields = lambda b, kind: [target(l) for l in b if op(l) == kind and target(l).startswith(SHEET)]

@@ -2568,70 +2568,90 @@
     invoke-static {}, LAnyBar;->stale()V
 
     :cond_99
+    cmpg-float v6, v2, v5
+
+    if-gez v6, :cond_a6
+
+    iget v8, p0, LAnyGlass;->open:F
+
+    cmpl-float v5, v8, v5
+
+    if-ltz v5, :cond_a6
+
+    invoke-static {}, LAnyArt;->settle()V
+
+    :cond_a6
+    invoke-direct {p0, v0}, LAnyGlass;->moves(Lcom/google/android/material/bottomsheet/BottomSheetBehavior;)Z
+
+    move-result v5
+
+    if-nez v5, :cond_af
+
+    invoke-static {}, LAnyArt;->rest()V
+
+    :cond_af
     iput v2, p0, LAnyGlass;->open:F
 
     iput v1, p0, LAnyGlass;->sheetTop:I
 
     invoke-direct {p0, v0}, LAnyGlass;->fade(Lcom/google/android/material/bottomsheet/BottomSheetBehavior;)V
 
-    if-nez v10, :cond_a3
+    if-nez v10, :cond_b9
 
     return-void
 
-    :cond_a3
+    :cond_b9
     iget-object v0, p0, LAnyGlass;->fingers:LAnyGlass$Fingers;
 
-    cmpl-float v4, v2, v4
+    cmpl-float v2, v2, v4
 
-    if-lez v4, :cond_aa
+    if-lez v2, :cond_c0
 
-    goto :goto_ab
+    goto :goto_c1
 
-    :cond_aa
+    :cond_c0
     move v9, v3
 
-    :goto_ab
+    :goto_c1
     invoke-virtual {v0, v9}, LAnyGlass$Fingers;->setImportantForAccessibility(I)V
 
-    if-lez v4, :cond_b4
+    if-lez v2, :cond_c8
 
-    cmpg-float v0, v2, v5
+    if-ltz v6, :cond_d0
 
-    if-ltz v0, :cond_bc
-
-    :cond_b4
+    :cond_c8
     iget-boolean v0, p0, LAnyGlass;->flying:Z
 
-    if-eqz v0, :cond_bd
+    if-eqz v0, :cond_d1
 
     iget v0, p0, LAnyGlass;->restTop:I
 
-    if-le v1, v0, :cond_bd
+    if-le v1, v0, :cond_d1
 
-    :cond_bc
+    :cond_d0
     move v3, v7
 
-    :cond_bd
+    :cond_d1
     iget-object v0, p0, LAnyGlass;->sheet:Landroid/view/ViewGroup;
 
     invoke-virtual {v0}, Landroid/view/ViewGroup;->getClipToOutline()Z
 
     move-result v0
 
-    if-eq v0, v3, :cond_ca
+    if-eq v0, v3, :cond_de
 
     iget-object v0, p0, LAnyGlass;->sheet:Landroid/view/ViewGroup;
 
     invoke-virtual {v0, v3}, Landroid/view/ViewGroup;->setClipToOutline(Z)V
 
-    :cond_ca
-    if-eqz v3, :cond_d1
+    :cond_de
+    if-eqz v3, :cond_e5
 
     iget-object v0, p0, LAnyGlass;->sheet:Landroid/view/ViewGroup;
 
     invoke-virtual {v0}, Landroid/view/ViewGroup;->invalidateOutline()V
 
-    :cond_d1
+    :cond_e5
     invoke-virtual {p0}, LAnyGlass;->redraw()V
 
     return-void
@@ -3486,6 +3506,43 @@
     invoke-virtual {p1, v0, v1}, Landroid/graphics/RectF;->offset(FF)V
 
     return-void
+.end method
+
+.method private moves(Lcom/google/android/material/bottomsheet/BottomSheetBehavior;)Z
+    .registers 4
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lcom/google/android/material/bottomsheet/BottomSheetBehavior<",
+            "Landroid/view/View;",
+            ">;)Z"
+        }
+    .end annotation
+
+    iget-boolean v0, p0, LAnyGlass;->flying:Z
+
+    const/4 v1, 0x1
+
+    if-nez v0, :cond_10
+
+    iget v0, p1, Lcom/google/android/material/bottomsheet/BottomSheetBehavior;->state:I
+
+    if-eq v0, v1, :cond_10
+
+    iget p1, p1, Lcom/google/android/material/bottomsheet/BottomSheetBehavior;->state:I
+
+    const/4 v0, 0x2
+
+    if-ne p1, v0, :cond_f
+
+    goto :goto_10
+
+    :cond_f
+    const/4 v1, 0x0
+
+    :cond_10
+    :goto_10
+    return v1
 .end method
 
 .method private openingRadius()F
@@ -5925,6 +5982,44 @@
     invoke-virtual {p0}, LAnyGlass;->kick()V
 
     return-void
+.end method
+
+.method static travels()Z
+    .registers 2
+
+    invoke-static {}, LAnyGlass;->live()LAnyGlass;
+
+    move-result-object v0
+
+    if-nez v0, :cond_8
+
+    const/4 v1, 0x0
+
+    goto :goto_c
+
+    :cond_8
+    invoke-direct {v0}, LAnyGlass;->behavior()Lcom/google/android/material/bottomsheet/BottomSheetBehavior;
+
+    move-result-object v1
+
+    :goto_c
+    if-eqz v1, :cond_16
+
+    invoke-direct {v0, v1}, LAnyGlass;->moves(Lcom/google/android/material/bottomsheet/BottomSheetBehavior;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_16
+
+    const/4 v0, 0x1
+
+    goto :goto_17
+
+    :cond_16
+    const/4 v0, 0x0
+
+    :goto_17
+    return v0
 .end method
 
 .method private widenPlay(I)V

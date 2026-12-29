@@ -161,7 +161,38 @@ def glass(names):
                 lambda l: "invoke-static {%s}, LAnyFollow;->leave(%s%s)V" % (
                     ", ".join(registers(l)), names.classes["Lapple/Player;"],
                     names.classes["Lapple/Player$Listener;"]))
-    return {c.name: text}
+
+    size, read = names.cover_size, names.cover_read
+    sizes = at_start(names.code.text(size.owner), size.sign, 1, """
+    invoke-static/range {p0 .. p3}, LAnyArt;->waits(%s%sIZ)Z
+    move-result v0
+    if-eqz v0, :any_now
+    return-void
+    :any_now
+""" % (size.owner, n.VIEW))
+    sizes = swap(sizes, size.sign, "where the cover's size starts to change",
+                 lambda l: op(l).startswith("invoke") and target(l) == "Landroid/animation/AnimatorSet;->start()V",
+                 lambda l: "invoke-static {%s}, LAnyArt;->start(Landroid/animation/AnimatorSet;)V" % registers(l)[0])
+    watcher = at_start(names.code.text(read.owner), read.sign, 0, """
+    invoke-static/range {p1 .. p1}, LAnyArt;->settle(%s)V
+""" % n.VIEW)
+    move, cover = names.cover_move, names.cover_view.ref
+    a, _ = span(watcher, move.sign)
+    head = watcher[a:watcher.index("\n", a)]
+    watcher = watcher[:a] + head.replace(" %s(" % move.name, " any_%s(" % move.name) + watcher[a + len(head):] + """
+
+%(head)s
+    .locals 1
+
+    iget-object v0, p0, %(cover)s
+    invoke-static {v0}, LAnyArt;->moving(%(view)s)V
+    invoke-virtual {p0, p1}, %(own)s->any_%(sign)s
+    iget-object v0, p0, %(cover)s
+    invoke-static {v0, p1}, LAnyArt;->moved(%(view)sF)V
+    return-void
+.end method
+""" % {"head": head, "cover": cover, "view": n.VIEW, "own": move.owner, "sign": move.sign}
+    return {c.name: text, size.owner: sizes, read.owner: watcher}
 
 
 def menus(names):
