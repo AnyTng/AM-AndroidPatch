@@ -3,6 +3,14 @@
 .source "AnyStar.java"
 
 
+# annotations
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        LAnyStar$Icon;
+    }
+.end annotation
+
+
 # static fields
 .field private static final LATE:J = 0xbb8L
 
@@ -33,6 +41,115 @@
 
     iput-object v0, p0, LAnyStar;->at:[I
 
+    return-void
+.end method
+
+.method private dress(Landroid/view/View;)V
+    .registers 8
+
+    invoke-virtual {p1}, Landroid/view/View;->getVisibility()I
+
+    move-result v0
+
+    if-nez v0, :cond_57
+
+    invoke-static {p1}, LAnyStar;->list(Landroid/view/View;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_57
+
+    instance-of v0, p1, Landroid/view/ViewGroup;
+
+    if-nez v0, :cond_11
+
+    goto :goto_57
+
+    :cond_11
+    check-cast p1, Landroid/view/ViewGroup;
+
+    invoke-virtual {p1}, Landroid/view/ViewGroup;->getChildCount()I
+
+    move-result v0
+
+    add-int/lit8 v0, v0, -0x1
+
+    const/4 v1, 0x0
+
+    move-object v2, v1
+
+    :goto_1b
+    if-ltz v0, :cond_47
+
+    invoke-virtual {p1, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Landroid/view/View;->getId()I
+
+    move-result v4
+
+    iget v5, p0, LAnyStar;->starId:I
+
+    if-ne v4, v5, :cond_31
+
+    instance-of v4, v3, Landroid/widget/ImageView;
+
+    if-eqz v4, :cond_31
+
+    check-cast v3, Landroid/widget/ImageView;
+
+    move-object v1, v3
+
+    goto :goto_44
+
+    :cond_31
+    invoke-virtual {v3}, Landroid/view/View;->getId()I
+
+    move-result v4
+
+    iget v5, p0, LAnyStar;->moreId:I
+
+    if-ne v4, v5, :cond_41
+
+    instance-of v4, v3, Landroid/widget/ImageView;
+
+    if-eqz v4, :cond_41
+
+    check-cast v3, Landroid/widget/ImageView;
+
+    move-object v2, v3
+
+    goto :goto_44
+
+    :cond_41
+    invoke-direct {p0, v3}, LAnyStar;->dress(Landroid/view/View;)V
+
+    :goto_44
+    add-int/lit8 v0, v0, -0x1
+
+    goto :goto_1b
+
+    :cond_47
+    if-nez v1, :cond_4a
+
+    return-void
+
+    :cond_4a
+    invoke-direct {p0, v1}, LAnyStar;->filled(Landroid/view/View;)Z
+
+    move-result p1
+
+    invoke-static {v1, p1}, LAnyStar;->wear(Landroid/widget/ImageView;I)V
+
+    if-eqz v2, :cond_57
+
+    const/4 p1, 0x2
+
+    invoke-static {v2, p1}, LAnyStar;->wear(Landroid/widget/ImageView;I)V
+
+    :cond_57
+    :goto_57
     return-void
 .end method
 
@@ -77,11 +194,17 @@
 
     const/4 v1, 0x0
 
-    if-eqz v0, :cond_8
+    if-nez v0, :cond_63
 
-    return-object v1
+    invoke-static {p1}, LAnyStar;->list(Landroid/view/View;)Z
 
-    :cond_8
+    move-result v0
+
+    if-eqz v0, :cond_e
+
+    goto :goto_63
+
+    :cond_e
     invoke-virtual {p1}, Landroid/view/View;->getId()I
 
     move-result v0
@@ -90,74 +213,8 @@
 
     const/4 v3, 0x1
 
-    if-eq v0, v2, :cond_48
+    if-ne v0, v2, :cond_48
 
-    iget v2, p0, LAnyStar;->moreId:I
-
-    if-ne v0, v2, :cond_2c
-
-    invoke-virtual {p1}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
-
-    move-result-object v0
-
-    instance-of v0, v0, Landroid/view/View;
-
-    if-eqz v0, :cond_2c
-
-    invoke-virtual {p1}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
-
-    move-result-object v0
-
-    check-cast v0, Landroid/view/View;
-
-    iget v2, p0, LAnyStar;->starId:I
-
-    invoke-virtual {v0, v2}, Landroid/view/View;->findViewById(I)Landroid/view/View;
-
-    move-result-object v0
-
-    if-eqz v0, :cond_2c
-
-    goto :goto_48
-
-    :cond_2c
-    instance-of v0, p1, Landroid/view/ViewGroup;
-
-    if-eqz v0, :cond_47
-
-    check-cast p1, Landroid/view/ViewGroup;
-
-    invoke-virtual {p1}, Landroid/view/ViewGroup;->getChildCount()I
-
-    move-result v0
-
-    sub-int/2addr v0, v3
-
-    :goto_37
-    if-ltz v0, :cond_47
-
-    invoke-virtual {p1, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
-
-    move-result-object v2
-
-    invoke-direct {p0, v2, p2, p3}, LAnyStar;->find(Landroid/view/View;FF)Landroid/view/View;
-
-    move-result-object v2
-
-    if-eqz v2, :cond_44
-
-    return-object v2
-
-    :cond_44
-    add-int/lit8 v0, v0, -0x1
-
-    goto :goto_37
-
-    :cond_47
-    return-object v1
-
-    :cond_48
-    :goto_48
     iget-object v0, p0, LAnyStar;->at:[I
 
     invoke-virtual {p1, v0}, Landroid/view/View;->getLocationInWindow([I)V
@@ -172,7 +229,7 @@
 
     cmpl-float v4, p2, v4
 
-    if-ltz v4, :cond_77
+    if-ltz v4, :cond_46
 
     aget v0, v0, v3
 
@@ -180,7 +237,7 @@
 
     cmpl-float v0, p3, v0
 
-    if-ltz v0, :cond_77
+    if-ltz v0, :cond_46
 
     invoke-virtual {p1}, Landroid/view/View;->getWidth()I
 
@@ -192,7 +249,7 @@
 
     cmpg-float p2, p2, v0
 
-    if-gez p2, :cond_77
+    if-gez p2, :cond_46
 
     iget-object p2, p0, LAnyStar;->at:[I
 
@@ -208,15 +265,52 @@
 
     cmpg-float p2, p3, p2
 
-    if-gez p2, :cond_77
+    if-gez p2, :cond_46
 
-    goto :goto_78
+    goto :goto_47
 
-    :cond_77
+    :cond_46
     move-object p1, v1
 
-    :goto_78
+    :goto_47
     return-object p1
+
+    :cond_48
+    instance-of v0, p1, Landroid/view/ViewGroup;
+
+    if-eqz v0, :cond_63
+
+    check-cast p1, Landroid/view/ViewGroup;
+
+    invoke-virtual {p1}, Landroid/view/ViewGroup;->getChildCount()I
+
+    move-result v0
+
+    sub-int/2addr v0, v3
+
+    :goto_53
+    if-ltz v0, :cond_63
+
+    invoke-virtual {p1, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-direct {p0, v2, p2, p3}, LAnyStar;->find(Landroid/view/View;FF)Landroid/view/View;
+
+    move-result-object v2
+
+    if-eqz v2, :cond_60
+
+    return-object v2
+
+    :cond_60
+    add-int/lit8 v0, v0, -0x1
+
+    goto :goto_53
+
+    :cond_63
+    :goto_63
+    return-object v1
 .end method
 
 .method private static jump(Landroid/view/View;)V
@@ -313,6 +407,97 @@
     return-void
 .end method
 
+.method private static list(Landroid/view/View;)Z
+    .registers 1
+
+    instance-of p0, p0, Landroidx/recyclerview/widget/RecyclerView;
+
+    return p0
+.end method
+
+.method private ready(Landroid/view/View;)Z
+    .registers 5
+
+    iget-object v0, p0, LAnyStar;->undo:Ljava/lang/String;
+
+    if-nez v0, :cond_35
+
+    invoke-virtual {p1}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v0
+
+    invoke-virtual {p1}, Landroid/view/View;->getContext()Landroid/content/Context;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+
+    move-result-object p1
+
+    const-string v1, "list_favorite_icon"
+
+    const-string v2, "id"
+
+    invoke-virtual {v0, v1, v2, p1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result v1
+
+    iput v1, p0, LAnyStar;->starId:I
+
+    const-string v1, "list_left_icon"
+
+    invoke-virtual {v0, v1, v2, p1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result v1
+
+    iput v1, p0, LAnyStar;->moreId:I
+
+    const-string v1, "undo_favorite_button"
+
+    const-string v2, "string"
+
+    invoke-virtual {v0, v1, v2, p1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result p1
+
+    if-nez p1, :cond_2f
+
+    const-string p1, ""
+
+    goto :goto_33
+
+    :cond_2f
+    invoke-virtual {v0, p1}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+
+    move-result-object p1
+
+    :goto_33
+    iput-object p1, p0, LAnyStar;->undo:Ljava/lang/String;
+
+    :cond_35
+    iget p1, p0, LAnyStar;->starId:I
+
+    if-eqz p1, :cond_43
+
+    iget-object p1, p0, LAnyStar;->undo:Ljava/lang/String;
+
+    invoke-virtual {p1}, Ljava/lang/String;->isEmpty()Z
+
+    move-result p1
+
+    if-nez p1, :cond_43
+
+    const/4 p1, 0x1
+
+    goto :goto_44
+
+    :cond_43
+    const/4 p1, 0x0
+
+    :goto_44
+    return p1
+.end method
+
 .method private static sizes()[Landroid/animation/Keyframe;
     .registers 8
 
@@ -403,185 +588,172 @@
     .end array-data
 .end method
 
+.method private static wear(Landroid/widget/ImageView;I)V
+    .registers 6
 
-# virtual methods
-.method sync()V
-    .registers 8
+    invoke-virtual {p0}, Landroid/widget/ImageView;->getDrawable()Landroid/graphics/drawable/Drawable;
 
-    iget-object v0, p0, LAnyStar;->tapped:Landroid/view/View;
+    move-result-object v0
 
-    if-nez v0, :cond_5
+    if-eqz v0, :cond_22
 
-    return-void
+    instance-of v1, v0, LAnyStar$Icon;
 
-    :cond_5
-    invoke-direct {p0, v0}, LAnyStar;->filled(Landroid/view/View;)Z
+    if-eqz v1, :cond_10
 
-    move-result v1
+    check-cast v0, LAnyStar$Icon;
 
-    const/4 v2, 0x0
+    iget v0, v0, LAnyStar$Icon;->kind:I
 
-    if-eqz v1, :cond_12
+    if-eq v0, p1, :cond_22
 
-    iput-object v2, p0, LAnyStar;->tapped:Landroid/view/View;
+    :cond_10
+    new-instance v0, LAnyStar$Icon;
 
-    invoke-static {v0}, LAnyStar;->jump(Landroid/view/View;)V
+    invoke-virtual {p0}, Landroid/widget/ImageView;->getResources()Landroid/content/res/Resources;
 
-    goto :goto_27
+    move-result-object v1
 
-    :cond_12
-    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
+    invoke-virtual {v1}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
 
-    move-result-wide v3
+    move-result-object v1
 
-    iget-wide v5, p0, LAnyStar;->since:J
+    iget v1, v1, Landroid/util/DisplayMetrics;->density:F
 
-    sub-long/2addr v3, v5
+    invoke-direct {v0, p1, v1}, LAnyStar$Icon;-><init>(IF)V
 
-    const-wide/16 v5, 0xbb8
+    invoke-virtual {p0, v0}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
 
-    cmp-long v1, v3, v5
+    :cond_22
+    invoke-virtual {p0}, Landroid/widget/ImageView;->getBackground()Landroid/graphics/drawable/Drawable;
 
-    if-gtz v1, :cond_25
+    move-result-object p1
 
-    invoke-virtual {v0}, Landroid/view/View;->isAttachedToWindow()Z
+    if-eqz p1, :cond_3f
+
+    invoke-virtual {p0}, Landroid/widget/ImageView;->getPaddingLeft()I
+
+    move-result p1
+
+    invoke-virtual {p0}, Landroid/widget/ImageView;->getPaddingTop()I
 
     move-result v0
 
-    if-nez v0, :cond_27
+    invoke-virtual {p0}, Landroid/widget/ImageView;->getPaddingRight()I
 
-    :cond_25
-    iput-object v2, p0, LAnyStar;->tapped:Landroid/view/View;
+    move-result v1
 
-    :cond_27
-    :goto_27
+    invoke-virtual {p0}, Landroid/widget/ImageView;->getPaddingBottom()I
+
+    move-result v2
+
+    const/4 v3, 0x0
+
+    invoke-virtual {p0, v3}, Landroid/widget/ImageView;->setBackground(Landroid/graphics/drawable/Drawable;)V
+
+    invoke-virtual {p0, p1, v0, v1, v2}, Landroid/widget/ImageView;->setPadding(IIII)V
+
+    :cond_3f
+    return-void
+.end method
+
+
+# virtual methods
+.method sync(Landroid/view/View;)V
+    .registers 8
+
+    invoke-direct {p0, p1}, LAnyStar;->ready(Landroid/view/View;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_7
+
+    return-void
+
+    :cond_7
+    invoke-direct {p0, p1}, LAnyStar;->dress(Landroid/view/View;)V
+
+    iget-object p1, p0, LAnyStar;->tapped:Landroid/view/View;
+
+    if-nez p1, :cond_f
+
+    return-void
+
+    :cond_f
+    invoke-direct {p0, p1}, LAnyStar;->filled(Landroid/view/View;)Z
+
+    move-result v0
+
+    const/4 v1, 0x0
+
+    if-eqz v0, :cond_1c
+
+    iput-object v1, p0, LAnyStar;->tapped:Landroid/view/View;
+
+    invoke-static {p1}, LAnyStar;->jump(Landroid/view/View;)V
+
+    goto :goto_31
+
+    :cond_1c
+    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
+
+    move-result-wide v2
+
+    iget-wide v4, p0, LAnyStar;->since:J
+
+    sub-long/2addr v2, v4
+
+    const-wide/16 v4, 0xbb8
+
+    cmp-long v0, v2, v4
+
+    if-gtz v0, :cond_2f
+
+    invoke-virtual {p1}, Landroid/view/View;->isAttachedToWindow()Z
+
+    move-result p1
+
+    if-nez p1, :cond_31
+
+    :cond_2f
+    iput-object v1, p0, LAnyStar;->tapped:Landroid/view/View;
+
+    :cond_31
+    :goto_31
     return-void
 .end method
 
 .method touch(Landroid/view/View;FF)V
-    .registers 8
+    .registers 5
 
-    iget-object v0, p0, LAnyStar;->undo:Ljava/lang/String;
-
-    if-nez v0, :cond_35
-
-    invoke-virtual {p1}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
-
-    move-result-object v0
-
-    invoke-virtual {p1}, Landroid/view/View;->getContext()Landroid/content/Context;
-
-    move-result-object v1
-
-    invoke-virtual {v1}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
-
-    move-result-object v1
-
-    const-string v2, "list_favorite_icon"
-
-    const-string v3, "id"
-
-    invoke-virtual {v0, v2, v3, v1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
-
-    move-result v2
-
-    iput v2, p0, LAnyStar;->starId:I
-
-    const-string v2, "list_left_icon"
-
-    invoke-virtual {v0, v2, v3, v1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
-
-    move-result v2
-
-    iput v2, p0, LAnyStar;->moreId:I
-
-    const-string v2, "undo_favorite_button"
-
-    const-string v3, "string"
-
-    invoke-virtual {v0, v2, v3, v1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
-
-    move-result v1
-
-    if-nez v1, :cond_2f
-
-    const-string v0, ""
-
-    goto :goto_33
-
-    :cond_2f
-    invoke-virtual {v0, v1}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
-
-    move-result-object v0
-
-    :goto_33
-    iput-object v0, p0, LAnyStar;->undo:Ljava/lang/String;
-
-    :cond_35
     const/4 v0, 0x0
 
     iput-object v0, p0, LAnyStar;->tapped:Landroid/view/View;
 
-    iget v1, p0, LAnyStar;->starId:I
+    invoke-direct {p0, p1}, LAnyStar;->ready(Landroid/view/View;)Z
 
-    if-nez v1, :cond_3d
+    move-result v0
+
+    if-nez v0, :cond_a
 
     return-void
 
-    :cond_3d
+    :cond_a
     invoke-direct {p0, p1, p2, p3}, LAnyStar;->find(Landroid/view/View;FF)Landroid/view/View;
 
     move-result-object p1
 
-    if-nez p1, :cond_44
-
-    return-void
-
-    :cond_44
-    invoke-virtual {p1}, Landroid/view/View;->getBackground()Landroid/graphics/drawable/Drawable;
-
-    move-result-object p2
-
-    if-eqz p2, :cond_60
-
-    invoke-virtual {p1}, Landroid/view/View;->getPaddingLeft()I
-
-    move-result p2
-
-    invoke-virtual {p1}, Landroid/view/View;->getPaddingTop()I
-
-    move-result p3
-
-    invoke-virtual {p1}, Landroid/view/View;->getPaddingRight()I
-
-    move-result v1
-
-    invoke-virtual {p1}, Landroid/view/View;->getPaddingBottom()I
-
-    move-result v2
-
-    invoke-virtual {p1, v0}, Landroid/view/View;->setBackground(Landroid/graphics/drawable/Drawable;)V
-
-    invoke-virtual {p1, p2, p3, v1, v2}, Landroid/view/View;->setPadding(IIII)V
-
-    :cond_60
-    invoke-virtual {p1}, Landroid/view/View;->getId()I
-
-    move-result p2
-
-    iget p3, p0, LAnyStar;->starId:I
-
-    if-ne p2, p3, :cond_77
+    if-eqz p1, :cond_1f
 
     invoke-direct {p0, p1}, LAnyStar;->filled(Landroid/view/View;)Z
 
     move-result p2
 
-    if-eqz p2, :cond_6f
+    if-eqz p2, :cond_17
 
-    goto :goto_77
+    goto :goto_1f
 
-    :cond_6f
+    :cond_17
     iput-object p1, p0, LAnyStar;->tapped:Landroid/view/View;
 
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
@@ -590,7 +762,7 @@
 
     iput-wide p1, p0, LAnyStar;->since:J
 
-    :cond_77
-    :goto_77
+    :cond_1f
+    :goto_1f
     return-void
 .end method

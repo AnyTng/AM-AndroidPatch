@@ -5690,7 +5690,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_100
+    if-eqz v0, :cond_102
 
     iget-object v0, p0, LAnyGlass;->root:Landroid/view/ViewGroup;
 
@@ -5700,7 +5700,7 @@
 
     if-nez v0, :cond_12
 
-    goto/16 :goto_100
+    goto/16 :goto_102
 
     :cond_12
     iget-object v0, p0, LAnyGlass;->nav:Lapple/NavigationBar;
@@ -5891,7 +5891,7 @@
 
     cmpl-float v0, v0, v1
 
-    if-lez v0, :cond_de
+    if-lez v0, :cond_e0
 
     iget-object v0, p0, LAnyGlass;->lyrics:LAnyLyrics;
 
@@ -5901,16 +5901,18 @@
 
     iget-object v0, p0, LAnyGlass;->star:LAnyStar;
 
-    invoke-virtual {v0}, LAnyStar;->sync()V
+    iget-object v1, p0, LAnyGlass;->sheet:Landroid/view/ViewGroup;
 
-    :cond_de
+    invoke-virtual {v0, v1}, LAnyStar;->sync(Landroid/view/View;)V
+
+    :cond_e0
     iget-boolean v0, p0, LAnyGlass;->small:Z
 
-    if-eqz v0, :cond_100
+    if-eqz v0, :cond_102
 
     iget-boolean v0, p0, LAnyGlass;->pullingDown:Z
 
-    if-eqz v0, :cond_100
+    if-eqz v0, :cond_102
 
     iget-object v0, p0, LAnyGlass;->scroller:Ljava/lang/ref/WeakReference;
 
@@ -5920,13 +5922,13 @@
 
     check-cast v0, Landroid/view/View;
 
-    if-eqz v0, :cond_fd
+    if-eqz v0, :cond_ff
 
     invoke-virtual {v0}, Landroid/view/View;->isAttachedToWindow()Z
 
     move-result v1
 
-    if-eqz v1, :cond_fd
+    if-eqz v1, :cond_ff
 
     const/4 v1, -0x1
 
@@ -5934,13 +5936,13 @@
 
     move-result v0
 
-    if-nez v0, :cond_100
+    if-nez v0, :cond_102
 
-    :cond_fd
+    :cond_ff
     invoke-virtual {p0, v3}, LAnyGlass;->shrink(Z)V
 
-    :cond_100
-    :goto_100
+    :cond_102
+    :goto_102
     return-void
 .end method
 

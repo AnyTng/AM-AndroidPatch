@@ -392,7 +392,7 @@ public final class AnyGlass implements AnyGround, Choreographer.FrameCallback, V
         holdMini();
         if (open > 0f) {
             lyrics.sync(sheet);
-            star.sync();
+            star.sync(sheet);
         }
         if (small && pullingDown) {
             View v = scroller.get();
