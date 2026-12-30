@@ -66,7 +66,7 @@
     iget-object p1, p0, LAnyMenu$9;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {p1}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+    invoke-static {p1}, LAnyMenu;->access$600(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object p1
 
@@ -101,12 +101,12 @@
     add-long/2addr v0, v2
 
     # setter for: LAnyMenu;->leaving:J
-    invoke-static {v0, v1}, LAnyMenu;->access$602(J)J
+    invoke-static {v0, v1}, LAnyMenu;->access$702(J)J
 
     iget-object p1, p0, LAnyMenu$9;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->root:Landroid/view/View;
-    invoke-static {p1}, LAnyMenu;->access$700(LAnyMenu;)Landroid/view/View;
+    invoke-static {p1}, LAnyMenu;->access$800(LAnyMenu;)Landroid/view/View;
 
     move-result-object p1
 

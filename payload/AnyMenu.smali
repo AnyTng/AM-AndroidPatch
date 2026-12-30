@@ -15,10 +15,10 @@
         LAnyMenu$Choice;,
         LAnyMenu$Rows;,
         LAnyMenu$Tick;,
-        LAnyMenu$Card;,
         LAnyMenu$Item;,
         LAnyMenu$Stroke;,
-        LAnyMenu$Arrow;
+        LAnyMenu$Arrow;,
+        LAnyMenu$Card;
     }
 .end annotation
 
@@ -43,6 +43,8 @@
 .field private static final LARGEST_BUTTON:F = 72.0f
 
 .field private static final LATEST:F = 0.06f
+
+.field private static final LOOKS:I = 0x64
 
 .field private static final NEAR:F = 8.0f
 
@@ -1342,6 +1344,14 @@
     return p0
 .end method
 
+.method static synthetic access$1002(LAnyMenu;Z)Z
+    .registers 2
+
+    iput-boolean p1, p0, LAnyMenu;->shows:Z
+
+    return p1
+.end method
+
 .method static synthetic access$1100(LAnyMenu;)LAnyMaterial;
     .registers 1
 
@@ -1416,7 +1426,23 @@
     return-object p1
 .end method
 
-.method static synthetic access$1900(LAnyMenu;)Landroid/view/View;
+.method static synthetic access$1900(LAnyMenu;)Ljava/lang/Runnable;
+    .registers 1
+
+    iget-object p0, p0, LAnyMenu;->look:Ljava/lang/Runnable;
+
+    return-object p0
+.end method
+
+.method static synthetic access$200(LAnyMenu;)Z
+    .registers 1
+
+    iget-boolean p0, p0, LAnyMenu;->gone:Z
+
+    return p0
+.end method
+
+.method static synthetic access$2000(LAnyMenu;)Landroid/view/View;
     .registers 1
 
     iget-object p0, p0, LAnyMenu;->chosen:Landroid/view/View;
@@ -1424,7 +1450,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$1902(LAnyMenu;Landroid/view/View;)Landroid/view/View;
+.method static synthetic access$2002(LAnyMenu;Landroid/view/View;)Landroid/view/View;
     .registers 2
 
     iput-object p1, p0, LAnyMenu;->chosen:Landroid/view/View;
@@ -1432,15 +1458,7 @@
     return-object p1
 .end method
 
-.method static synthetic access$200(LAnyMenu;)V
-    .registers 1
-
-    invoke-direct {p0}, LAnyMenu;->kick()V
-
-    return-void
-.end method
-
-.method static synthetic access$2000(LAnyMenu;)LAnyDrop;
+.method static synthetic access$2100(LAnyMenu;)LAnyDrop;
     .registers 1
 
     iget-object p0, p0, LAnyMenu;->drop:LAnyDrop;
@@ -1448,7 +1466,15 @@
     return-object p0
 .end method
 
-.method static synthetic access$2100(LAnyMenu;)LAnyHold;
+.method static synthetic access$2200(LAnyMenu;)V
+    .registers 1
+
+    invoke-direct {p0}, LAnyMenu;->kick()V
+
+    return-void
+.end method
+
+.method static synthetic access$2300(LAnyMenu;)LAnyHold;
     .registers 1
 
     iget-object p0, p0, LAnyMenu;->hold:LAnyHold;
@@ -1456,7 +1482,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$2200()F
+.method static synthetic access$2400()F
     .registers 1
 
     sget v0, LAnyMenu;->downX:F
@@ -1464,7 +1490,7 @@
     return v0
 .end method
 
-.method static synthetic access$2300()F
+.method static synthetic access$2500()F
     .registers 1
 
     sget v0, LAnyMenu;->downY:F
@@ -1472,7 +1498,7 @@
     return v0
 .end method
 
-.method static synthetic access$2400(LAnyMenu;Landroid/view/ViewGroup;)Ljava/util/List;
+.method static synthetic access$2600(LAnyMenu;Landroid/view/ViewGroup;)Ljava/util/List;
     .registers 2
 
     invoke-direct {p0, p1}, LAnyMenu;->read(Landroid/view/ViewGroup;)Ljava/util/List;
@@ -1482,7 +1508,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$2500(LAnyMenu;Ljava/util/List;)V
+.method static synthetic access$2700(LAnyMenu;Ljava/util/List;)V
     .registers 2
 
     invoke-direct {p0, p1}, LAnyMenu;->fill(Ljava/util/List;)V
@@ -1490,7 +1516,7 @@
     return-void
 .end method
 
-.method static synthetic access$2600(LAnyMenu;)V
+.method static synthetic access$2800(LAnyMenu;)V
     .registers 1
 
     invoke-direct {p0}, LAnyMenu;->start()V
@@ -1498,7 +1524,7 @@
     return-void
 .end method
 
-.method static synthetic access$2700(LAnyMenu;)F
+.method static synthetic access$2900(LAnyMenu;)F
     .registers 1
 
     iget p0, p0, LAnyMenu;->iconX:F
@@ -1506,7 +1532,7 @@
     return p0
 .end method
 
-.method static synthetic access$2800(LAnyMenu;)F
+.method static synthetic access$3000(LAnyMenu;)F
     .registers 1
 
     iget p0, p0, LAnyMenu;->iconY:F
@@ -1514,7 +1540,7 @@
     return p0
 .end method
 
-.method static synthetic access$2900(LAnyMenu;)Z
+.method static synthetic access$3100(LAnyMenu;)Z
     .registers 1
 
     iget-boolean p0, p0, LAnyMenu;->moves:Z
@@ -1522,23 +1548,7 @@
     return p0
 .end method
 
-.method static synthetic access$300(LAnyMenu;)Z
-    .registers 1
-
-    iget-boolean p0, p0, LAnyMenu;->started:Z
-
-    return p0
-.end method
-
-.method static synthetic access$3000(LAnyMenu;)Z
-    .registers 1
-
-    iget-boolean p0, p0, LAnyMenu;->gone:Z
-
-    return p0
-.end method
-
-.method static synthetic access$3100(LAnyMenu;)Z
+.method static synthetic access$3200(LAnyMenu;)Z
     .registers 1
 
     iget-boolean p0, p0, LAnyMenu;->paused:Z
@@ -1546,7 +1556,7 @@
     return p0
 .end method
 
-.method static synthetic access$3102(LAnyMenu;Z)Z
+.method static synthetic access$3202(LAnyMenu;Z)Z
     .registers 2
 
     iput-boolean p1, p0, LAnyMenu;->paused:Z
@@ -1554,7 +1564,7 @@
     return p1
 .end method
 
-.method static synthetic access$3200(LAnyMenu;)Landroid/graphics/RenderNode;
+.method static synthetic access$3300(LAnyMenu;)Landroid/graphics/RenderNode;
     .registers 1
 
     iget-object p0, p0, LAnyMenu;->page:Landroid/graphics/RenderNode;
@@ -1562,7 +1572,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$3300(LAnyMenu;)V
+.method static synthetic access$3400(LAnyMenu;)V
     .registers 1
 
     invoke-direct {p0}, LAnyMenu;->picturePage()V
@@ -1570,7 +1580,7 @@
     return-void
 .end method
 
-.method static synthetic access$3400(LAnyMenu;)F
+.method static synthetic access$3500(LAnyMenu;)F
     .registers 1
 
     iget p0, p0, LAnyMenu;->flash:F
@@ -1578,7 +1588,7 @@
     return p0
 .end method
 
-.method static synthetic access$3600(LAnyMenu;)LAnyMenu$Below;
+.method static synthetic access$3700(LAnyMenu;)LAnyMenu$Below;
     .registers 1
 
     iget-object p0, p0, LAnyMenu;->below:LAnyMenu$Below;
@@ -1586,7 +1596,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$3700(LAnyMenu;)F
+.method static synthetic access$3800(LAnyMenu;)F
     .registers 1
 
     iget p0, p0, LAnyMenu;->iconAlpha:F
@@ -1594,7 +1604,7 @@
     return p0
 .end method
 
-.method static synthetic access$3800(LAnyMenu;)Landroid/graphics/Picture;
+.method static synthetic access$3900(LAnyMenu;)Landroid/graphics/Picture;
     .registers 1
 
     iget-object p0, p0, LAnyMenu;->icon:Landroid/graphics/Picture;
@@ -1602,7 +1612,15 @@
     return-object p0
 .end method
 
-.method static synthetic access$3900(LAnyMenu;)Landroid/view/View;
+.method static synthetic access$400(LAnyMenu;)Z
+    .registers 1
+
+    iget-boolean p0, p0, LAnyMenu;->started:Z
+
+    return p0
+.end method
+
+.method static synthetic access$4000(LAnyMenu;)Landroid/view/View;
     .registers 1
 
     iget-object p0, p0, LAnyMenu;->button:Landroid/view/View;
@@ -1610,7 +1628,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$4002(LAnyMenu;Z)Z
+.method static synthetic access$4102(LAnyMenu;Z)Z
     .registers 2
 
     iput-boolean p1, p0, LAnyMenu;->back:Z
@@ -1618,7 +1636,7 @@
     return p1
 .end method
 
-.method static synthetic access$4100(Landroid/view/View;)Landroid/view/View;
+.method static synthetic access$4200(Landroid/view/View;)Landroid/view/View;
     .registers 1
 
     invoke-static {p0}, LAnyMenu;->tappable(Landroid/view/View;)Landroid/view/View;
@@ -1628,7 +1646,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$4200(LAnyMenu;)Z
+.method static synthetic access$4300(LAnyMenu;)Z
     .registers 1
 
     iget-boolean p0, p0, LAnyMenu;->nests:Z
@@ -1636,7 +1654,7 @@
     return p0
 .end method
 
-.method static synthetic access$4202(LAnyMenu;Z)Z
+.method static synthetic access$4302(LAnyMenu;Z)Z
     .registers 2
 
     iput-boolean p1, p0, LAnyMenu;->nests:Z
@@ -1644,7 +1662,7 @@
     return p1
 .end method
 
-.method static synthetic access$4300()Ljava/util/List;
+.method static synthetic access$4400()Ljava/util/List;
     .registers 1
 
     sget-object v0, LAnyMenu;->NESTS:Ljava/util/List;
@@ -1652,7 +1670,7 @@
     return-object v0
 .end method
 
-.method static synthetic access$4400(LAnyMenu;)LAnyMenu;
+.method static synthetic access$4500(LAnyMenu;)LAnyMenu;
     .registers 1
 
     iget-object p0, p0, LAnyMenu;->inner:LAnyMenu;
@@ -1660,7 +1678,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$4500(LAnyMenu;Z)V
+.method static synthetic access$4600(LAnyMenu;Z)V
     .registers 2
 
     invoke-direct {p0, p1}, LAnyMenu;->release(Z)V
@@ -1668,7 +1686,7 @@
     return-void
 .end method
 
-.method static synthetic access$4800(Landroid/widget/ImageView;)Z
+.method static synthetic access$5000(Landroid/widget/ImageView;)Z
     .registers 1
 
     invoke-static {p0}, LAnyMenu;->loaded(Landroid/widget/ImageView;)Z
@@ -1678,7 +1696,7 @@
     return p0
 .end method
 
-.method static synthetic access$4900(LAnyMenu;Landroid/widget/TextView;Ljava/lang/String;)V
+.method static synthetic access$5100(LAnyMenu;Landroid/widget/TextView;Ljava/lang/String;)V
     .registers 3
 
     invoke-direct {p0, p1, p2}, LAnyMenu;->font(Landroid/widget/TextView;Ljava/lang/String;)V
@@ -1686,15 +1704,7 @@
     return-void
 .end method
 
-.method static synthetic access$500(LAnyMenu;)LAnyMenu$Anchor;
-    .registers 1
-
-    iget-object p0, p0, LAnyMenu;->anchor:LAnyMenu$Anchor;
-
-    return-object p0
-.end method
-
-.method static synthetic access$5100(LAnyMenu;)Lcom/apple/android/music/common/actionsheet/ActionSheetDialogFragment;
+.method static synthetic access$5300(LAnyMenu;)Lcom/apple/android/music/common/actionsheet/ActionSheetDialogFragment;
     .registers 1
 
     iget-object p0, p0, LAnyMenu;->sheet:Lcom/apple/android/music/common/actionsheet/ActionSheetDialogFragment;
@@ -1702,7 +1712,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$5200()[[Ljava/lang/String;
+.method static synthetic access$5400()[[Ljava/lang/String;
     .registers 1
 
     sget-object v0, LAnyMenu;->TOP:[[Ljava/lang/String;
@@ -1710,7 +1720,7 @@
     return-object v0
 .end method
 
-.method static synthetic access$5300()[[Ljava/lang/String;
+.method static synthetic access$5500()[[Ljava/lang/String;
     .registers 1
 
     sget-object v0, LAnyMenu;->GROUPS:[[Ljava/lang/String;
@@ -1718,7 +1728,7 @@
     return-object v0
 .end method
 
-.method static synthetic access$5400(LAnyMenu;Ljava/lang/String;)I
+.method static synthetic access$5600(LAnyMenu;Ljava/lang/String;)I
     .registers 2
 
     invoke-direct {p0, p1}, LAnyMenu;->id(Ljava/lang/String;)I
@@ -1728,7 +1738,7 @@
     return p0
 .end method
 
-.method static synthetic access$5600(Landroid/view/View;)Z
+.method static synthetic access$5800(Landroid/view/View;)Z
     .registers 1
 
     invoke-static {p0}, LAnyMenu;->inBar(Landroid/view/View;)Z
@@ -1738,7 +1748,7 @@
     return p0
 .end method
 
-.method static synthetic access$5700(LAnyMenu;Landroid/view/View;)Landroid/widget/ImageView;
+.method static synthetic access$5900(LAnyMenu;Landroid/view/View;)Landroid/widget/ImageView;
     .registers 2
 
     invoke-direct {p0, p1}, LAnyMenu;->picture(Landroid/view/View;)Landroid/widget/ImageView;
@@ -1748,7 +1758,15 @@
     return-object p0
 .end method
 
-.method static synthetic access$5800(LAnyMenu;Landroid/widget/TextView;)V
+.method static synthetic access$600(LAnyMenu;)LAnyMenu$Anchor;
+    .registers 1
+
+    iget-object p0, p0, LAnyMenu;->anchor:LAnyMenu$Anchor;
+
+    return-object p0
+.end method
+
+.method static synthetic access$6000(LAnyMenu;Landroid/widget/TextView;)V
     .registers 2
 
     invoke-direct {p0, p1}, LAnyMenu;->font(Landroid/widget/TextView;)V
@@ -1756,7 +1774,7 @@
     return-void
 .end method
 
-.method static synthetic access$5900()[Ljava/lang/String;
+.method static synthetic access$6100()[Ljava/lang/String;
     .registers 1
 
     sget-object v0, LAnyMenu;->RED:[Ljava/lang/String;
@@ -1764,7 +1782,7 @@
     return-object v0
 .end method
 
-.method static synthetic access$6000()[[Ljava/lang/String;
+.method static synthetic access$6200()[[Ljava/lang/String;
     .registers 1
 
     sget-object v0, LAnyMenu;->SHORT:[[Ljava/lang/String;
@@ -1772,7 +1790,7 @@
     return-object v0
 .end method
 
-.method static synthetic access$602(J)J
+.method static synthetic access$702(J)J
     .registers 2
 
     sput-wide p0, LAnyMenu;->leaving:J
@@ -1780,20 +1798,12 @@
     return-wide p0
 .end method
 
-.method static synthetic access$700(LAnyMenu;)Landroid/view/View;
+.method static synthetic access$800(LAnyMenu;)Landroid/view/View;
     .registers 1
 
     iget-object p0, p0, LAnyMenu;->root:Landroid/view/View;
 
     return-object p0
-.end method
-
-.method static synthetic access$902(LAnyMenu;Z)Z
-    .registers 2
-
-    iput-boolean p1, p0, LAnyMenu;->shows:Z
-
-    return p1
 .end method
 
 .method private alone()V
@@ -1814,7 +1824,7 @@
     const/4 v2, 0x0
 
     # invokes: LAnyMenu$Stage;->light(Landroid/view/View;Z)V
-    invoke-static {v1, v0, v2}, LAnyMenu$Stage;->access$800(LAnyMenu$Stage;Landroid/view/View;Z)V
+    invoke-static {v1, v0, v2}, LAnyMenu$Stage;->access$900(LAnyMenu$Stage;Landroid/view/View;Z)V
 
     iget-object v0, p0, LAnyMenu;->stage:LAnyMenu$Stage;
 
@@ -4594,7 +4604,7 @@
     iget-object v2, v2, LAnyMenu;->chosen:Landroid/view/View;
 
     # invokes: LAnyMenu$Rows;->title(Landroid/view/View;)Landroid/widget/TextView;
-    invoke-static {v1, v2}, LAnyMenu$Rows;->access$400(LAnyMenu$Rows;Landroid/view/View;)Landroid/widget/TextView;
+    invoke-static {v1, v2}, LAnyMenu$Rows;->access$500(LAnyMenu$Rows;Landroid/view/View;)Landroid/widget/TextView;
 
     move-result-object v1
 
@@ -5319,126 +5329,99 @@
 
     or-int/2addr p1, p2
 
-    iget-object p2, p0, LAnyMenu;->lift:LAnyLift;
-
-    if-eqz p2, :cond_eb
-
-    iget-boolean v1, p0, LAnyMenu;->closing:Z
-
-    if-nez v1, :cond_eb
-
-    iget p2, p2, LAnyLift;->t:F
-
-    const/high16 v1, 0x3fc00000    # 1.5f
-
-    cmpg-float p2, p2, v1
-
-    if-gez p2, :cond_e9
-
-    move p2, v2
-
-    goto :goto_ea
-
-    :cond_e9
-    move p2, v0
-
-    :goto_ea
-    or-int/2addr p1, p2
-
-    :cond_eb
     iget-object p2, p0, LAnyMenu;->stage:LAnyMenu$Stage;
 
     invoke-virtual {p2}, LAnyMenu$Stage;->invalidate()V
 
     iget-object p2, p0, LAnyMenu;->inner:LAnyMenu;
 
-    if-eqz p2, :cond_f9
+    if-eqz p2, :cond_e5
 
     iget-object p2, p2, LAnyMenu;->stage:LAnyMenu$Stage;
 
     invoke-virtual {p2}, LAnyMenu$Stage;->invalidate()V
 
-    :cond_f9
+    :cond_e5
     iget-object p2, p0, LAnyMenu;->below:LAnyMenu$Below;
 
-    if-eqz p2, :cond_100
+    if-eqz p2, :cond_ec
 
     invoke-virtual {p2}, LAnyMenu$Below;->invalidateSelf()V
 
-    :cond_100
+    :cond_ec
     iget-object p2, p0, LAnyMenu;->nest:LAnyNest;
 
-    if-eqz p2, :cond_109
+    if-eqz p2, :cond_f5
 
     invoke-virtual {p2}, LAnyNest;->most()F
 
     move-result p2
 
-    goto :goto_127
+    goto :goto_113
 
-    :cond_109
+    :cond_f5
     iget-object p2, p0, LAnyMenu;->lift:LAnyLift;
 
-    if-eqz p2, :cond_111
+    if-eqz p2, :cond_fd
 
     const p2, 0x3ee66666    # 0.45f
 
-    goto :goto_127
+    goto :goto_113
 
-    :cond_111
+    :cond_fd
     iget-object p2, p0, LAnyMenu;->drop:LAnyDrop;
 
     iget-boolean p2, p2, LAnyDrop;->plain:Z
 
-    if-eqz p2, :cond_11b
+    if-eqz p2, :cond_107
 
     const p2, 0x3ed70a3d    # 0.42f
 
-    goto :goto_127
+    goto :goto_113
 
-    :cond_11b
+    :cond_107
     iget-object p2, p0, LAnyMenu;->drop:LAnyDrop;
 
     iget-boolean p2, p2, LAnyDrop;->glazed:Z
 
-    if-eqz p2, :cond_124
+    if-eqz p2, :cond_110
 
     const/high16 p2, 0x3f400000    # 0.75f
 
-    goto :goto_127
+    goto :goto_113
 
-    :cond_124
+    :cond_110
     const p2, 0x3f19999a    # 0.6f
 
-    :goto_127
+    :goto_113
     iget-object v1, p0, LAnyMenu;->nest:LAnyNest;
 
-    if-eqz v1, :cond_12e
+    if-eqz v1, :cond_11a
 
     iget v1, v1, LAnyNest;->t:F
 
-    goto :goto_139
+    goto :goto_125
 
-    :cond_12e
+    :cond_11a
     iget-object v1, p0, LAnyMenu;->lift:LAnyLift;
 
-    if-eqz v1, :cond_135
+    if-eqz v1, :cond_121
 
     iget v1, v1, LAnyLift;->t:F
 
-    goto :goto_139
+    goto :goto_125
 
-    :cond_135
+    :cond_121
     iget-object v1, p0, LAnyMenu;->drop:LAnyDrop;
 
     iget v1, v1, LAnyDrop;->t:F
 
-    :goto_139
+    :goto_125
     iget-boolean v3, p0, LAnyMenu;->closing:Z
 
-    if-eqz v3, :cond_159
+    if-eqz v3, :cond_145
 
-    if-eqz p1, :cond_148
+    if-eqz p1, :cond_134
 
     const v3, 0x3d4ccccd    # 0.05f
 
@@ -5446,14 +5429,14 @@
 
     cmpl-float v3, v1, v3
 
-    if-lez v3, :cond_159
+    if-lez v3, :cond_145
 
-    :cond_148
+    :cond_134
     invoke-direct {p0}, LAnyMenu;->back()Z
 
     move-result v3
 
-    if-eqz v3, :cond_159
+    if-eqz v3, :cond_145
 
     iget p1, p0, LAnyMenu;->given:I
 
@@ -5463,33 +5446,33 @@
 
     const/4 v1, 0x4
 
-    if-ge p1, v1, :cond_157
+    if-ge p1, v1, :cond_143
 
     move v0, v2
 
-    :cond_157
+    :cond_143
     move p1, v0
 
     move v1, v5
 
-    :cond_159
+    :cond_145
     iget-boolean v0, p0, LAnyMenu;->closing:Z
 
-    if-eqz v0, :cond_181
+    if-eqz v0, :cond_16d
 
-    if-eqz p1, :cond_17d
+    if-eqz p1, :cond_169
 
     cmpl-float p2, v1, p2
 
-    if-gtz p2, :cond_17d
+    if-gtz p2, :cond_169
 
     iget-object p2, p0, LAnyMenu;->nest:LAnyNest;
 
-    if-nez p2, :cond_181
+    if-nez p2, :cond_16d
 
     iget-object p2, p0, LAnyMenu;->lift:LAnyLift;
 
-    if-nez p2, :cond_181
+    if-nez p2, :cond_16d
 
     iget-object p2, p0, LAnyMenu;->drop:LAnyDrop;
 
@@ -5497,7 +5480,7 @@
 
     move-result p2
 
-    if-eqz p2, :cond_181
+    if-eqz p2, :cond_16d
 
     iget-object p2, p0, LAnyMenu;->drop:LAnyDrop;
 
@@ -5507,15 +5490,15 @@
 
     cmpg-float p2, p2, v5
 
-    if-gtz p2, :cond_181
+    if-gtz p2, :cond_16d
 
-    :cond_17d
+    :cond_169
     invoke-direct {p0}, LAnyMenu;->finish()V
 
-    goto :goto_1b2
+    goto :goto_176
 
-    :cond_181
-    if-eqz p1, :cond_18b
+    :cond_16d
+    if-eqz p1, :cond_176
 
     iput-boolean v2, p0, LAnyMenu;->running:Z
 
@@ -5523,50 +5506,8 @@
 
     invoke-virtual {p1, p0}, Landroid/view/Choreographer;->postFrameCallback(Landroid/view/Choreographer$FrameCallback;)V
 
-    goto :goto_1b2
-
-    :cond_18b
-    iget-object p1, p0, LAnyMenu;->lift:LAnyLift;
-
-    if-eqz p1, :cond_1b2
-
-    iget-boolean p1, p0, LAnyMenu;->closing:Z
-
-    if-nez p1, :cond_1b2
-
-    iget-object p1, p0, LAnyMenu;->stage:LAnyMenu$Stage;
-
-    # getter for: LAnyMenu$Stage;->face:LAnyMenu$Card;
-    invoke-static {p1}, LAnyMenu$Stage;->access$1000(LAnyMenu$Stage;)LAnyMenu$Card;
-
-    move-result-object p1
-
-    invoke-virtual {p1}, LAnyMenu$Card;->waits()Z
-
-    move-result p1
-
-    if-eqz p1, :cond_1b2
-
-    iget-object p1, p0, LAnyMenu;->lift:LAnyLift;
-
-    iget p1, p1, LAnyLift;->t:F
-
-    const/high16 p2, 0x40800000    # 4.0f
-
-    cmpg-float p1, p1, p2
-
-    if-gez p1, :cond_1b2
-
-    iget-object p1, p0, LAnyMenu;->stage:LAnyMenu$Stage;
-
-    iget-object p2, p0, LAnyMenu;->look:Ljava/lang/Runnable;
-
-    const-wide/16 v0, 0x64
-
-    invoke-virtual {p1, p2, v0, v1}, LAnyMenu$Stage;->postDelayed(Ljava/lang/Runnable;J)Z
-
-    :cond_1b2
-    :goto_1b2
+    :cond_176
+    :goto_176
     return-void
 .end method
 

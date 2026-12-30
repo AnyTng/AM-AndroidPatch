@@ -50,7 +50,7 @@
     const/4 v1, 0x1
 
     # setter for: LAnyMenu;->shows:Z
-    invoke-static {v0, v1}, LAnyMenu;->access$902(LAnyMenu;Z)Z
+    invoke-static {v0, v1}, LAnyMenu;->access$1002(LAnyMenu;Z)Z
 
     return-void
 .end method

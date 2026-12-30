@@ -48,7 +48,7 @@
     iget-object v0, p0, LAnyMenu$4;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->started:Z
-    invoke-static {v0}, LAnyMenu;->access$300(LAnyMenu;)Z
+    invoke-static {v0}, LAnyMenu;->access$400(LAnyMenu;)Z
 
     move-result v0
 

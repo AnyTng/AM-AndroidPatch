@@ -543,7 +543,7 @@
     return-void
 .end method
 
-.method static synthetic access$1000(LAnyMenu$Stage;)LAnyMenu$Card;
+.method static synthetic access$300(LAnyMenu$Stage;)LAnyMenu$Card;
     .registers 1
 
     iget-object p0, p0, LAnyMenu$Stage;->face:LAnyMenu$Card;
@@ -551,7 +551,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$6100(LAnyMenu$Stage;)Landroid/widget/ScrollView;
+.method static synthetic access$6300(LAnyMenu$Stage;)Landroid/widget/ScrollView;
     .registers 1
 
     iget-object p0, p0, LAnyMenu$Stage;->scroll:Landroid/widget/ScrollView;
@@ -559,7 +559,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$800(LAnyMenu$Stage;Landroid/view/View;Z)V
+.method static synthetic access$900(LAnyMenu$Stage;Landroid/view/View;Z)V
     .registers 3
 
     invoke-direct {p0, p1, p2}, LAnyMenu$Stage;->light(Landroid/view/View;Z)V
@@ -920,7 +920,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->root:Landroid/view/View;
-    invoke-static {v0}, LAnyMenu;->access$700(LAnyMenu;)Landroid/view/View;
+    invoke-static {v0}, LAnyMenu;->access$800(LAnyMenu;)Landroid/view/View;
 
     move-result-object v0
 
@@ -981,14 +981,14 @@
     iget-object v3, v3, LAnyMenu$Stage;->rows:LAnyMenu$Rows;
 
     # invokes: LAnyMenu$Rows;->title(Landroid/view/View;)Landroid/widget/TextView;
-    invoke-static {v3, v1}, LAnyMenu$Rows;->access$400(LAnyMenu$Rows;Landroid/view/View;)Landroid/widget/TextView;
+    invoke-static {v3, v1}, LAnyMenu$Rows;->access$500(LAnyMenu$Rows;Landroid/view/View;)Landroid/widget/TextView;
 
     move-result-object v3
 
     iget-object v4, v0, LAnyMenu$Stage;->rows:LAnyMenu$Rows;
 
     # invokes: LAnyMenu$Rows;->text(Landroid/view/View;)Landroid/widget/TextView;
-    invoke-static {v4, v2}, LAnyMenu$Rows;->access$3500(LAnyMenu$Rows;Landroid/view/View;)Landroid/widget/TextView;
+    invoke-static {v4, v2}, LAnyMenu$Rows;->access$3600(LAnyMenu$Rows;Landroid/view/View;)Landroid/widget/TextView;
 
     move-result-object v4
 
@@ -1462,14 +1462,14 @@
     .registers 6
 
     # invokes: LAnyMenu;->tappable(Landroid/view/View;)Landroid/view/View;
-    invoke-static {p1}, LAnyMenu;->access$4100(Landroid/view/View;)Landroid/view/View;
+    invoke-static {p1}, LAnyMenu;->access$4200(Landroid/view/View;)Landroid/view/View;
 
     move-result-object v0
 
     iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->NESTS:Ljava/util/List;
-    invoke-static {}, LAnyMenu;->access$4300()Ljava/util/List;
+    invoke-static {}, LAnyMenu;->access$4400()Ljava/util/List;
 
     move-result-object v2
 
@@ -1484,12 +1484,12 @@
     move-result v2
 
     # setter for: LAnyMenu;->nests:Z
-    invoke-static {v1, v2}, LAnyMenu;->access$4202(LAnyMenu;Z)Z
+    invoke-static {v1, v2}, LAnyMenu;->access$4302(LAnyMenu;Z)Z
 
     iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # setter for: LAnyMenu;->chosen:Landroid/view/View;
-    invoke-static {v1, p1}, LAnyMenu;->access$1902(LAnyMenu;Landroid/view/View;)Landroid/view/View;
+    invoke-static {v1, p1}, LAnyMenu;->access$2002(LAnyMenu;Landroid/view/View;)Landroid/view/View;
 
     if-eqz v0, :cond_21
 
@@ -1511,7 +1511,7 @@
     iget-object p1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->nests:Z
-    invoke-static {p1}, LAnyMenu;->access$4200(LAnyMenu;)Z
+    invoke-static {p1}, LAnyMenu;->access$4300(LAnyMenu;)Z
 
     move-result p1
 
@@ -1543,7 +1543,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
@@ -1554,7 +1554,7 @@
     iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->iconAlpha:F
-    invoke-static {v1}, LAnyMenu;->access$3700(LAnyMenu;)F
+    invoke-static {v1}, LAnyMenu;->access$3800(LAnyMenu;)F
 
     move-result v1
 
@@ -1563,7 +1563,7 @@
     iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->icon:Landroid/graphics/Picture;
-    invoke-static {v1}, LAnyMenu;->access$3800(LAnyMenu;)Landroid/graphics/Picture;
+    invoke-static {v1}, LAnyMenu;->access$3900(LAnyMenu;)Landroid/graphics/Picture;
 
     move-result-object v1
 
@@ -1594,7 +1594,7 @@
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->icon:Landroid/graphics/Picture;
-    invoke-static {v2}, LAnyMenu;->access$3800(LAnyMenu;)Landroid/graphics/Picture;
+    invoke-static {v2}, LAnyMenu;->access$3900(LAnyMenu;)Landroid/graphics/Picture;
 
     move-result-object v2
 
@@ -1605,7 +1605,7 @@
     iget-object v3, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->icon:Landroid/graphics/Picture;
-    invoke-static {v3}, LAnyMenu;->access$3800(LAnyMenu;)Landroid/graphics/Picture;
+    invoke-static {v3}, LAnyMenu;->access$3900(LAnyMenu;)Landroid/graphics/Picture;
 
     move-result-object v3
 
@@ -1638,7 +1638,7 @@
     iget-object v3, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->icon:Landroid/graphics/Picture;
-    invoke-static {v3}, LAnyMenu;->access$3800(LAnyMenu;)Landroid/graphics/Picture;
+    invoke-static {v3}, LAnyMenu;->access$3900(LAnyMenu;)Landroid/graphics/Picture;
 
     move-result-object v3
 
@@ -1651,7 +1651,7 @@
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -1697,7 +1697,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
@@ -1708,7 +1708,7 @@
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -1719,7 +1719,7 @@
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -1730,7 +1730,7 @@
     iget-object v3, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v3
 
@@ -1747,7 +1747,7 @@
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->button:Landroid/view/View;
-    invoke-static {v2}, LAnyMenu;->access$3900(LAnyMenu;)Landroid/view/View;
+    invoke-static {v2}, LAnyMenu;->access$4000(LAnyMenu;)Landroid/view/View;
 
     move-result-object v2
 
@@ -1798,7 +1798,7 @@
     iget-object v2, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -1815,7 +1815,7 @@
     iget-object v4, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v4}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v4}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v4
 
@@ -1851,14 +1851,14 @@
     iget-object v6, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v6}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+    invoke-static {v6}, LAnyMenu;->access$600(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object v6
 
     iget-object v7, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v7}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v7}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v7
 
@@ -1875,7 +1875,7 @@
     iget-object v8, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v8}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v8}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v8
 
@@ -1892,7 +1892,7 @@
     iget-object v9, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v9}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v9}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v9
 
@@ -1998,7 +1998,7 @@
     iget-object v3, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v3
 
@@ -2044,7 +2044,7 @@
     iget-object v2, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -2467,7 +2467,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->below:LAnyMenu$Below;
-    invoke-static {v0}, LAnyMenu;->access$3600(LAnyMenu;)LAnyMenu$Below;
+    invoke-static {v0}, LAnyMenu;->access$3700(LAnyMenu;)LAnyMenu$Below;
 
     move-result-object v0
 
@@ -2512,7 +2512,7 @@
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->below:LAnyMenu$Below;
-    invoke-static {v2}, LAnyMenu;->access$3600(LAnyMenu;)LAnyMenu$Below;
+    invoke-static {v2}, LAnyMenu;->access$3700(LAnyMenu;)LAnyMenu$Below;
 
     move-result-object v2
 
@@ -3590,7 +3590,7 @@
     iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->root:Landroid/view/View;
-    invoke-static {v1}, LAnyMenu;->access$700(LAnyMenu;)Landroid/view/View;
+    invoke-static {v1}, LAnyMenu;->access$800(LAnyMenu;)Landroid/view/View;
 
     move-result-object v1
 
@@ -3601,7 +3601,7 @@
     iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->root:Landroid/view/View;
-    invoke-static {v2}, LAnyMenu;->access$700(LAnyMenu;)Landroid/view/View;
+    invoke-static {v2}, LAnyMenu;->access$800(LAnyMenu;)Landroid/view/View;
 
     move-result-object v2
 
@@ -3657,7 +3657,7 @@
     move-result-object v1
 
     # getter for: LAnyMenu;->gone:Z
-    invoke-static {v1}, LAnyMenu;->access$3000(LAnyMenu;)Z
+    invoke-static {v1}, LAnyMenu;->access$200(LAnyMenu;)Z
 
     move-result v1
 
@@ -4409,7 +4409,7 @@
     move-result-object v1
 
     # getter for: LAnyMenu;->chosen:Landroid/view/View;
-    invoke-static {v1}, LAnyMenu;->access$1900(LAnyMenu;)Landroid/view/View;
+    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)Landroid/view/View;
 
     move-result-object v9
 
@@ -5074,7 +5074,7 @@
     move-result-object v2
 
     # getter for: LAnyMenu;->chosen:Landroid/view/View;
-    invoke-static {v2}, LAnyMenu;->access$1900(LAnyMenu;)Landroid/view/View;
+    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)Landroid/view/View;
 
     move-result-object v2
 
@@ -5475,7 +5475,7 @@
     iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v1
 
@@ -5486,7 +5486,7 @@
     iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -5497,7 +5497,7 @@
     iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -5529,7 +5529,7 @@
     iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -5549,7 +5549,7 @@
     iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -5565,7 +5565,7 @@
     iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -5765,7 +5765,7 @@
     iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v1}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+    invoke-static {v1}, LAnyMenu;->access$600(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object v1
 
@@ -5774,7 +5774,7 @@
     iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v1}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+    invoke-static {v1}, LAnyMenu;->access$600(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object v1
 
@@ -5788,14 +5788,14 @@
     iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->flash:F
-    invoke-static {v1}, LAnyMenu;->access$3400(LAnyMenu;)F
+    invoke-static {v1}, LAnyMenu;->access$3500(LAnyMenu;)F
 
     move-result v1
 
     iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -5809,7 +5809,7 @@
     iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v2}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+    invoke-static {v2}, LAnyMenu;->access$600(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object v2
 
@@ -5823,7 +5823,7 @@
     iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v2}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+    invoke-static {v2}, LAnyMenu;->access$600(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object v2
 
@@ -5843,7 +5843,7 @@
     iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v3
 
@@ -5863,7 +5863,7 @@
     iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v3
 
@@ -5884,7 +5884,7 @@
     iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v3}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+    invoke-static {v3}, LAnyMenu;->access$600(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object v3
 
@@ -5898,7 +5898,7 @@
     iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v3}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+    invoke-static {v3}, LAnyMenu;->access$600(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object v3
 
@@ -5961,7 +5961,7 @@
     iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -6019,7 +6019,7 @@
     iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -6030,7 +6030,7 @@
     iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v3
 
@@ -6041,7 +6041,7 @@
     iget-object v4, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v4}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v4}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v4
 
@@ -6056,7 +6056,7 @@
     iget-object v2, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -6097,7 +6097,7 @@
     iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v1
 
@@ -6118,7 +6118,7 @@
     iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v1
 
@@ -6132,7 +6132,7 @@
     iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v1
 
@@ -6156,7 +6156,7 @@
     iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v1
 
@@ -6192,7 +6192,7 @@
     iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
@@ -6214,7 +6214,7 @@
     iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
@@ -6223,7 +6223,7 @@
     iget-object v12, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v12}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v12}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v12
 
@@ -6234,7 +6234,7 @@
     iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
@@ -6439,7 +6439,7 @@
     iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v1
 
@@ -6459,7 +6459,7 @@
     iget-object v5, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v5}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v5}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v5
 
@@ -6534,7 +6534,7 @@
     iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v1
 
@@ -6545,7 +6545,7 @@
     iget-object v3, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v3
 
@@ -6576,7 +6576,7 @@
     iget-object v1, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v1
 
@@ -6705,7 +6705,7 @@
     iget-object v0, v10, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v0}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+    invoke-static {v0}, LAnyMenu;->access$600(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object v0
 
@@ -6768,7 +6768,7 @@
     iget-object v3, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->started:Z
-    invoke-static {v3}, LAnyMenu;->access$300(LAnyMenu;)Z
+    invoke-static {v3}, LAnyMenu;->access$400(LAnyMenu;)Z
 
     move-result v3
 
@@ -6781,7 +6781,7 @@
     iget-object v3, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->hold:LAnyHold;
-    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyHold;
+    invoke-static {v3}, LAnyMenu;->access$2300(LAnyMenu;)LAnyHold;
 
     move-result-object v3
 
@@ -6793,7 +6793,7 @@
 
     :cond_24
     # getter for: LAnyMenu;->downX:F
-    invoke-static {}, LAnyMenu;->access$2200()F
+    invoke-static {}, LAnyMenu;->access$2400()F
 
     move-result v3
 
@@ -6811,7 +6811,7 @@
     sub-float/2addr v3, v6
 
     # getter for: LAnyMenu;->downY:F
-    invoke-static {}, LAnyMenu;->access$2300()F
+    invoke-static {}, LAnyMenu;->access$2500()F
 
     move-result v6
 
@@ -6827,7 +6827,7 @@
     sub-float/2addr v6, v8
 
     # getter for: LAnyMenu;->downX:F
-    invoke-static {}, LAnyMenu;->access$2200()F
+    invoke-static {}, LAnyMenu;->access$2400()F
 
     move-result v8
 
@@ -6843,7 +6843,7 @@
     add-float/2addr v8, v9
 
     # getter for: LAnyMenu;->downY:F
-    invoke-static {}, LAnyMenu;->access$2300()F
+    invoke-static {}, LAnyMenu;->access$2500()F
 
     move-result v9
 
@@ -6881,7 +6881,7 @@
     iget-object v6, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->hold:LAnyHold;
-    invoke-static {v6}, LAnyMenu;->access$2100(LAnyMenu;)LAnyHold;
+    invoke-static {v6}, LAnyMenu;->access$2300(LAnyMenu;)LAnyHold;
 
     move-result-object v6
 
@@ -7189,7 +7189,7 @@
     iget-object v3, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v10
 
@@ -7322,7 +7322,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
@@ -7333,7 +7333,7 @@
     iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v1
 
@@ -7344,7 +7344,7 @@
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -7353,7 +7353,7 @@
     iget-object v3, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v3
 
@@ -7430,7 +7430,7 @@
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -7447,7 +7447,7 @@
     iget-object v3, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v3
 
@@ -7491,7 +7491,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v0}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+    invoke-static {v0}, LAnyMenu;->access$600(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object v0
 
@@ -7500,7 +7500,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v0}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+    invoke-static {v0}, LAnyMenu;->access$600(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object v0
 
@@ -7519,7 +7519,7 @@
     iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v1
 
@@ -7534,7 +7534,7 @@
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -7551,7 +7551,7 @@
     iget-object v3, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v3
 
@@ -7564,7 +7564,7 @@
     iget-object v4, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v4}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v4}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v4
 
@@ -7577,7 +7577,7 @@
     iget-object v5, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v5}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v5}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v5
 
@@ -7590,7 +7590,7 @@
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -7672,7 +7672,7 @@
     iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v1
 
@@ -7699,7 +7699,7 @@
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v2}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v2}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v2
 
@@ -7708,7 +7708,7 @@
     iget-object v3, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v3
 
@@ -7782,7 +7782,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
@@ -7797,7 +7797,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
@@ -7812,7 +7812,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
@@ -7827,7 +7827,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
@@ -7842,7 +7842,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
@@ -7857,7 +7857,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
@@ -7872,7 +7872,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
@@ -8115,7 +8115,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v0}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v0
 
@@ -8124,7 +8124,7 @@
     iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v1
 
@@ -8139,7 +8139,7 @@
     iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v1
 
@@ -8148,7 +8148,7 @@
     iget-object v3, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v3
 
@@ -8161,7 +8161,7 @@
     iget-object v3, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v3
 
@@ -8170,7 +8170,7 @@
     iget-object v4, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v4}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v4}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v4
 
@@ -8183,7 +8183,7 @@
     iget-object v4, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v4}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v4}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v4
 
@@ -8192,7 +8192,7 @@
     iget-object v5, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v5}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v5}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v5
 
@@ -8214,7 +8214,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->moves:Z
-    invoke-static {v0}, LAnyMenu;->access$2900(LAnyMenu;)Z
+    invoke-static {v0}, LAnyMenu;->access$3100(LAnyMenu;)Z
 
     move-result v0
 
@@ -8223,7 +8223,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->gone:Z
-    invoke-static {v0}, LAnyMenu;->access$3000(LAnyMenu;)Z
+    invoke-static {v0}, LAnyMenu;->access$200(LAnyMenu;)Z
 
     move-result v0
 
@@ -8241,7 +8241,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->paused:Z
-    invoke-static {v0}, LAnyMenu;->access$3100(LAnyMenu;)Z
+    invoke-static {v0}, LAnyMenu;->access$3200(LAnyMenu;)Z
 
     move-result v0
 
@@ -8252,18 +8252,18 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # setter for: LAnyMenu;->paused:Z
-    invoke-static {v0, v1}, LAnyMenu;->access$3102(LAnyMenu;Z)Z
+    invoke-static {v0, v1}, LAnyMenu;->access$3202(LAnyMenu;Z)Z
 
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->kick()V
-    invoke-static {v0}, LAnyMenu;->access$200(LAnyMenu;)V
+    invoke-static {v0}, LAnyMenu;->access$2200(LAnyMenu;)V
 
     :cond_2a
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->page:Landroid/graphics/RenderNode;
-    invoke-static {v0}, LAnyMenu;->access$3200(LAnyMenu;)Landroid/graphics/RenderNode;
+    invoke-static {v0}, LAnyMenu;->access$3300(LAnyMenu;)Landroid/graphics/RenderNode;
 
     move-result-object v0
 
@@ -8276,7 +8276,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->picturePage()V
-    invoke-static {v0}, LAnyMenu;->access$3300(LAnyMenu;)V
+    invoke-static {v0}, LAnyMenu;->access$3400(LAnyMenu;)V
 
     :cond_3b
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
@@ -8310,7 +8310,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->hold:LAnyHold;
-    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyHold;
+    invoke-static {v0}, LAnyMenu;->access$2300(LAnyMenu;)LAnyHold;
 
     move-result-object v0
 
@@ -8375,7 +8375,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->moves:Z
-    invoke-static {v0}, LAnyMenu;->access$2900(LAnyMenu;)Z
+    invoke-static {v0}, LAnyMenu;->access$3100(LAnyMenu;)Z
 
     move-result v0
 
@@ -8581,7 +8581,7 @@
     iget-object p1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->kick()V
-    invoke-static {p1}, LAnyMenu;->access$200(LAnyMenu;)V
+    invoke-static {p1}, LAnyMenu;->access$2200(LAnyMenu;)V
 
     return-void
 
@@ -8675,7 +8675,7 @@
     iget-object p1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->kick()V
-    invoke-static {p1}, LAnyMenu;->access$200(LAnyMenu;)V
+    invoke-static {p1}, LAnyMenu;->access$2200(LAnyMenu;)V
 
     return-void
 
@@ -8783,7 +8783,7 @@
 
     :cond_133
     # setter for: LAnyMenu;->back:Z
-    invoke-static {p1, v2}, LAnyMenu;->access$4002(LAnyMenu;Z)Z
+    invoke-static {p1, v2}, LAnyMenu;->access$4102(LAnyMenu;Z)Z
 
     iget-object p1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
@@ -8836,7 +8836,7 @@
     iget-object p1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->kick()V
-    invoke-static {p1}, LAnyMenu;->access$200(LAnyMenu;)V
+    invoke-static {p1}, LAnyMenu;->access$2200(LAnyMenu;)V
 
     return-void
 .end method
@@ -8950,7 +8950,7 @@
     iget-object v3, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->root:Landroid/view/View;
-    invoke-static {v3}, LAnyMenu;->access$700(LAnyMenu;)Landroid/view/View;
+    invoke-static {v3}, LAnyMenu;->access$800(LAnyMenu;)Landroid/view/View;
 
     move-result-object v3
 
@@ -9006,7 +9006,7 @@
     iget-object v2, v0, LAnyMenu$Stage;->options:Landroid/view/ViewGroup;
 
     # invokes: LAnyMenu;->read(Landroid/view/ViewGroup;)Ljava/util/List;
-    invoke-static {v1, v2}, LAnyMenu;->access$2400(LAnyMenu;Landroid/view/ViewGroup;)Ljava/util/List;
+    invoke-static {v1, v2}, LAnyMenu;->access$2600(LAnyMenu;Landroid/view/ViewGroup;)Ljava/util/List;
 
     move-result-object v1
 
@@ -9022,7 +9022,7 @@
     iget-object v2, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->fill(Ljava/util/List;)V
-    invoke-static {v2, v1}, LAnyMenu;->access$2500(LAnyMenu;Ljava/util/List;)V
+    invoke-static {v2, v1}, LAnyMenu;->access$2700(LAnyMenu;Ljava/util/List;)V
 
     new-instance v1, LAnyMenu$Stage$1;
 
@@ -9055,7 +9055,7 @@
     iget-object v1, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->started:Z
-    invoke-static {v1}, LAnyMenu;->access$300(LAnyMenu;)Z
+    invoke-static {v1}, LAnyMenu;->access$400(LAnyMenu;)Z
 
     move-result v1
 
@@ -9064,7 +9064,7 @@
     iget-object v1, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->start()V
-    invoke-static {v1}, LAnyMenu;->access$2600(LAnyMenu;)V
+    invoke-static {v1}, LAnyMenu;->access$2800(LAnyMenu;)V
 
     :cond_77
     :goto_77
@@ -9097,7 +9097,7 @@
     iget-object v1, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->started:Z
-    invoke-static {v1}, LAnyMenu;->access$300(LAnyMenu;)Z
+    invoke-static {v1}, LAnyMenu;->access$400(LAnyMenu;)Z
 
     move-result v1
 
@@ -9106,7 +9106,7 @@
     iget-object v1, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->start()V
-    invoke-static {v1}, LAnyMenu;->access$2600(LAnyMenu;)V
+    invoke-static {v1}, LAnyMenu;->access$2800(LAnyMenu;)V
 
     goto :goto_a2
 
@@ -9114,7 +9114,7 @@
     iget-object v1, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->kick()V
-    invoke-static {v1}, LAnyMenu;->access$200(LAnyMenu;)V
+    invoke-static {v1}, LAnyMenu;->access$2200(LAnyMenu;)V
 
     :goto_a2
     return-void
@@ -9135,7 +9135,7 @@
     iget-object v5, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->iconX:F
-    invoke-static {v5}, LAnyMenu;->access$2700(LAnyMenu;)F
+    invoke-static {v5}, LAnyMenu;->access$2900(LAnyMenu;)F
 
     move-result v5
 
@@ -9146,7 +9146,7 @@
     iget-object v5, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->iconY:F
-    invoke-static {v5}, LAnyMenu;->access$2800(LAnyMenu;)F
+    invoke-static {v5}, LAnyMenu;->access$3000(LAnyMenu;)F
 
     move-result v5
 
@@ -9207,7 +9207,7 @@
     iget-object v14, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v14}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+    invoke-static {v14}, LAnyMenu;->access$600(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object v14
 
@@ -9216,14 +9216,14 @@
     iget-object v13, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v13}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v13}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v13
 
     iget-object v14, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v14}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+    invoke-static {v14}, LAnyMenu;->access$600(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object v14
 
@@ -9238,14 +9238,14 @@
     iget-object v13, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v13}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v13}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v13
 
     iget-object v14, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->anchor:LAnyMenu$Anchor;
-    invoke-static {v14}, LAnyMenu;->access$500(LAnyMenu;)LAnyMenu$Anchor;
+    invoke-static {v14}, LAnyMenu;->access$600(LAnyMenu;)LAnyMenu$Anchor;
 
     move-result-object v14
 
@@ -9258,7 +9258,7 @@
     iget-object v12, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v12}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v12}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v12
 
@@ -9267,7 +9267,7 @@
     iget-object v13, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v13}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v13}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v13
 
@@ -9285,7 +9285,7 @@
     iget-object v12, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v12}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v12}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v12
 
@@ -9294,7 +9294,7 @@
     iget-object v13, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v13}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v13}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v13
 
@@ -9407,7 +9407,7 @@
     iget-object v3, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v3}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v3}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v7
 
@@ -9431,7 +9431,7 @@
     iget-object v1, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->started:Z
-    invoke-static {v1}, LAnyMenu;->access$300(LAnyMenu;)Z
+    invoke-static {v1}, LAnyMenu;->access$400(LAnyMenu;)Z
 
     move-result v1
 
@@ -9440,7 +9440,7 @@
     iget-object v1, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->start()V
-    invoke-static {v1}, LAnyMenu;->access$2600(LAnyMenu;)V
+    invoke-static {v1}, LAnyMenu;->access$2800(LAnyMenu;)V
 
     goto :goto_1c8
 
@@ -9457,7 +9457,7 @@
     iget-object v1, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->moves:Z
-    invoke-static {v1}, LAnyMenu;->access$2900(LAnyMenu;)Z
+    invoke-static {v1}, LAnyMenu;->access$3100(LAnyMenu;)Z
 
     move-result v1
 
@@ -9466,7 +9466,7 @@
     iget-object v1, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->drop:LAnyDrop;
-    invoke-static {v1}, LAnyMenu;->access$2000(LAnyMenu;)LAnyDrop;
+    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyDrop;
 
     move-result-object v1
 
@@ -9475,7 +9475,7 @@
     iget-object v1, v0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->kick()V
-    invoke-static {v1}, LAnyMenu;->access$200(LAnyMenu;)V
+    invoke-static {v1}, LAnyMenu;->access$2200(LAnyMenu;)V
 
     :cond_1c8
     :goto_1c8
@@ -9483,7 +9483,7 @@
 .end method
 
 .method protected onMeasure(II)V
-    .registers 8
+    .registers 9
 
     invoke-static {p1}, Landroid/view/View$MeasureSpec;->getSize(I)I
 
@@ -9641,7 +9641,7 @@
     iget-object p1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->started:Z
-    invoke-static {p1}, LAnyMenu;->access$300(LAnyMenu;)Z
+    invoke-static {p1}, LAnyMenu;->access$400(LAnyMenu;)Z
 
     move-result p1
 
@@ -9674,7 +9674,7 @@
 
     move-result-object p1
 
-    if-nez p1, :cond_c0
+    if-nez p1, :cond_cb
 
     iget-object p1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
@@ -9696,7 +9696,18 @@
 
     invoke-virtual {p0, p1}, LAnyMenu$Stage;->addView(Landroid/view/View;)V
 
-    :cond_c0
+    iget-object p1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
+
+    # getter for: LAnyMenu;->look:Ljava/lang/Runnable;
+    invoke-static {p1}, LAnyMenu;->access$1900(LAnyMenu;)Ljava/lang/Runnable;
+
+    move-result-object p1
+
+    const-wide/16 v4, 0x64
+
+    invoke-virtual {p0, p1, v4, v5}, LAnyMenu$Stage;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    :cond_cb
     iget-object p1, p0, LAnyMenu$Stage;->face:LAnyMenu$Card;
 
     iget-object v2, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
@@ -9880,7 +9891,7 @@
     iget-object p1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # invokes: LAnyMenu;->kick()V
-    invoke-static {p1}, LAnyMenu;->access$200(LAnyMenu;)V
+    invoke-static {p1}, LAnyMenu;->access$2200(LAnyMenu;)V
 
     return-void
 .end method
@@ -10074,7 +10085,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->hold:LAnyHold;
-    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyHold;
+    invoke-static {v0}, LAnyMenu;->access$2300(LAnyMenu;)LAnyHold;
 
     move-result-object v0
 
@@ -10107,7 +10118,7 @@
     iget-object v1, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->hold:LAnyHold;
-    invoke-static {v1}, LAnyMenu;->access$2100(LAnyMenu;)LAnyHold;
+    invoke-static {v1}, LAnyMenu;->access$2300(LAnyMenu;)LAnyHold;
 
     move-result-object v1
 
@@ -10126,7 +10137,7 @@
     iget-object v0, p0, LAnyMenu$Stage;->this$0:LAnyMenu;
 
     # getter for: LAnyMenu;->hold:LAnyHold;
-    invoke-static {v0}, LAnyMenu;->access$2100(LAnyMenu;)LAnyHold;
+    invoke-static {v0}, LAnyMenu;->access$2300(LAnyMenu;)LAnyHold;
 
     move-result-object v0
 

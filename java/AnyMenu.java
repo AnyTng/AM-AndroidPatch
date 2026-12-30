@@ -86,6 +86,8 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
     /** After this long, the last touch says nothing about where the menu belongs. */
     private static final long STALE = 5000;
     private static final float SHADOW = 48f;
+    /** How often, ten times a second, a card looks for its picture. */
+    private static final int LOOKS = 100;
     /** Between the card of a long press and its menu. */
     private static final float CARD_GAP = 18f;
     /** Between a second menu and the edge of the screen, and how far it overlaps the first one. */
@@ -246,10 +248,14 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         }
     };
 
-    /** Looks whether the card's picture is there by now. */
+    /** Looks whether the card's picture is there by now, in case Android hasn't said so. */
     private final Runnable look = new Runnable() {
+        private int times;
+
         @Override public void run() {
-            if (!closing) kick();
+            if (closing || gone) return;
+            if (!stage.face.waits()) stage.face.renew();
+            else if (++times < LOOKS) stage.postDelayed(this, 100);
         }
     };
 
@@ -914,8 +920,6 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         }
         boolean on = nest != null ? nest.step(dt) : lift != null ? lift.step(dt) : drop.step(dt);
         on |= stage.step(dt);
-        // The card's picture may still be loading.
-        if (lift != null && !closing) on |= lift.t < 1.5f;
         stage.invalidate();
         if (inner != null) inner.stage.invalidate();
         if (below != null) below.invalidateSelf();
@@ -931,8 +935,6 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
         } else if (on) {
             running = true;
             choreographer.postFrameCallback(this);
-        } else if (lift != null && !closing && stage.face.waits() && lift.t < 4f) {
-            stage.postDelayed(look, 100);
         }
     }
 
@@ -1119,6 +1121,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             if (lift == null) {
                 lift = new AnyLift(dp);
                 addView(face);
+                postDelayed(look, 100);
             }
             face.measure(MeasureSpec.makeMeasureSpec((int) (w - 40 * dp), MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
             scroll.measure(wide, MeasureSpec.makeMeasureSpec((int) (most - face.getMeasuredHeight() - CARD_GAP * dp), MeasureSpec.AT_MOST));
@@ -1922,24 +1925,34 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
         private final ImageView theirs;
         private final ImageView own;
+        private final View area;
+        private final View picture;
+        private boolean drawing;
 
         /** [area] is where the app puts the picture, and [own] the same picture on the page, which is there already. */
         Card(Context c, final View area, final ImageView own, List<String> says, boolean leads) {
             super(c);
             this.own = own;
+            this.area = area;
             theirs = area == null ? null : first(area);
             setGravity(Gravity.CENTER_VERTICAL);
             int pad = (int) (16 * dp), side = (int) (PICTURE * dp);
             setPadding(pad, pad, pad, pad);
             setMinimumWidth((int) (250 * dp));
-            View p = new View(c) {
+            picture = new View(c) {
                 @Override protected void onDraw(Canvas k) {
+                    drawing = true;
                     round.reset();
                     round.addRoundRect(0f, 0f, getWidth(), getHeight(), 8 * dp, 8 * dp, Path.Direction.CW);
                     k.clipPath(round);
                     boolean mine = own != null && (theirs == null || own.getWidth() >= 0.7f * getWidth() || !loaded(theirs));
-                    if (mine) fit(k, own, null);
-                    if (area != null) fit(k, area, mine ? theirs : null);
+                    // Android tells of a change only in what has been drawn, so the app's picture is drawn below ours too.
+                    if (area != null) fit(k, area, null);
+                    if (mine) {
+                        fit(k, own, null);
+                        if (area != null) fit(k, area, theirs);
+                    }
+                    drawing = false;
                 }
 
                 /** Draws [v] as big as this, or only what lies in front of [skip] in it. */
@@ -1965,7 +1978,7 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
                     k.restore();
                 }
             };
-            addView(p, new LayoutParams(side, side));
+            addView(picture, new LayoutParams(side, side));
             LinearLayout words = new LinearLayout(c);
             words.setOrientation(VERTICAL);
             for (int i = 0; i < says.size() && i < 3; i++) {
@@ -1991,9 +2004,24 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
             return null;
         }
 
-        /** The app is still getting the picture, and there is none on the page to show until then. */
+        /** The app is still getting the picture. */
         boolean waits() {
-            return own == null && theirs != null && !loaded(theirs);
+            return theirs != null && !loaded(theirs);
+        }
+
+        /** Something in the app's sheet looks different now. */
+        void changed(View v) {
+            if (area == null || drawing) return;
+            while (v != area) {
+                if (!(v.getParent() instanceof View)) return;
+                v = (View) v.getParent();
+            }
+            renew();
+        }
+
+        void renew() {
+            picture.invalidate();
+            if (!closing && started) kick();
         }
 
         private TextView text(String s, float size, int lines, String font, int color) {
@@ -2242,6 +2270,12 @@ public final class AnyMenu extends Dialog implements Choreographer.FrameCallback
 
         @Override public void onChildViewRemoved(View parent, View row) {
             if (row == header) header = null;
+        }
+
+        /** The app's picture can come long after the menu, and the card has only a drawing of it. */
+        @Override public void onDescendantInvalidated(View child, View target) {
+            super.onDescendantInvalidated(child, target);
+            if (stage != null && stage.face != null) stage.face.changed(target);
         }
 
         // ---- Which option is which
